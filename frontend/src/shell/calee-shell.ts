@@ -158,6 +158,8 @@ export class CaleePanel extends LitElement {
   @state() private _settingsBudget = 0;
   @state() private _settingsReminderCalendars: string[] = ["work_shifts"];
   @state() private _settingsStrictPrivacy = false;
+  @state() private _showPresence = true;
+  @state() private _hiddenPeople: string[] = [];
 
   // ── Detail drawer state ────────────────────────────────────────────
   @state() private _detailDrawerOpen = false;
@@ -218,6 +220,7 @@ export class CaleePanel extends LitElement {
       void this._loadTasks();
       void this._reloadLists();
       void this._reloadPresets();
+      void this._loadSettings();
       if (this._currentView === "recipes") this._favouritesVersion++;
     }
   };
@@ -501,6 +504,7 @@ export class CaleePanel extends LitElement {
       task: () => this._loadTasks(),
       calendar: async () => { await this._reloadCalendars(); await this._loadEvents(); },
       list: async () => { await this._reloadLists(); await this._loadTasks(); },
+      settings: () => this._loadSettings(),
       template: () => this._reloadTemplates(),
       preset: () => this._reloadPresets(),
       routine: () => this._reloadRoutines(),
@@ -1184,6 +1188,8 @@ export class CaleePanel extends LitElement {
           .currentDate=${this._currentDate}
           ?narrow=${this.narrow}
           .weekStart=${this._settingsWeekStart}
+          .showPresence=${this._showPresence}
+          .hiddenPeople=${this._hiddenPeople}
         ></calee-home-page>`;
 
       case "calendar":
@@ -1776,6 +1782,8 @@ export class CaleePanel extends LitElement {
       this._settingsBudget = result.budget ?? 0;
       this._settingsReminderCalendars = result.reminder_calendars ?? ["work_shifts"];
       this._settingsStrictPrivacy = result.strict_privacy ?? false;
+      this._showPresence = result.show_presence ?? true;
+      this._hiddenPeople = result.hidden_people ?? [];
     } catch { /* defaults already set */ }
   }
 

@@ -68,6 +68,8 @@ from .helpers import _get_api, _get_config_entry
         vol.Optional("notification_target"): str,
         vol.Optional("reminder_calendars"): [str],
         vol.Optional("strict_privacy"): bool,
+        vol.Optional("show_presence"): bool,
+        vol.Optional("hidden_people"): [vol.Match(r"^person\.[a-z0-9_]+\Z")],
     }
 )
 @websocket_api.async_response
@@ -88,7 +90,7 @@ async def ws_handle_update_settings(
         "reminder_minutes", "max_event_age_days", "currency", "budget",
         "week_start", "time_format", "notifications_enabled",
         "morning_summary_enabled", "morning_summary_hour", "notification_target",
-        "reminder_calendars", "strict_privacy",
+        "reminder_calendars", "strict_privacy", "show_presence", "hidden_people",
     )
     for key in _settings_keys:
         if key in msg:
@@ -114,7 +116,13 @@ async def ws_handle_update_settings(
             if calendar_id
         ]
 
+    presence_changed = any(
+        new_opts.get(key, default) != entry.options.get(key, default)
+        for key, default in (("show_presence", True), ("hidden_people", []))
+    )
     hass.config_entries.async_update_entry(entry, options=new_opts)
+    if presence_changed:
+        hass.bus.async_fire("calee_changed", {"action": "update", "resource_type": "settings"})
 
     connection.send_result(
         msg["id"],
@@ -131,6 +139,8 @@ async def ws_handle_update_settings(
             "notification_target": new_opts.get("notification_target", DEFAULT_NOTIFICATION_TARGET),
             "reminder_calendars": new_opts.get("reminder_calendars", list(DEFAULT_REMINDER_CALENDARS)),
             "strict_privacy": new_opts.get("strict_privacy", DEFAULT_STRICT_PRIVACY),
+            "show_presence": new_opts.get("show_presence", True),
+            "hidden_people": new_opts.get("hidden_people", []),
         },
     )
 

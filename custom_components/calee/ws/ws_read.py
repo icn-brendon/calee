@@ -517,6 +517,8 @@ def ws_handle_get_settings(
             "notification_target": opts.get("notification_target", DEFAULT_NOTIFICATION_TARGET),
             "reminder_calendars": opts.get("reminder_calendars", list(DEFAULT_REMINDER_CALENDARS)),
             "strict_privacy": opts.get("strict_privacy", DEFAULT_STRICT_PRIVACY),
+            "show_presence": opts.get("show_presence", True),
+            "hidden_people": opts.get("hidden_people", []),
         },
     )
 

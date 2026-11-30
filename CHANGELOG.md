@@ -2,6 +2,13 @@
 
 All notable changes to Calee are documented here.
 
+## 2026.12.1
+
+### Added
+
+- Browse recipes with images from the Open Recipe Corpus. Browse and Favourites show available thumbnails, and text search still covers recipes without images. Source-provided AI illustrations are labelled.
+- In Calee Settings, hide individual people or turn off the Who's home? card entirely. The preferences apply across the household's displays.
+
 ## 2026.11.3
 
 ### Added

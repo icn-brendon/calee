@@ -20,6 +20,7 @@
 import { LitElement, html, css, nothing, type PropertyValues } from "lit";
 import { iconMotionStyles } from "../styles/icon-motion.js";
 import { customElement, property, state } from "lit/decorators.js";
+import { presencePeople } from "../helpers/people.js";
 import type { PlannerCalendar } from "../store/types.js";
 
 export interface CaleeSettings {
@@ -54,6 +55,10 @@ export class CaleeSettingsDialog extends LitElement {
   @state() private _customCategories: string[] = [];
   @state() private _newCategoryText = "";
   @state() private _strictPrivacy = false;
+  @state() private _showPresence = true;
+  @state() private _hiddenPeople: string[] = [];
+  @state() private _settingsError = "";
+  @state() private _settingsLoaded = false;
   @state() private _notificationsEnabled = true;
   @state() private _morningSummaryEnabled = true;
   @state() private _morningSummaryHour = 7;
@@ -146,6 +151,21 @@ export class CaleeSettingsDialog extends LitElement {
       color: var(--secondary-text-color, #999);
       margin-top: 2px;
     }
+
+    .presence-person {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      min-height: 44px;
+      cursor: pointer;
+    }
+    .presence-person input {
+      margin: 0;
+      width: 18px;
+      height: 18px;
+      accent-color: var(--primary-color, #03a9f4);
+    }
+    .settings-error { color: var(--error-color, #b42332); }
 
     /* Toggle switch */
     .toggle-group {
@@ -377,6 +397,8 @@ export class CaleeSettingsDialog extends LitElement {
 
   private async _loadCurrent(): Promise<void> {
     this._newCategoryText = "";
+    this._settingsError = "";
+    this._settingsLoaded = false;
 
     // Load custom categories from localStorage (UI-specific)
     try {
@@ -401,6 +423,9 @@ export class CaleeSettingsDialog extends LitElement {
         this._currencySymbol = result.currency ?? "$";
         this._budgetAmount = result.budget > 0 ? result.budget : null;
         this._strictPrivacy = result.strict_privacy ?? false;
+        this._showPresence = result.show_presence ?? true;
+        this._hiddenPeople = result.hidden_people ?? [];
+        this._settingsLoaded = true;
         this._notificationsEnabled = result.notifications_enabled ?? true;
         this._morningSummaryEnabled = result.morning_summary_enabled ?? true;
         this._morningSummaryHour = result.morning_summary_hour ?? 7;
@@ -409,6 +434,7 @@ export class CaleeSettingsDialog extends LitElement {
         this._notifyServices = Array.isArray(services) ? services : [];
         this._calendarOptions = Array.isArray(calendars) ? calendars : [];
       } catch {
+        this._settingsError = "Could not load settings. Reopen Settings to try again.";
         // Fallback defaults if WS fails
         this._timeFormat = "12h";
         this._weekStartsOn = "monday";
@@ -468,7 +494,9 @@ export class CaleeSettingsDialog extends LitElement {
   }
 
   private async _save(): Promise<void> {
+    if (this._saving || !this._settingsLoaded) return;
     this._saving = true;
+    this._settingsError = "";
 
     // Save custom categories to localStorage (UI-specific)
     try {
@@ -488,6 +516,8 @@ export class CaleeSettingsDialog extends LitElement {
           week_start: this._weekStartsOn,
           time_format: this._timeFormat,
           strict_privacy: this._strictPrivacy,
+          show_presence: this._showPresence,
+          hidden_people: this._hiddenPeople,
           notifications_enabled: this._notificationsEnabled,
           morning_summary_enabled: this._morningSummaryEnabled,
           morning_summary_hour: this._morningSummaryHour,
@@ -497,6 +527,9 @@ export class CaleeSettingsDialog extends LitElement {
       } catch (err) {
         // eslint-disable-next-line no-console
         console.error("[Calee] Failed to save settings:", err);
+        this._settingsError = "Could not save settings. Try again.";
+        this._saving = false;
+        return;
       }
     }
 
@@ -528,6 +561,7 @@ export class CaleeSettingsDialog extends LitElement {
 
   render() {
     if (!this.open) return nothing;
+    const people = presencePeople(this.hass?.states ?? {});
 
     return html`
       <div data-motion-backdrop class="backdrop" @click=${this._close}>
@@ -580,6 +614,29 @@ export class CaleeSettingsDialog extends LitElement {
               </div>
             </div>
           </div>
+
+          <section class="section" aria-labelledby="presence-settings-title">
+            <div class="section-title" id="presence-settings-title">Who’s home?</div>
+            <label class="presence-person">
+              <input type="checkbox" .checked=${this._showPresence}
+                @change=${(event: Event) => { this._showPresence = (event.target as HTMLInputElement).checked; }} />
+              Show the card on Home
+            </label>
+            ${this._showPresence ? html`
+              ${people.length ? people.map(({ id, name }) => html`
+                <label class="presence-person">
+                  <input type="checkbox" .checked=${!this._hiddenPeople.includes(id)}
+                    @change=${(event: Event) => {
+                      const show = (event.target as HTMLInputElement).checked;
+                      this._hiddenPeople = show
+                        ? this._hiddenPeople.filter((hidden) => hidden !== id)
+                        : [...this._hiddenPeople, id];
+                    }} />
+                  ${name}
+                </label>
+              `) : html`<p class="setting-desc">Add people in Home Assistant to choose who appears here.</p>`}
+            ` : nothing}
+          </section>
 
           <!-- Data -->
           <div class="section">
@@ -813,9 +870,10 @@ export class CaleeSettingsDialog extends LitElement {
             </div>
           </div>
 
+          ${this._settingsError ? html`<p class="settings-error" role="alert">${this._settingsError}</p>` : nothing}
           <div class="actions">
             <button class="btn btn-cancel" @click=${this._close}>Cancel</button>
-            <button class="btn btn-save" ?disabled=${this._saving} @click=${this._save}>Save</button>
+            <button class="btn btn-save" ?disabled=${this._saving || this._loadingSettings || !this._settingsLoaded} @click=${this._save}>Save</button>
           </div>
         </div>
       </div>

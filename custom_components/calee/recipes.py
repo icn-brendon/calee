@@ -122,6 +122,8 @@ class RecipeLibrary:
         params = {"limit": "12"}
         if query.strip():
             params["q"] = query.strip()
+        else:
+            params["has_photo"] = "true"
         payload = await self._request(BASE_URL, params)
         results = payload.get("results")
         if not isinstance(results, list):
