@@ -10,6 +10,7 @@
  */
 
 import { LitElement, html, css, nothing, type PropertyValues } from "lit";
+import { iconMotionStyles } from "../styles/icon-motion.js";
 import { customElement, property, state } from "lit/decorators.js";
 import type {
   PlannerCalendar,
@@ -38,7 +39,7 @@ export class CaleeDataCenter extends LitElement {
   @state() private _auditLog: AuditEntry[] = [];
   @state() private _loadingAudit = false;
 
-  static styles = css`
+  static styles = [iconMotionStyles, css`
     :host { display: none; }
     :host([open]) { display: block; }
 
@@ -47,10 +48,8 @@ export class CaleeDataCenter extends LitElement {
       background: rgba(0, 0, 0, 0.5);
       z-index: 100;
       display: flex; align-items: center; justify-content: center;
-      animation: fadeIn 0.15s ease;
       padding: 16px;
     }
-    @keyframes fadeIn { from { opacity: 0; } }
 
     .card {
       background: var(--card-background-color, #fff);
@@ -184,7 +183,7 @@ export class CaleeDataCenter extends LitElement {
       float: right;
     }
     .close-btn:hover { background: var(--divider-color, #e0e0e0); }
-  `;
+  `];
 
   willUpdate(changed: PropertyValues): void {
     if (changed.has("open") && this.open) {
@@ -212,8 +211,8 @@ export class CaleeDataCenter extends LitElement {
     if (!this.open) return nothing;
 
     return html`
-      <div class="backdrop" @click=${this._close}>
-        <div class="card" @click=${(e: Event) => e.stopPropagation()}>
+      <div data-motion-backdrop class="backdrop" @click=${this._close}>
+        <div data-motion-surface class="card" @click=${(e: Event) => e.stopPropagation()}>
           <h2>
             <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
               <ellipse cx="12" cy="5" rx="9" ry="3"></ellipse>
@@ -245,7 +244,7 @@ export class CaleeDataCenter extends LitElement {
     return html`
       <div class="export-grid">
         <button class="export-btn" @click=${this._exportJSON}>
-          <div class="export-icon" style="background:color-mix(in srgb,#2196f3 15%,transparent);color:#1565c0;">{ }</div>
+          <div data-motion-icon class="export-icon" style="background:color-mix(in srgb,#2196f3 15%,transparent);color:#1565c0;">{ }</div>
           <div class="export-info">
             <div class="export-title">JSON (export all data)</div>
             <div class="export-desc">All calendars, events, tasks, templates, routines, and settings</div>
@@ -253,7 +252,7 @@ export class CaleeDataCenter extends LitElement {
         </button>
 
         <button class="export-btn" @click=${this._exportCSV}>
-          <div class="export-icon" style="background:color-mix(in srgb,#4caf50 15%,transparent);color:#2e7d32;">CSV</div>
+          <div data-motion-icon class="export-icon" style="background:color-mix(in srgb,#4caf50 15%,transparent);color:#2e7d32;">CSV</div>
           <div class="export-info">
             <div class="export-title">CSV (events only)</div>
             <div class="export-desc">Spreadsheet-friendly format with all event fields</div>
@@ -261,7 +260,7 @@ export class CaleeDataCenter extends LitElement {
         </button>
 
         <button class="export-btn" @click=${this._exportICS}>
-          <div class="export-icon" style="background:color-mix(in srgb,#9c27b0 15%,transparent);color:#6a1b9a;">ICS</div>
+          <div data-motion-icon class="export-icon" style="background:color-mix(in srgb,#9c27b0 15%,transparent);color:#6a1b9a;">ICS</div>
           <div class="export-info">
             <div class="export-title">ICS (iCalendar)</div>
             <div class="export-desc">Import into Apple Calendar, Google Calendar, Outlook</div>

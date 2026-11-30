@@ -54,7 +54,8 @@ export class CaleeShoppingPage extends LitElement {
     .content {
       flex: 1;
       min-height: 0;
-      overflow: auto;
+      overflow-x: hidden;
+      overflow-y: auto;
     }
   `;
 

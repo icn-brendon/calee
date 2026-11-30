@@ -1,5 +1,6 @@
 import { LitElement, css, html, nothing, type PropertyValues } from "lit";
 import { customElement, property, state } from "lit/decorators.js";
+import { iconMotionStyles } from "../styles/icon-motion.js";
 import type { HomeAssistant } from "../store/types.js";
 
 type Ingredient = { name: string; quantity: number | null; unit: string };
@@ -66,7 +67,7 @@ export class CaleeRecipesPage extends LitElement {
   private _openRequest = 0;
   private _favouritesRequest = 0;
 
-  static styles = css`
+  static styles = [iconMotionStyles, css`
     :host {
       display: block;
       height: 100%;
@@ -172,7 +173,7 @@ export class CaleeRecipesPage extends LitElement {
       .layout:not(.mobile-detail) .detail, .mobile-detail .browse { display: none; }
       .detail-nav .mobile-back { display: inline-flex; }
     }
-  `;
+  `];
 
   protected firstUpdated(): void {
     void this._search();
@@ -287,7 +288,7 @@ export class CaleeRecipesPage extends LitElement {
           <button class="mobile-back" @click=${() => (this._mobileDetail = false)}>Back to recipes</button>
           <button aria-pressed=${favourite} ?disabled=${this._saving}
             @click=${() => this._toggleFavourite(recipe)}>
-            <span class="heart" aria-hidden="true">${favourite ? "♥" : "♡"}</span>&nbsp;
+            <span class="heart" data-motion-icon ?data-motion-enter=${favourite} aria-hidden="true">${favourite ? "♥" : "♡"}</span>&nbsp;
             ${favourite ? "Favourited" : "Save favourite"}
           </button>
         </div>

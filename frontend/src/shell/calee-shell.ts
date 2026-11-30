@@ -80,8 +80,12 @@ const ALL_VIEWS: ViewType[] = ["home", "calendar", "tasks", "shopping", "recipes
 
 // ── Helpers ────────────────────────────────────────────────────────
 
+/** Today as YYYY-MM-DD in the browser's local time zone (not UTC). */
 function todayISO(): string {
-  return new Date().toISOString().slice(0, 10);
+  const d = new Date();
+  const m = String(d.getMonth() + 1).padStart(2, "0");
+  const day = String(d.getDate()).padStart(2, "0");
+  return `${d.getFullYear()}-${m}-${day}`;
 }
 
 function parseHash(): { view: ViewType; date: string; sub?: string } {
@@ -786,7 +790,17 @@ export class CaleePanel extends LitElement {
     :host {
       display: flex;
       flex-direction: column;
-      height: 100%;
+      /*
+       * Home Assistant's panel host (ha-panel-custom) has no definite
+       * height, so a percentage height resolves to "auto" and the panel
+       * grows to its content: nothing inside can scroll and the bottom
+       * nav ends up below the fold. Size the panel to the viewport so
+       * each page owns one bounded scroll region.
+       */
+      height: 100vh;
+      height: 100dvh;
+      box-sizing: border-box;
+      overflow: hidden;
       font-family: var(--paper-font-body1_-_font-family, Roboto, sans-serif);
       color: var(--primary-text-color, #212121);
       background: var(--primary-background-color, #fafafa);
@@ -1057,6 +1071,7 @@ export class CaleePanel extends LitElement {
 
       <calee-bottom-nav
         .activeView=${this._currentView}
+        .addOpen=${this._showTemplatePicker}
         @nav-change=${this._onNavChange}
         @open-template-picker=${this._onSidebarAdd}
       ></calee-bottom-nav>
@@ -1398,9 +1413,10 @@ export class CaleePanel extends LitElement {
     try {
       const updated = await this.hass.callWS({ type: "calee/complete_task", task_id: e.detail.taskId }) as PlannerTask;
       this._applyTask(updated);
-      if (task && (this._currentView === "shopping" || this._currentView === "home")) {
+      if (task) {
         this._undoAction = { type: "complete", taskId: task.id, version: updated.version };
-        this.shadowRoot?.querySelector("calee-undo-snackbar")?.show(`${this._currentView === "shopping" ? "Bought" : "Done"} ${task.title}`);
+        const verb = this._currentView === "shopping" ? "Bought" : "Done";
+        this.shadowRoot?.querySelector("calee-undo-snackbar")?.show(`${verb} ${task.title}`, 5000, true);
       }
     } catch (err) {
       if (this._currentView === "shopping") this._shoppingToast = "Couldn't check off this item. Try again.";

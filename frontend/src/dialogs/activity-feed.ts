@@ -6,6 +6,7 @@
  */
 
 import { LitElement, html, css, nothing } from "lit";
+import { iconMotionStyles } from "../styles/icon-motion.js";
 import { customElement, property, state } from "lit/decorators.js";
 import type { AuditEntry } from "../store/types.js";
 
@@ -118,7 +119,7 @@ export class CaleeActivityFeed extends LitElement {
 
   // ── Render ───────────────────────────────────────────────────────────
 
-  static styles = css`
+  static styles = [iconMotionStyles, css`
     :host {
       display: none;
     }
@@ -260,14 +261,14 @@ export class CaleeActivityFeed extends LitElement {
         max-height: 85vh;
       }
     }
-  `;
+  `];
 
   render() {
     if (!this.open) return nothing;
 
     return html`
-      <div class="backdrop" @click=${this._close}>
-        <div class="card" @click=${(e: Event) => e.stopPropagation()}>
+      <div data-motion-backdrop class="backdrop" @click=${this._close}>
+        <div data-motion-surface class="card" @click=${(e: Event) => e.stopPropagation()}>
           <div class="card-header">Activity</div>
           <div class="card-body">
             ${this._loading

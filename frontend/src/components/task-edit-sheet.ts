@@ -8,6 +8,7 @@
  */
 
 import { LitElement, html, css, nothing } from "lit";
+import { iconMotionStyles } from "../styles/icon-motion.js";
 import { customElement, property, state } from "lit/decorators.js";
 import type { PlannerTask, PlannerList } from "../store/types.js";
 import {
@@ -56,7 +57,7 @@ export class CaleeTaskEditSheet extends LitElement {
 
   /* ── Styles ────────────────────────────────────────────────────────── */
 
-  static styles = css`
+  static styles = [iconMotionStyles, css`
     :host {
       display: block;
     }
@@ -294,7 +295,7 @@ export class CaleeTaskEditSheet extends LitElement {
       flex: 0;
       padding: 10px 16px;
     }
-  `;
+  `];
 
   /* ── Events ────────────────────────────────────────────────────────── */
 
@@ -346,12 +347,12 @@ export class CaleeTaskEditSheet extends LitElement {
     return html`
       <div class="backdrop ${isOpen ? "open" : ""}" @click=${this._close}></div>
 
-      <div class="sheet ${isOpen ? "open" : ""}" @keydown=${this._onKeydown}>
+      <div ?data-motion-surface=${isOpen} class="sheet ${isOpen ? "open" : ""}" @keydown=${this._onKeydown}>
         <div class="sheet-handle"></div>
 
         <div class="sheet-header">
           <h3>Edit Task</h3>
-          <button class="close-btn" @click=${this._close} aria-label="Close">&times;</button>
+          <button class="close-btn" @click=${this._close} aria-label="Close"><span data-motion-icon>&times;</span></button>
         </div>
 
         ${isOpen ? html`

@@ -1,11 +1,25 @@
-import { LitElement, html, css, nothing, type PropertyValues } from "lit";
+import { LitElement, html, css, nothing, type PropertyValues, type TemplateResult } from "lit";
+import { iconMotionStyles } from "../styles/icon-motion.js";
 import { customElement, property, state, query } from "lit/decorators.js";
 import type { PlannerEvent, PlannerCalendar, PlannerTask, ShiftTemplate } from "../store/types.js";
 
 // ── Helpers ────────────────────────────────────────────────────────────
 
+const DATE_ONLY = /^(\d{4})-(\d{2})-(\d{2})$/;
+
+/**
+ * Parse an event timestamp. Date-only values ("2026-04-07", as stored for
+ * all-day events created through the HA calendar entity) are calendar
+ * dates, so they are read as local midnight rather than UTC midnight.
+ */
 function parseISO(iso: string): Date {
-  return new Date(iso);
+  const m = DATE_ONLY.exec(iso);
+  return m ? new Date(Number(m[1]), Number(m[2]) - 1, Number(m[3])) : new Date(iso);
+}
+
+/** All-day by flag, or by carrying date-only start and end values. */
+function isAllDay(ev: PlannerEvent): boolean {
+  return ev.all_day || (DATE_ONLY.test(ev.start) && DATE_ONLY.test(ev.end));
 }
 
 function dateKey(d: Date): string {
@@ -148,6 +162,7 @@ function layoutEvents(events: PlannerEvent[], dayDate: Date): PositionedEvent[] 
 // ── Constants ──────────────────────────────────────────────────────────
 
 const HOURS = Array.from({ length: 24 }, (_, i) => i);
+const MAX_PINNED_ALL_DAY_EVENTS = 3;
 
 // ── Component ──────────────────────────────────────────────────────────
 
@@ -169,6 +184,7 @@ export class CaleeWeekView extends LitElement {
   @state() private _now: Date = new Date();
 
   @query(".time-grid-scroll") private _scrollContainer!: HTMLElement;
+  @query(".time-grid") private _timeGrid!: HTMLElement;
   @query(".week-pan") private _panContainer!: HTMLElement;
 
   private _todayKey = dateKey(new Date());
@@ -230,13 +246,26 @@ export class CaleeWeekView extends LitElement {
   private _scrollToCurrentTime(): void {
     if (this._hasScrolled) return;
     this._hasScrolled = true;
-    requestAnimationFrame(() => {
-      if (!this._scrollContainer) return;
-      const hourPx = 60; // matches --hour-height
-      const now = new Date();
-      const target = Math.max(0, (now.getHours() - 2)) * hourPx;
-      this._scrollContainer.scrollTop = target;
-    });
+    requestAnimationFrame(() => this.scrollToNow(false));
+  }
+
+  /**
+   * Scroll the timeline so the current time sits in the upper third.
+   * Called on first render and by the page's Today button.
+   */
+  scrollToNow(smooth = true): void {
+    const scroller = this._scrollContainer;
+    const grid = this._timeGrid;
+    if (!scroller || !grid) return;
+    const pxPerMinute = grid.clientHeight / 1440;
+    const gridStart = grid.getBoundingClientRect().top
+      - scroller.getBoundingClientRect().top + scroller.scrollTop;
+    const top = Math.max(0, gridStart + minutesInDay(new Date()) * pxPerMinute - scroller.clientHeight / 3);
+    scroller.scrollTo({ top, behavior: smooth ? "smooth" : "auto" });
+  }
+
+  private _scrollToAllDay(): void {
+    this._scrollContainer?.scrollTo({ top: 0, behavior: "smooth" });
   }
 
   /**
@@ -267,7 +296,7 @@ export class CaleeWeekView extends LitElement {
     );
 
     for (const ev of visible) {
-      if (ev.all_day) {
+      if (isAllDay(ev)) {
         // Add to every day the all-day event spans
         const start = parseISO(ev.start);
         const end = parseISO(ev.end);
@@ -358,10 +387,10 @@ export class CaleeWeekView extends LitElement {
                 const isRecurring = !!ev.recurrence_rule;
                 return html`
                   <div
-                    class="all-day-chip"
+                    data-motion-trigger class="all-day-chip"
                     style="--chip-color: ${color}"
                     @click=${(e: MouseEvent) => this._onEventClick(e, ev.id)}
-                  >${isRecurring ? html`<span class="te-recur" title="Recurring">&#x1F501; </span>` : nothing}${ev.title}</div>
+                  >${isRecurring ? html`<span data-motion-icon class="te-recur" title="Recurring">&#x1F501; </span>` : nothing}${ev.title}</div>
                 `;
               })}
             </div>
@@ -420,7 +449,7 @@ export class CaleeWeekView extends LitElement {
 
       return html`
         <div
-          class="timed-event"
+          data-motion-trigger class="timed-event"
           style="
             top: ${topPct}%;
             height: ${heightPct}%;
@@ -431,16 +460,17 @@ export class CaleeWeekView extends LitElement {
           title="${p.event.title}"
           @click=${(e: MouseEvent) => this._onEventClick(e, p.event.id)}
         >
-          <span class="te-title">${tplEmoji ? html`<span class="te-emoji">${tplEmoji}</span>` : nothing}${isRecurring ? html`<span class="te-recur" title="Recurring">&#x1F501;</span>` : nothing}${p.event.title}</span>
+          <span class="te-title">${tplEmoji ? html`<span data-motion-icon class="te-emoji">${tplEmoji}</span>` : nothing}${isRecurring ? html`<span data-motion-icon class="te-recur" title="Recurring">&#x1F501;</span>` : nothing}${p.event.title}</span>
           <span class="te-time">${fmtTime(startDate)} - ${fmtTime(endDate)}</span>
         </div>
       `;
     });
   }
 
-  private _renderTimeGrid() {
+  private _renderTimeGrid(allDay: TemplateResult | typeof nothing) {
     return html`
       <div class="time-grid-scroll">
+        ${allDay}
         <div class="time-grid" style="grid-template-columns: var(--grid-cols)">
           <!-- Hour labels column -->
           <div class="hour-labels">
@@ -479,6 +509,10 @@ export class CaleeWeekView extends LitElement {
     const labelW = this.narrow ? "40px" : "56px";
     const dayW = "minmax(0, 1fr)";
     const gridCols = `${labelW} repeat(${this._weekDays.length}, ${dayW})`;
+    const allDay = this._renderAllDayRow();
+    const crowded = this._weekDays.some(
+      (day) => (this._allDayByDay.get(dateKey(day))?.length ?? 0) > MAX_PINNED_ALL_DAY_EVENTS,
+    );
     return html`
       <div class="week-view" style="--grid-cols: ${gridCols}; --day-count: ${this._weekDays.length}">
         <div class="week-pan">
@@ -488,8 +522,10 @@ export class CaleeWeekView extends LitElement {
               ${this._renderDayHeaders()}
             </div>
 
-            ${this._renderAllDayRow()}
-            ${this._renderTimeGrid()}
+            ${crowded
+              ? html`<button class="all-day-jump" @click=${this._scrollToAllDay}>View all-day events</button>`
+              : allDay}
+            ${this._renderTimeGrid(crowded ? allDay : nothing)}
           </div>
         </div>
       </div>
@@ -498,7 +534,7 @@ export class CaleeWeekView extends LitElement {
 
   // ── Styles ───────────────────────────────────────────────────────────
 
-  static styles = css`
+  static styles = [iconMotionStyles, css`
     :host {
       display: block;
       --hour-height: 60px;
@@ -513,30 +549,23 @@ export class CaleeWeekView extends LitElement {
       height: 100%;
       min-height: 0;
       overflow: hidden;
+      overflow: clip;
     }
 
-    /*
-     * .week-pan handles horizontal overflow on desktop (7-day).
-     * On narrow/mobile, horizontal scroll is disabled because
-     * 3 columns fit the viewport — only vertical scroll is needed.
-     * Separating scroll axes between containers prevents the iOS
-     * WebKit gesture-ownership deadlock.
-     */
     .week-pan {
       flex: 1;
       min-height: 0;
       display: flex;
       flex-direction: column;
+    }
+
+    /* The three-day layout fits its width and needs only the timeline scroller. */
+    :host(:not([narrow])) .week-pan {
       overflow-x: auto;
       overflow-y: hidden;
       -webkit-overflow-scrolling: touch;
       touch-action: pan-x;
       overscroll-behavior-x: contain;
-    }
-
-    :host([narrow]) .week-pan {
-      overflow-x: hidden;
-      touch-action: pan-y;
     }
 
     .week-content {
@@ -593,6 +622,20 @@ export class CaleeWeekView extends LitElement {
     }
 
     /* ── All-day row ───────────────────────────────────────────────── */
+
+    .all-day-jump {
+      flex-shrink: 0;
+      align-self: start;
+      border: 0;
+      padding: 8px 12px;
+      min-height: 36px;
+      background: transparent;
+      color: var(--primary-text-color, #212121);
+      font: inherit;
+      font-size: 0.75rem;
+      text-decoration: underline;
+      cursor: pointer;
+    }
 
     .all-day-row {
       display: grid;
@@ -812,7 +855,7 @@ export class CaleeWeekView extends LitElement {
         display: none;
       }
     }
-  `;
+  `];
 }
 
 declare global {

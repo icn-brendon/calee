@@ -8,6 +8,7 @@
  */
 
 import { LitElement, html, css, nothing } from "lit";
+import { iconMotionStyles } from "../styles/icon-motion.js";
 import { customElement, property, state, query } from "lit/decorators.js";
 import type { TaskPreset } from "../store/types.js";
 import {
@@ -32,7 +33,7 @@ export class CaleeTaskQuickAdd extends LitElement {
 
   @query("#qa-input") private _input!: HTMLInputElement;
 
-  static styles = css`
+  static styles = [iconMotionStyles, css`
     :host {
       display: block;
       margin-bottom: 16px;
@@ -214,7 +215,7 @@ export class CaleeTaskQuickAdd extends LitElement {
       width: 16px;
       height: 16px;
     }
-  `;
+  `];
 
   /* ── Defaults per tab ──────────────────────────────────────────────── */
 

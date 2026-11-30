@@ -22,7 +22,7 @@ let n$3 = class n {
     return this.cssText;
   }
 };
-const r$4 = (t2) => new n$3("string" == typeof t2 ? t2 : t2 + "", void 0, s$3), i$5 = (t2, ...e2) => {
+const r$4 = (t2) => new n$3("string" == typeof t2 ? t2 : t2 + "", void 0, s$3), i$6 = (t2, ...e2) => {
   const o2 = 1 === t2.length ? t2[0] : e2.reduce((e3, s2, o3) => e3 + ((t3) => {
     if (true === t3._$cssResult$) return t3.cssText;
     if ("number" == typeof t3) return t3;
@@ -45,7 +45,7 @@ const r$4 = (t2) => new n$3("string" == typeof t2 ? t2 : t2 + "", void 0, s$3), 
  * Copyright 2017 Google LLC
  * SPDX-License-Identifier: BSD-3-Clause
  */
-const { is: i$4, defineProperty: e$4, getOwnPropertyDescriptor: h$2, getOwnPropertyNames: r$3, getOwnPropertySymbols: o$3, getPrototypeOf: n$2 } = Object, a$1 = globalThis, c$2 = a$1.trustedTypes, l$1 = c$2 ? c$2.emptyScript : "", p$2 = a$1.reactiveElementPolyfillSupport, d$1 = (t2, s2) => t2, u$3 = { toAttribute(t2, s2) {
+const { is: i$5, defineProperty: e$4, getOwnPropertyDescriptor: h$2, getOwnPropertyNames: r$3, getOwnPropertySymbols: o$3, getPrototypeOf: n$2 } = Object, a$1 = globalThis, c$2 = a$1.trustedTypes, l$1 = c$2 ? c$2.emptyScript : "", p$2 = a$1.reactiveElementPolyfillSupport, d$1 = (t2, s2) => t2, u$3 = { toAttribute(t2, s2) {
   switch (s2) {
     case Boolean:
       t2 = t2 ? l$1 : null;
@@ -73,7 +73,7 @@ const { is: i$4, defineProperty: e$4, getOwnPropertyDescriptor: h$2, getOwnPrope
       }
   }
   return i4;
-} }, f$1 = (t2, s2) => !i$4(t2, s2), b$1 = { attribute: true, type: String, converter: u$3, reflect: false, useDefault: false, hasChanged: f$1 };
+} }, f$1 = (t2, s2) => !i$5(t2, s2), b$1 = { attribute: true, type: String, converter: u$3, reflect: false, useDefault: false, hasChanged: f$1 };
 Symbol.metadata ??= Symbol("metadata"), a$1.litPropertyMetadata ??= /* @__PURE__ */ new WeakMap();
 let y$1 = class y extends HTMLElement {
   static addInitializer(t2) {
@@ -262,7 +262,7 @@ y$1.elementStyles = [], y$1.shadowRootOptions = { mode: "open" }, y$1[d$1("eleme
  * Copyright 2017 Google LLC
  * SPDX-License-Identifier: BSD-3-Clause
  */
-const t$3 = globalThis, i$3 = (t2) => t2, s$2 = t$3.trustedTypes, e$3 = s$2 ? s$2.createPolicy("lit-html", { createHTML: (t2) => t2 }) : void 0, h$1 = "$lit$", o$2 = `lit$${Math.random().toFixed(9).slice(2)}$`, n$1 = "?" + o$2, r$2 = `<${n$1}>`, l = document, c$1 = () => l.createComment(""), a = (t2) => null === t2 || "object" != typeof t2 && "function" != typeof t2, u$2 = Array.isArray, d = (t2) => u$2(t2) || "function" == typeof t2?.[Symbol.iterator], f = "[ 	\n\f\r]", v$1 = /<(?:(!--|\/[^a-zA-Z])|(\/?[a-zA-Z][^>\s]*)|(\/?$))/g, _ = /-->/g, m$1 = />/g, p$1 = RegExp(`>|${f}(?:([^\\s"'>=/]+)(${f}*=${f}*(?:[^ 	
+const t$3 = globalThis, i$4 = (t2) => t2, s$2 = t$3.trustedTypes, e$3 = s$2 ? s$2.createPolicy("lit-html", { createHTML: (t2) => t2 }) : void 0, h$1 = "$lit$", o$2 = `lit$${Math.random().toFixed(9).slice(2)}$`, n$1 = "?" + o$2, r$2 = `<${n$1}>`, l = document, c$1 = () => l.createComment(""), a = (t2) => null === t2 || "object" != typeof t2 && "function" != typeof t2, u$2 = Array.isArray, d = (t2) => u$2(t2) || "function" == typeof t2?.[Symbol.iterator], f = "[ 	\n\f\r]", v$1 = /<(?:(!--|\/[^a-zA-Z])|(\/?[a-zA-Z][^>\s]*)|(\/?$))/g, _ = /-->/g, m$1 = />/g, p$1 = RegExp(`>|${f}(?:([^\\s"'>=/]+)(${f}*=${f}*(?:[^ 	
 \f\r"'\`<>=]|("|')|))|$)`, "g"), g = /'/g, $ = /"/g, y2 = /^(?:script|style|textarea|title)$/i, x = (t2) => (i4, ...s2) => ({ _$litType$: t2, strings: i4, values: s2 }), b = x(1), E = Symbol.for("lit-noChange"), A = Symbol.for("lit-nothing"), C = /* @__PURE__ */ new WeakMap(), P = l.createTreeWalker(l, 129);
 function V(t2, i4) {
   if (!u$2(t2) || !t2.hasOwnProperty("raw")) throw Error("invalid template strings array");
@@ -402,8 +402,8 @@ class k {
   }
   _$AR(t2 = this._$AA.nextSibling, s2) {
     for (this._$AP?.(false, true, s2); t2 !== this._$AB; ) {
-      const s3 = i$3(t2).nextSibling;
-      i$3(t2).remove(), t2 = s3;
+      const s3 = i$4(t2).nextSibling;
+      i$4(t2).remove(), t2 = s3;
     }
   }
   setConnected(t2) {
@@ -492,7 +492,7 @@ const D = (t2, i4, s2) => {
  * SPDX-License-Identifier: BSD-3-Clause
  */
 const s$1 = globalThis;
-let i$2 = class i extends y$1 {
+let i$3 = class i extends y$1 {
   constructor() {
     super(...arguments), this.renderOptions = { host: this }, this._$Do = void 0;
   }
@@ -514,9 +514,9 @@ let i$2 = class i extends y$1 {
     return E;
   }
 };
-i$2._$litElement$ = true, i$2["finalized"] = true, s$1.litElementHydrateSupport?.({ LitElement: i$2 });
+i$3._$litElement$ = true, i$3["finalized"] = true, s$1.litElementHydrateSupport?.({ LitElement: i$3 });
 const o$1 = s$1.litElementPolyfillSupport;
-o$1?.({ LitElement: i$2 });
+o$1?.({ LitElement: i$3 });
 (s$1.litElementVersions ??= []).push("4.2.2");
 /**
  * @license
@@ -587,6 +587,151 @@ function e$1(e2, r2) {
     } });
   };
 }
+const iconMotionStyles = i$6`
+  :where([data-motion-icon]) {
+    display: inline-block;
+    transform-origin: center;
+  }
+
+  @media (prefers-reduced-motion: no-preference) {
+    :where(svg, ha-icon, [data-motion-icon]) {
+      --icon-energy: 5px;
+      --icon-glow: var(--primary-color, #03a9f4);
+      transform-origin: center;
+      transition:
+        translate 200ms cubic-bezier(.2, .75, .3, 1.3),
+        rotate 210ms cubic-bezier(.2, .75, .3, 1.3),
+        scale 180ms cubic-bezier(.2, .75, .3, 1.3),
+        filter 180ms ease-out;
+    }
+
+    :where([data-motion-icon="cart"], [data-motion-icon="saved"]) {
+      --icon-x: 2px;
+      --icon-angle: -9deg;
+      --icon-glow: var(--success-color, #1cb98e);
+    }
+
+    [data-motion-icon="calendar"] {
+      --icon-angle: 10deg;
+      --icon-glow: #9276f1;
+    }
+
+    [data-motion-icon="plus"] {
+      --icon-angle: 18deg;
+    }
+
+    [data-motion-icon="turn"] {
+      --icon-angle: 28deg;
+    }
+
+    [data-motion-icon="back"] { --icon-x: -2px; }
+    [data-motion-icon="forward"] { --icon-x: 2px; }
+    [data-motion-icon="check"] { --icon-glow: var(--success-color, #1cb98e); }
+
+    :where(button, summary, [role="button"], [data-motion-trigger]):focus-visible :where(svg, ha-icon, [data-motion-icon]) {
+      translate: var(--icon-x, 0px) -2px;
+      rotate: var(--icon-angle, 0deg);
+      filter: drop-shadow(0 0 4px var(--icon-glow));
+    }
+
+    @media (hover: hover) {
+      :where(button:not(:disabled), summary, [role="button"], [data-motion-trigger]):hover :where(svg, ha-icon, [data-motion-icon]) {
+        translate: var(--icon-x, 0px) -2px;
+        rotate: var(--icon-angle, -4deg);
+        filter: drop-shadow(0 0 4px var(--icon-glow));
+      }
+    }
+
+    :where(button:not(:disabled), summary, [role="button"], [data-motion-trigger]):active :where(svg, ha-icon, [data-motion-icon]) {
+      scale: .86;
+      translate: 0;
+      filter: drop-shadow(0 0 5px var(--icon-glow));
+    }
+
+    button[aria-expanded="true"] > [data-motion-icon="plus"] {
+      rotate: 45deg;
+      filter: drop-shadow(0 0 4px var(--icon-glow));
+    }
+
+    .swiping :where(.swipe-action-complete, .swipe-action-delete) > [data-motion-icon] {
+      scale: 1.1;
+      filter: drop-shadow(0 0 4px var(--icon-glow));
+    }
+
+    button[active] > [data-motion-icon],
+    [data-motion-enter] {
+      animation: calee-icon-arrive 360ms cubic-bezier(.2, .65, .3, 1) both;
+    }
+
+    [data-motion-icon="saved"] {
+      animation: calee-icon-roll 410ms cubic-bezier(.2, .65, .3, 1) both;
+    }
+
+    :where(.checked, [aria-pressed="true"]) > [data-motion-icon="check"],
+    [data-motion-icon="check"][data-motion-enter] {
+      animation: calee-icon-arrive 340ms cubic-bezier(.2, .65, .3, 1) both;
+    }
+
+    :where(.checked, [aria-pressed="true"]) > [data-motion-icon="check"] [pathLength],
+    button:active > [data-motion-icon="check"] [pathLength],
+    [data-motion-icon="check"][data-motion-enter] [pathLength] {
+      stroke-dasharray: 1;
+      animation: calee-tick-draw 230ms ease-out both;
+    }
+
+    [data-motion-backdrop] {
+      animation: calee-backdrop-arrive 160ms ease-out both;
+    }
+
+    [data-motion-surface] {
+      animation: calee-surface-arrive 210ms cubic-bezier(.2, .65, .3, 1) both;
+    }
+
+    @keyframes calee-icon-arrive {
+      0% { scale: .82; }
+      50% {
+        scale: 1.14;
+        translate: var(--icon-x, 0px) -3px;
+        rotate: var(--icon-angle, -4deg);
+        filter: drop-shadow(0 0 var(--icon-energy) var(--icon-glow))
+          drop-shadow(0 0 8px color-mix(in srgb, var(--icon-glow) 45%, transparent));
+      }
+    }
+
+    @keyframes calee-icon-roll {
+      0% { scale: .85; }
+      48% {
+        translate: 6px -2px;
+        rotate: -12deg;
+        scale: 1.1;
+        filter: drop-shadow(0 0 6px var(--icon-glow))
+          drop-shadow(0 0 10px color-mix(in srgb, var(--icon-glow) 45%, transparent));
+      }
+      75% { translate: -1px 0; rotate: 3deg; }
+    }
+
+    @keyframes calee-tick-draw {
+      from { stroke-dashoffset: 1; }
+      to { stroke-dashoffset: 0; }
+    }
+
+    @keyframes calee-backdrop-arrive {
+      from { opacity: 0; }
+    }
+
+    @keyframes calee-surface-arrive {
+      from { opacity: 0; translate: 0 6px; }
+      to { opacity: 1; translate: 0; }
+    }
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    :is(svg, ha-icon, [data-motion-icon], [data-motion-surface], [data-motion-backdrop]) {
+      animation: none !important;
+      transition: none !important;
+    }
+  }
+`;
 var __defProp$w = Object.defineProperty;
 var __getOwnPropDesc$w = Object.getOwnPropertyDescriptor;
 var __decorateClass$w = (decorators, target, key, kind) => {
@@ -640,7 +785,7 @@ function buildMonthGrid$1(year, month, weekStartsMonday) {
   return days;
 }
 const MAX_VISIBLE_EVENTS = 3;
-let CaleeMonthView = class extends i$2 {
+let CaleeMonthView = class extends i$3 {
   constructor() {
     super(...arguments);
     this.events = [];
@@ -781,13 +926,13 @@ let CaleeMonthView = class extends i$2 {
     const isRecurring = !!ev.recurrence_rule;
     return b`
       <div
-        class="event-chip"
+        data-motion-trigger class="event-chip"
         style="--chip-color: ${color}"
         title="${ev.title}"
         @click=${(e2) => this._onEventClick(e2, ev.id)}
       >
-        ${tplEmoji ? b`<span class="chip-emoji">${tplEmoji}</span>` : A}
-        ${isRecurring ? b`<span class="chip-recur" title="Recurring">&#x1F501;</span>` : A}
+        ${tplEmoji ? b`<span data-motion-icon class="chip-emoji">${tplEmoji}</span>` : A}
+        ${isRecurring ? b`<span data-motion-icon class="chip-recur" title="Recurring">&#x1F501;</span>` : A}
         ${timeStr ? b`<span class="chip-time">${timeStr}</span>` : A}
         <span class="chip-title">${ev.title}</span>
       </div>
@@ -808,7 +953,7 @@ let CaleeMonthView = class extends i$2 {
       <div class=${classes.join(" ")} @click=${() => this._onCellClick(day.key)}>
         <div style="display:flex;align-items:center;gap:4px;">
           <span class="date-number">${day.date.getDate()}</span>
-          ${dayHasConflict ? b`<span class="conflict-badge" title="Schedule conflict">!</span>` : A}
+          ${dayHasConflict ? b`<span class="conflict-badge" data-motion-icon data-motion-enter title="Schedule conflict">!</span>` : A}
         </div>
         <div class="events">
           ${dayEvents.slice(0, MAX_VISIBLE_EVENTS).map((e2) => this._renderEventChip(e2))}
@@ -830,7 +975,7 @@ let CaleeMonthView = class extends i$2 {
     `;
   }
 };
-CaleeMonthView.styles = i$5`
+CaleeMonthView.styles = [iconMotionStyles, i$6`
     :host {
       display: block;
       min-width: 0;
@@ -1110,7 +1255,7 @@ CaleeMonthView.styles = i$5`
         display: none;
       }
     }
-  `;
+  `];
 __decorateClass$w([
   n2({ attribute: false })
 ], CaleeMonthView.prototype, "events", 2);
@@ -1163,8 +1308,13 @@ var __decorateClass$v = (decorators, target, key, kind) => {
   if (kind && result) __defProp$v(target, key, result);
   return result;
 };
+const DATE_ONLY = /^(\d{4})-(\d{2})-(\d{2})$/;
 function parseISO$2(iso) {
-  return new Date(iso);
+  const m2 = DATE_ONLY.exec(iso);
+  return m2 ? new Date(Number(m2[1]), Number(m2[2]) - 1, Number(m2[3])) : new Date(iso);
+}
+function isAllDay(ev) {
+  return ev.all_day || DATE_ONLY.test(ev.start) && DATE_ONLY.test(ev.end);
 }
 function dateKey$2(d2) {
   const y3 = d2.getFullYear();
@@ -1258,7 +1408,8 @@ function layoutEvents$1(events, dayDate) {
   return positioned;
 }
 const HOURS$1 = Array.from({ length: 24 }, (_2, i4) => i4);
-let CaleeWeekView = class extends i$2 {
+const MAX_PINNED_ALL_DAY_EVENTS = 3;
+let CaleeWeekView = class extends i$3 {
   constructor() {
     super(...arguments);
     this.events = [];
@@ -1318,13 +1469,23 @@ let CaleeWeekView = class extends i$2 {
   _scrollToCurrentTime() {
     if (this._hasScrolled) return;
     this._hasScrolled = true;
-    requestAnimationFrame(() => {
-      if (!this._scrollContainer) return;
-      const hourPx = 60;
-      const now = /* @__PURE__ */ new Date();
-      const target = Math.max(0, now.getHours() - 2) * hourPx;
-      this._scrollContainer.scrollTop = target;
-    });
+    requestAnimationFrame(() => this.scrollToNow(false));
+  }
+  /**
+   * Scroll the timeline so the current time sits in the upper third.
+   * Called on first render and by the page's Today button.
+   */
+  scrollToNow(smooth = true) {
+    const scroller = this._scrollContainer;
+    const grid = this._timeGrid;
+    if (!scroller || !grid) return;
+    const pxPerMinute = grid.clientHeight / 1440;
+    const gridStart = grid.getBoundingClientRect().top - scroller.getBoundingClientRect().top + scroller.scrollTop;
+    const top = Math.max(0, gridStart + minutesInDay$1(/* @__PURE__ */ new Date()) * pxPerMinute - scroller.clientHeight / 3);
+    scroller.scrollTo({ top, behavior: smooth ? "smooth" : "auto" });
+  }
+  _scrollToAllDay() {
+    this._scrollContainer?.scrollTo({ top: 0, behavior: "smooth" });
   }
   /**
    * On desktop, scroll the selected day column into view when the
@@ -1351,7 +1512,7 @@ let CaleeWeekView = class extends i$2 {
       (e2) => !e2.deleted_at && this.enabledCalendarIds.has(e2.calendar_id)
     );
     for (const ev of visible) {
-      if (ev.all_day) {
+      if (isAllDay(ev)) {
         const start = parseISO$2(ev.start);
         const end = parseISO$2(ev.end);
         const cursor = new Date(start);
@@ -1431,10 +1592,10 @@ let CaleeWeekView = class extends i$2 {
         const isRecurring = !!ev.recurrence_rule;
         return b`
                   <div
-                    class="all-day-chip"
+                    data-motion-trigger class="all-day-chip"
                     style="--chip-color: ${color}"
                     @click=${(e2) => this._onEventClick(e2, ev.id)}
-                  >${isRecurring ? b`<span class="te-recur" title="Recurring">&#x1F501; </span>` : A}${ev.title}</div>
+                  >${isRecurring ? b`<span data-motion-icon class="te-recur" title="Recurring">&#x1F501; </span>` : A}${ev.title}</div>
                 `;
       })}
             </div>
@@ -1479,7 +1640,7 @@ let CaleeWeekView = class extends i$2 {
       const isRecurring = !!p2.event.recurrence_rule;
       return b`
         <div
-          class="timed-event"
+          data-motion-trigger class="timed-event"
           style="
             top: ${topPct}%;
             height: ${heightPct}%;
@@ -1490,15 +1651,16 @@ let CaleeWeekView = class extends i$2 {
           title="${p2.event.title}"
           @click=${(e2) => this._onEventClick(e2, p2.event.id)}
         >
-          <span class="te-title">${tplEmoji ? b`<span class="te-emoji">${tplEmoji}</span>` : A}${isRecurring ? b`<span class="te-recur" title="Recurring">&#x1F501;</span>` : A}${p2.event.title}</span>
+          <span class="te-title">${tplEmoji ? b`<span data-motion-icon class="te-emoji">${tplEmoji}</span>` : A}${isRecurring ? b`<span data-motion-icon class="te-recur" title="Recurring">&#x1F501;</span>` : A}${p2.event.title}</span>
           <span class="te-time">${fmtTime$1(startDate)} - ${fmtTime$1(endDate)}</span>
         </div>
       `;
     });
   }
-  _renderTimeGrid() {
+  _renderTimeGrid(allDay) {
     return b`
       <div class="time-grid-scroll">
+        ${allDay}
         <div class="time-grid" style="grid-template-columns: var(--grid-cols)">
           <!-- Hour labels column -->
           <div class="hour-labels">
@@ -1536,6 +1698,10 @@ let CaleeWeekView = class extends i$2 {
     const labelW = this.narrow ? "40px" : "56px";
     const dayW = "minmax(0, 1fr)";
     const gridCols = `${labelW} repeat(${this._weekDays.length}, ${dayW})`;
+    const allDay = this._renderAllDayRow();
+    const crowded = this._weekDays.some(
+      (day) => (this._allDayByDay.get(dateKey$2(day))?.length ?? 0) > MAX_PINNED_ALL_DAY_EVENTS
+    );
     return b`
       <div class="week-view" style="--grid-cols: ${gridCols}; --day-count: ${this._weekDays.length}">
         <div class="week-pan">
@@ -1545,15 +1711,15 @@ let CaleeWeekView = class extends i$2 {
               ${this._renderDayHeaders()}
             </div>
 
-            ${this._renderAllDayRow()}
-            ${this._renderTimeGrid()}
+            ${crowded ? b`<button class="all-day-jump" @click=${this._scrollToAllDay}>View all-day events</button>` : allDay}
+            ${this._renderTimeGrid(crowded ? allDay : A)}
           </div>
         </div>
       </div>
     `;
   }
 };
-CaleeWeekView.styles = i$5`
+CaleeWeekView.styles = [iconMotionStyles, i$6`
     :host {
       display: block;
       --hour-height: 60px;
@@ -1568,30 +1734,23 @@ CaleeWeekView.styles = i$5`
       height: 100%;
       min-height: 0;
       overflow: hidden;
+      overflow: clip;
     }
 
-    /*
-     * .week-pan handles horizontal overflow on desktop (7-day).
-     * On narrow/mobile, horizontal scroll is disabled because
-     * 3 columns fit the viewport — only vertical scroll is needed.
-     * Separating scroll axes between containers prevents the iOS
-     * WebKit gesture-ownership deadlock.
-     */
     .week-pan {
       flex: 1;
       min-height: 0;
       display: flex;
       flex-direction: column;
+    }
+
+    /* The three-day layout fits its width and needs only the timeline scroller. */
+    :host(:not([narrow])) .week-pan {
       overflow-x: auto;
       overflow-y: hidden;
       -webkit-overflow-scrolling: touch;
       touch-action: pan-x;
       overscroll-behavior-x: contain;
-    }
-
-    :host([narrow]) .week-pan {
-      overflow-x: hidden;
-      touch-action: pan-y;
     }
 
     .week-content {
@@ -1648,6 +1807,20 @@ CaleeWeekView.styles = i$5`
     }
 
     /* ── All-day row ───────────────────────────────────────────────── */
+
+    .all-day-jump {
+      flex-shrink: 0;
+      align-self: start;
+      border: 0;
+      padding: 8px 12px;
+      min-height: 36px;
+      background: transparent;
+      color: var(--primary-text-color, #212121);
+      font: inherit;
+      font-size: 0.75rem;
+      text-decoration: underline;
+      cursor: pointer;
+    }
 
     .all-day-row {
       display: grid;
@@ -1867,7 +2040,7 @@ CaleeWeekView.styles = i$5`
         display: none;
       }
     }
-  `;
+  `];
 __decorateClass$v([
   n2({ attribute: false })
 ], CaleeWeekView.prototype, "events", 2);
@@ -1910,6 +2083,9 @@ __decorateClass$v([
 __decorateClass$v([
   e$1(".time-grid-scroll")
 ], CaleeWeekView.prototype, "_scrollContainer", 2);
+__decorateClass$v([
+  e$1(".time-grid")
+], CaleeWeekView.prototype, "_timeGrid", 2);
 __decorateClass$v([
   e$1(".week-pan")
 ], CaleeWeekView.prototype, "_panContainer", 2);
@@ -2022,7 +2198,7 @@ function layoutEvents(events, dayDate) {
   return positioned;
 }
 const HOURS = Array.from({ length: 24 }, (_2, i4) => i4);
-let CaleeDayView = class extends i$2 {
+let CaleeDayView = class extends i$3 {
   constructor() {
     super(...arguments);
     this.events = [];
@@ -2216,7 +2392,7 @@ let CaleeDayView = class extends i$2 {
     `;
   }
 };
-CaleeDayView.styles = i$5`
+CaleeDayView.styles = i$6`
     :host {
       display: block;
       --hour-height: 60px;
@@ -2572,7 +2748,7 @@ function buildMonthGrid(year, month) {
   }
   return weeks;
 }
-let CaleeYearView = class extends i$2 {
+let CaleeYearView = class extends i$3 {
   constructor() {
     super(...arguments);
     this.events = [];
@@ -2678,7 +2854,7 @@ let CaleeYearView = class extends i$2 {
     `;
   }
 };
-CaleeYearView.styles = i$5`
+CaleeYearView.styles = i$6`
     :host {
       display: block;
       height: 100%;
@@ -2865,7 +3041,7 @@ function formatTime$1(iso) {
     minute: "2-digit"
   });
 }
-let CaleeAgendaView = class extends i$2 {
+let CaleeAgendaView = class extends i$3 {
   constructor() {
     super(...arguments);
     this.events = [];
@@ -2941,7 +3117,7 @@ let CaleeAgendaView = class extends i$2 {
     `;
   }
 };
-CaleeAgendaView.styles = i$5`
+CaleeAgendaView.styles = i$6`
     :host {
       display: block;
       padding: 16px;
@@ -3177,7 +3353,7 @@ function groupTasks(tasks, groupBy, lists) {
   return sections;
 }
 const SWIPE_THRESHOLD = 80;
-const swipeStyles = i$5`
+const swipeStyles = i$6`
   .swipe-row-wrapper {
     position: relative;
     overflow: hidden;
@@ -3297,7 +3473,7 @@ var __decorateClass$r = (decorators, target, key, kind) => {
   if (kind && result) __defProp$r(target, key, result);
   return result;
 };
-let CaleeTaskItem = class extends i$2 {
+let CaleeTaskItem = class extends i$3 {
   constructor() {
     super(...arguments);
     this.narrow = false;
@@ -3372,8 +3548,8 @@ let CaleeTaskItem = class extends i$2 {
     const isSwiping = this._swipe.swipingId === task.id;
     return b`
       <div class="swipe-row-wrapper ${isSwiping ? "swiping" : ""}">
-        <div class="swipe-action-complete" aria-hidden="true">&#10003;</div>
-        <div class="swipe-action-delete" aria-hidden="true">&#128465;</div>
+        <div class="swipe-action-complete" aria-hidden="true"><span data-motion-icon="check">&#10003;</span></div>
+        <div class="swipe-action-delete" aria-hidden="true"><span data-motion-icon>&#128465;</span></div>
 
         <div
           class="swipe-row-inner task-item ${isSwiping ? "dragging" : ""}"
@@ -3385,15 +3561,15 @@ let CaleeTaskItem = class extends i$2 {
           draggable=${this.draggable ? "true" : "false"}
           @dragstart=${(e2) => this._onDragStart(e2)}
         >
-          ${this.draggable ? b`<span class="drag-handle" aria-label="Drag to reorder">\u2261</span>` : A}
+          ${this.draggable ? b`<span data-motion-icon class="drag-handle" aria-label="Drag to reorder">\u2261</span>` : A}
 
           <button
             class="task-check"
             aria-label="Complete task"
             @click=${(e2) => this._onCheckClick(e2)}
           >
-            <svg viewBox="0 0 16 16">
-              <polyline points="3.5,8 6.5,11 12.5,5" />
+            <svg data-motion-icon="check" aria-hidden="true" viewBox="0 0 16 16">
+              <polyline pathLength="1" points="3.5,8 6.5,11 12.5,5" />
             </svg>
           </button>
 
@@ -3405,7 +3581,7 @@ let CaleeTaskItem = class extends i$2 {
                   </span>` : A}
               ${task.due && task.recurrence_rule ? b`<span class="meta-dot"></span>` : A}
               ${task.recurrence_rule ? b`<span class="recurrence-badge">
-                    <span class="repeat-icon">&#x1f504;</span>
+                    <span data-motion-icon class="repeat-icon">&#x1f504;</span>
                     ${formatRecurrence(task.recurrence_rule)}
                   </span>` : A}
               ${task.related_event_id ? b`<svg class="linked-icon" viewBox="0 0 24 24">
@@ -3420,7 +3596,7 @@ let CaleeTaskItem = class extends i$2 {
     `;
   }
 };
-CaleeTaskItem.styles = [swipeStyles, i$5`
+CaleeTaskItem.styles = [iconMotionStyles, swipeStyles, i$6`
     :host {
       display: block;
     }
@@ -3584,7 +3760,7 @@ var __decorateClass$q = (decorators, target, key, kind) => {
   if (kind && result) __defProp$q(target, key, result);
   return result;
 };
-let CaleeTaskQuickAdd = class extends i$2 {
+let CaleeTaskQuickAdd = class extends i$3 {
   constructor() {
     super(...arguments);
     this.activeView = "inbox";
@@ -3769,7 +3945,7 @@ let CaleeTaskQuickAdd = class extends i$2 {
     `;
   }
 };
-CaleeTaskQuickAdd.styles = i$5`
+CaleeTaskQuickAdd.styles = [iconMotionStyles, i$6`
     :host {
       display: block;
       margin-bottom: 16px;
@@ -3951,7 +4127,7 @@ CaleeTaskQuickAdd.styles = i$5`
       width: 16px;
       height: 16px;
     }
-  `;
+  `];
 __decorateClass$q([
   n2({ type: String })
 ], CaleeTaskQuickAdd.prototype, "activeView", 2);
@@ -3995,7 +4171,7 @@ var __decorateClass$p = (decorators, target, key, kind) => {
   if (kind && result) __defProp$p(target, key, result);
   return result;
 };
-let CaleeTasksView = class extends i$2 {
+let CaleeTasksView = class extends i$3 {
   constructor() {
     super(...arguments);
     this.tasks = [];
@@ -4221,7 +4397,7 @@ let CaleeTasksView = class extends i$2 {
     `;
   }
 };
-CaleeTasksView.styles = i$5`
+CaleeTasksView.styles = i$6`
     :host {
       display: block;
       padding: 16px;
@@ -4416,7 +4592,7 @@ CaleeTasksView = __decorateClass$p([
  * SPDX-License-Identifier: BSD-3-Clause
  */
 const t$1 = { CHILD: 2 }, e = (t2) => (...e2) => ({ _$litDirective$: t2, values: e2 });
-let i$1 = class i2 {
+let i$2 = class i2 {
   constructor(t2) {
   }
   get _$AU() {
@@ -4437,7 +4613,7 @@ let i$1 = class i2 {
  * Copyright 2020 Google LLC
  * SPDX-License-Identifier: BSD-3-Clause
  */
-const { I: t } = j, i3 = (o2) => o2, s = () => document.createComment(""), v = (o2, n3, e2) => {
+const { I: t } = j, i$1 = (o2) => o2, s = () => document.createComment(""), v = (o2, n3, e2) => {
   const l2 = o2._$AA.parentNode, d2 = void 0 === n3 ? o2._$AB : n3._$AA;
   if (void 0 === e2) {
     const i4 = l2.insertBefore(s(), d2), n4 = l2.insertBefore(s(), d2);
@@ -4451,8 +4627,8 @@ const { I: t } = j, i3 = (o2) => o2, s = () => document.createComment(""), v = (
     if (t2 !== d2 || c2) {
       let o3 = e2._$AA;
       for (; o3 !== t2; ) {
-        const t3 = i3(o3).nextSibling;
-        i3(l2).insertBefore(o3, d2), o3 = t3;
+        const t3 = i$1(o3).nextSibling;
+        i$1(l2).insertBefore(o3, d2), o3 = t3;
       }
     }
   }
@@ -4469,7 +4645,7 @@ const u = (e2, s2, t2) => {
   const r2 = /* @__PURE__ */ new Map();
   for (let l2 = s2; l2 <= t2; l2++) r2.set(e2[l2], l2);
   return r2;
-}, c = e(class extends i$1 {
+}, c = e(class extends i$2 {
   constructor(e2) {
     if (super(e2), e2.type !== t$1.CHILD) throw Error("repeat() can only be used in text expressions");
   }
@@ -4563,7 +4739,7 @@ function categorySortKey(cat) {
   const idx = CATEGORY_ORDER.indexOf(cat.toLowerCase());
   return idx >= 0 ? idx : CATEGORY_ORDER.length;
 }
-let CaleeShoppingView = class extends i$2 {
+let CaleeShoppingView = class extends i$3 {
   constructor() {
     super(...arguments);
     this.tasks = [];
@@ -4974,7 +5150,7 @@ let CaleeShoppingView = class extends i$2 {
           <option value="__new__">+ New aisle</option>
         </select>
         <button class="add-button" ?disabled=${this._adding || !this._quickAddText.trim()}>
-          ${c([this._added], (count) => count, (count) => b`<span class="add-icon ${count ? "saved" : ""}" aria-hidden="true">🛒</span>`)}
+          ${c([this._added], (count) => count, (count) => b`<span class="add-icon" data-motion-icon=${count ? "saved" : "cart"} aria-hidden="true">🛒</span>`)}
           Add
         </button>
       </form>
@@ -5000,7 +5176,7 @@ let CaleeShoppingView = class extends i$2 {
             @click=${() => this._staplesOpen = !this._staplesOpen}>Add my staples</button>
         </div>
         ${this._staplesOpen ? b`
-          <div class="staples-panel">
+          <div data-motion-surface class="staples-panel">
             <div class="staples-list">
               ${this.presets.map((preset) => b`
                 <label><input type="checkbox" .checked=${this._selectedStaples.has(preset.id)}
@@ -5211,7 +5387,7 @@ let CaleeShoppingView = class extends i$2 {
   }
   _presetIcon(preset) {
     if (!preset.icon) return A;
-    return preset.icon.startsWith("mdi:") ? b`<ha-icon aria-hidden="true" .icon=${preset.icon}></ha-icon>` : b`<span aria-hidden="true">${preset.icon}</span>`;
+    return preset.icon.startsWith("mdi:") ? b`<ha-icon aria-hidden="true" .icon=${preset.icon}></ha-icon>` : b`<span data-motion-icon="cart" aria-hidden="true">${preset.icon}</span>`;
   }
   _renderPresetForm() {
     const COMMON_EMOJI = [
@@ -5331,7 +5507,7 @@ let CaleeShoppingView = class extends i$2 {
           >
             <path d="M8.59 16.59L13.17 12 8.59 7.41 10 6l6 6-6 6z" />
           </svg>
-          <span class="section-icon">${icon}</span>
+          <span data-motion-icon class="section-icon">${icon}</span>
           <span class="section-label">${label}</span>
           <span class="section-count">(${items.length})</span>
         </button>
@@ -5353,8 +5529,8 @@ let CaleeShoppingView = class extends i$2 {
     const unitLabel = unit ? ` ${qty} ${unit}` : "";
     return b`
       <li class="swipe-row-wrapper ${isSwiping ? "swiping" : ""}">
-        <div class="swipe-action-complete" aria-hidden="true">&#10003;</div>
-        <div class="swipe-action-delete" aria-hidden="true">&#128465;</div>
+        <div class="swipe-action-complete" aria-hidden="true"><span data-motion-icon="check">&#10003;</span></div>
+        <div class="swipe-action-delete" aria-hidden="true"><span data-motion-icon>&#128465;</span></div>
 
         <div
           class="swipe-row-inner item ${isSwiping ? "dragging" : ""}"
@@ -5368,11 +5544,11 @@ let CaleeShoppingView = class extends i$2 {
             aria-label=${done ? `Restore ${task.title}` : `Check off ${task.title}`}
             @click=${() => done ? this._uncompleteItem(task) : this._completeItem(task)}
           >
-            <svg viewBox="0 0 16 16">
-              <polyline points="3.5,8 6.5,11 12.5,5" />
+            <svg data-motion-icon="check" aria-hidden="true" viewBox="0 0 16 16">
+              <polyline pathLength="1" points="3.5,8 6.5,11 12.5,5" />
             </svg>
           </button>
-          ${task.is_recurring && !done ? b`<span class="recurring-badge" title="Recurring item">\uD83D\uDD04</span>` : A}
+          ${task.is_recurring && !done ? b`<span data-motion-icon class="recurring-badge" title="Recurring item">\uD83D\uDD04</span>` : A}
           <span class="item-title">${qtyLabel ? b`<span class="item-qty-info">${qtyLabel}</span>` : A}${task.title}${unitLabel ? b`<span class="item-qty-info">${unitLabel}</span>` : A}</span>
           ${!done ? b`
             <button class="item-action" aria-label=${`Details for ${task.title}`}
@@ -5381,7 +5557,7 @@ let CaleeShoppingView = class extends i$2 {
           ` : A}
         </div>
         ${!done && this._openItemId === task.id ? b`
-          <div class="item-edit">
+          <div data-motion-surface class="item-edit">
                 ${task.note ? b`<p class="item-note">${task.note}</p>` : A}
                 <label>Aisle <select aria-label="Item aisle" class="unit-select" .value=${task.category}
                   @change=${(event) => this._changeItemAisle(task, event.target.value)}>
@@ -5456,7 +5632,7 @@ let CaleeShoppingView = class extends i$2 {
     `;
   }
 };
-CaleeShoppingView.styles = [swipeStyles, i$5`
+CaleeShoppingView.styles = [iconMotionStyles, swipeStyles, i$6`
     :host {
       display: block;
       max-width: 860px;
@@ -5540,13 +5716,6 @@ CaleeShoppingView.styles = [swipeStyles, i$5`
     }
     .add-button:disabled { opacity: .55; cursor: default; }
     .add-icon { display: inline-block; }
-    .add-icon.saved { animation: cart-nudge 220ms ease-out; }
-    @keyframes cart-nudge {
-      45% { transform: translateX(4px) rotate(-7deg); }
-    }
-    @media (prefers-reduced-motion: reduce) {
-      .add-icon.saved { animation: none; }
-    }
     .shopping-feedback {
       display: flex;
       align-items: center;
@@ -6538,7 +6707,7 @@ var __decorateClass$n = (decorators, target, key, kind) => {
   if (kind && result) __defProp$n(target, key, result);
   return result;
 };
-let CaleeSmartViews = class extends i$2 {
+let CaleeSmartViews = class extends i$3 {
   constructor() {
     super(...arguments);
     this.events = [];
@@ -6828,7 +6997,7 @@ let CaleeSmartViews = class extends i$2 {
           @click=${() => t2.completed ? this._uncompleteTask(t2.id) : this._completeTask(t2.id)}
           title="${t2.completed ? "Uncomplete" : "Complete"}"
         >
-          ${t2.completed ? b`<svg viewBox="0 0 24 24" width="12" height="12" fill="none" stroke="#fff" stroke-width="3"><polyline points="20 6 9 17 4 12"></polyline></svg>` : A}
+          ${t2.completed ? b`<svg data-motion-icon="check" data-motion-enter aria-hidden="true" viewBox="0 0 24 24" width="12" height="12" fill="none" stroke="#fff" stroke-width="3"><polyline points="20 6 9 17 4 12"></polyline></svg>` : A}
         </button>
         <span class="item-title ${t2.completed ? "completed" : ""}">${t2.title}</span>
         <span class="item-meta">${list?.name ?? ""} ${t2.due ? `| ${t2.due}` : ""}</span>
@@ -6864,7 +7033,7 @@ let CaleeSmartViews = class extends i$2 {
     );
   }
 };
-CaleeSmartViews.styles = i$5`
+CaleeSmartViews.styles = [iconMotionStyles, i$6`
     :host {
       display: flex;
       flex-direction: column;
@@ -7108,7 +7277,7 @@ CaleeSmartViews.styles = i$5`
       color: var(--warning-color, #ff9800);
       padding: 2px 0;
     }
-  `;
+  `];
 __decorateClass$n([
   n2({ type: Array })
 ], CaleeSmartViews.prototype, "events", 2);
@@ -7182,7 +7351,7 @@ function formatCountdown(ms) {
   if (m2 > 0 || parts.length === 0) parts.push(`${m2}m`);
   return `in ${parts.join(" ")}`;
 }
-let CaleeNextShift = class extends i$2 {
+let CaleeNextShift = class extends i$3 {
   constructor() {
     super(...arguments);
     this.nextShift = null;
@@ -7226,7 +7395,7 @@ let CaleeNextShift = class extends i$2 {
     `;
   }
 };
-CaleeNextShift.styles = i$5`
+CaleeNextShift.styles = i$6`
     :host {
       display: block;
       padding: 10px 12px;
@@ -7305,7 +7474,7 @@ function toDateTimeLocal(iso) {
   const pad = (n3) => String(n3).padStart(2, "0");
   return `${d2.getFullYear()}-${pad(d2.getMonth() + 1)}-${pad(d2.getDate())}T${pad(d2.getHours())}:${pad(d2.getMinutes())}`;
 }
-let CaleeEventDialog = class extends i$2 {
+let CaleeEventDialog = class extends i$3 {
   constructor() {
     super(...arguments);
     this.event = null;
@@ -7441,8 +7610,8 @@ let CaleeEventDialog = class extends i$2 {
     if (!this.open) return A;
     const isEdit = !!this.event;
     return b`
-      <div class="backdrop" @click=${this._onBackdropClick}>
-        <div class="dialog" role="dialog" aria-label="${isEdit ? "Edit" : "New"} Event">
+      <div data-motion-backdrop class="backdrop" @click=${this._onBackdropClick}>
+        <div data-motion-surface class="dialog" role="dialog" aria-label="${isEdit ? "Edit" : "New"} Event">
           <h2 class="dialog-title">${isEdit ? "Edit Event" : "New Event"}</h2>
 
           <!-- Title -->
@@ -7625,7 +7794,7 @@ let CaleeEventDialog = class extends i$2 {
     `;
   }
 };
-CaleeEventDialog.styles = i$5`
+CaleeEventDialog.styles = [iconMotionStyles, i$6`
     :host {
       display: none;
     }
@@ -7643,11 +7812,7 @@ CaleeEventDialog.styles = i$5`
       display: flex;
       align-items: center;
       justify-content: center;
-      animation: fadeIn 0.15s ease;
       padding: 16px;
-    }
-    @keyframes fadeIn {
-      from { opacity: 0; }
     }
 
     /* ── Dialog card ─────────────────────────────────────────────── */
@@ -7661,10 +7826,6 @@ CaleeEventDialog.styles = i$5`
       max-height: 90vh;
       overflow-y: auto;
       box-shadow: 0 8px 32px rgba(0, 0, 0, 0.25);
-      animation: slideUp 0.2s ease;
-    }
-    @keyframes slideUp {
-      from { transform: translateY(24px); opacity: 0; }
     }
 
     .dialog-title {
@@ -7876,7 +8037,7 @@ CaleeEventDialog.styles = i$5`
         padding: 20px 16px;
       }
     }
-  `;
+  `];
 __decorateClass$l([
   n2({ type: Object })
 ], CaleeEventDialog.prototype, "event", 2);
@@ -7969,7 +8130,7 @@ function formatDateSubtitle(dateStr) {
     month: "short"
   })}`;
 }
-let CaleeTemplatePicker = class extends i$2 {
+let CaleeTemplatePicker = class extends i$3 {
   constructor() {
     super(...arguments);
     this.templates = [];
@@ -8073,8 +8234,8 @@ let CaleeTemplatePicker = class extends i$2 {
   render() {
     if (!this.open) return A;
     return b`
-      <div class="backdrop" @click=${this._onBackdropClick}>
-        <div class="sheet" role="dialog" aria-label="Pick a shift template">
+      <div data-motion-backdrop class="backdrop" @click=${this._onBackdropClick}>
+        <div data-motion-surface class="sheet" role="dialog" aria-label="Pick a shift template">
           <div class="sheet-handle"></div>
           ${this._step === "choose" ? this._renderChooseStep() : this._renderShiftsStep()}
         </div>
@@ -8117,7 +8278,7 @@ let CaleeTemplatePicker = class extends i$2 {
           class="date-pill"
           ?active=${this._datePill === "custom"}
           @click=${() => this._onPillClick("custom")}
-        >Custom &#x25BE;</button>
+        >Custom <span data-motion-icon="turn" aria-hidden="true">&#x25BE;</span></button>
       </div>
 
       ${this._datePill === "custom" ? b`
@@ -8134,19 +8295,19 @@ let CaleeTemplatePicker = class extends i$2 {
 
       <div class="choose-grid">
         <div class="choose-card" @click=${this._goToShifts}>
-          <span class="choose-emoji">\u{1F3E5}</span>
+          <span data-motion-icon class="choose-emoji">\u{1F3E5}</span>
           <span class="choose-label">Shift</span>
         </div>
         <div class="choose-card" @click=${this._customEvent}>
-          <span class="choose-emoji">\u{1F4C5}</span>
+          <span data-motion-icon class="choose-emoji">\u{1F4C5}</span>
           <span class="choose-label">Event</span>
         </div>
         <div class="choose-card" @click=${this._quickAddTask}>
-          <span class="choose-emoji">\u{2705}</span>
+          <span data-motion-icon class="choose-emoji">\u{2705}</span>
           <span class="choose-label">Task</span>
         </div>
         <div class="choose-card" @click=${this._quickAddShopping}>
-          <span class="choose-emoji">\u{1F6D2}</span>
+          <span data-motion-icon class="choose-emoji">\u{1F6D2}</span>
           <span class="choose-label">Shop</span>
         </div>
       </div>
@@ -8163,7 +8324,7 @@ let CaleeTemplatePicker = class extends i$2 {
   _renderShiftsStep() {
     return b`
       <div class="back-row">
-        <button class="back-btn" @click=${this._goBack} aria-label="Back">&lsaquo;</button>
+        <button class="back-btn" @click=${this._goBack} aria-label="Back"><span data-motion-icon="back">&lsaquo;</span></button>
         <h3 class="sheet-title" style="margin:0">Shift Templates</h3>
       </div>
       <p class="sheet-subtitle">${formatDateSubtitle(this.selectedDate)}</p>
@@ -8192,7 +8353,7 @@ let CaleeTemplatePicker = class extends i$2 {
       <div class="card" @click=${() => this._select(t2)}>
         <!-- Desktop layout -->
         <div class="card-header">
-          ${t2.emoji ? b`<span class="card-emoji">${t2.emoji}</span>` : A}
+          ${t2.emoji ? b`<span data-motion-icon class="card-emoji">${t2.emoji}</span>` : A}
           <span class="card-name">${t2.name}</span>
           <span class="card-dot" style="background:${t2.color}"></span>
         </div>
@@ -8203,7 +8364,7 @@ let CaleeTemplatePicker = class extends i$2 {
 
         <!-- Mobile layout -->
         <div class="card-mobile-icon" style="background:${t2.color}">
-          ${t2.emoji ? b`<span class="card-mobile-emoji">${t2.emoji}</span>` : b`<span class="inner-dot"></span>`}
+          ${t2.emoji ? b`<span data-motion-icon class="card-mobile-emoji">${t2.emoji}</span>` : b`<span class="inner-dot"></span>`}
         </div>
         <div class="card-mobile-body">
           <span class="card-mobile-name">${t2.name}</span>
@@ -8216,7 +8377,7 @@ let CaleeTemplatePicker = class extends i$2 {
     `;
   }
 };
-CaleeTemplatePicker.styles = i$5`
+CaleeTemplatePicker.styles = [iconMotionStyles, i$6`
     :host {
       display: none;
     }
@@ -8234,10 +8395,6 @@ CaleeTemplatePicker.styles = i$5`
       display: flex;
       align-items: flex-end;
       justify-content: center;
-      animation: fadeIn 0.15s ease;
-    }
-    @keyframes fadeIn {
-      from { opacity: 0; }
     }
 
     /* ── Sheet — bottom-sheet on mobile, centered card on desktop ── */
@@ -8251,10 +8408,6 @@ CaleeTemplatePicker.styles = i$5`
       max-height: 75vh;
       overflow-y: auto;
       box-shadow: 0 -4px 24px rgba(0, 0, 0, 0.15);
-      animation: slideUp 0.25s ease;
-    }
-    @keyframes slideUp {
-      from { transform: translateY(40px); opacity: 0; }
     }
 
     /* Handle indicator at top of sheet */
@@ -8686,7 +8839,7 @@ CaleeTemplatePicker.styles = i$5`
         display: none;
       }
     }
-  `;
+  `];
 __decorateClass$k([
   n2({ type: Array })
 ], CaleeTemplatePicker.prototype, "templates", 2);
@@ -8740,7 +8893,7 @@ const PRESET_COLORS = [
   "#1565c0",
   "#ff9800"
 ];
-let CaleeTemplateManager = class extends i$2 {
+let CaleeTemplateManager = class extends i$3 {
   constructor() {
     super(...arguments);
     this.templates = [];
@@ -8888,8 +9041,8 @@ let CaleeTemplateManager = class extends i$2 {
   render() {
     if (!this.open) return A;
     return b`
-      <div class="backdrop" @click=${this._onBackdropClick}>
-        <div class="dialog" @click=${(e2) => e2.stopPropagation()}>
+      <div data-motion-backdrop class="backdrop" @click=${this._onBackdropClick}>
+        <div data-motion-surface class="dialog" @click=${(e2) => e2.stopPropagation()}>
           <h3 class="dialog-title">Manage Templates</h3>
           <p class="dialog-subtitle">Add, edit, or remove shift templates</p>
 
@@ -8920,7 +9073,7 @@ let CaleeTemplateManager = class extends i$2 {
         <div class="template-row">
           <span class="tpl-color-dot" style="background:${t2.color}"></span>
           <div class="tpl-info">
-            <div class="tpl-name">${t2.emoji ? b`${t2.emoji} ` : A}${t2.name}</div>
+            <div class="tpl-name">${t2.emoji ? b`<span data-motion-icon aria-hidden="true">${t2.emoji}</span> ` : A}${t2.name}</div>
             <div class="tpl-time">
               ${formatTimeRange(t2.start_time, t2.end_time)}
               ${overnight ? b`<span class="overnight-badge">Overnight</span>` : A}
@@ -9058,7 +9211,7 @@ let CaleeTemplateManager = class extends i$2 {
     `;
   }
 };
-CaleeTemplateManager.styles = i$5`
+CaleeTemplateManager.styles = [iconMotionStyles, i$6`
     :host {
       display: none;
     }
@@ -9077,10 +9230,6 @@ CaleeTemplateManager.styles = i$5`
       align-items: center;
       justify-content: center;
       padding: 16px;
-      animation: fadeIn 0.15s ease;
-    }
-    @keyframes fadeIn {
-      from { opacity: 0; }
     }
 
     /* ── Dialog card ─────────────────────────────────────────────── */
@@ -9094,10 +9243,6 @@ CaleeTemplateManager.styles = i$5`
       max-height: 80vh;
       overflow-y: auto;
       box-shadow: 0 8px 32px rgba(0, 0, 0, 0.18);
-      animation: scaleIn 0.2s ease;
-    }
-    @keyframes scaleIn {
-      from { transform: scale(0.96); opacity: 0; }
     }
 
     .dialog-title {
@@ -9449,7 +9594,7 @@ CaleeTemplateManager.styles = i$5`
         gap: 0;
       }
     }
-  `;
+  `];
 __decorateClass$j([
   n2({ type: Array })
 ], CaleeTemplateManager.prototype, "templates", 2);
@@ -9487,7 +9632,7 @@ var __decorateClass$i = (decorators, target, key, kind) => {
   if (kind && result) __defProp$i(target, key, result);
   return result;
 };
-let CaleeSettingsDialog = class extends i$2 {
+let CaleeSettingsDialog = class extends i$3 {
   constructor() {
     super(...arguments);
     this.open = false;
@@ -9644,8 +9789,8 @@ let CaleeSettingsDialog = class extends i$2 {
   render() {
     if (!this.open) return A;
     return b`
-      <div class="backdrop" @click=${this._close}>
-        <div class="card" @click=${(e2) => e2.stopPropagation()}>
+      <div data-motion-backdrop class="backdrop" @click=${this._close}>
+        <div data-motion-surface class="card" @click=${(e2) => e2.stopPropagation()}>
           <h2>
             <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
               <circle cx="12" cy="12" r="3"></circle>
@@ -9920,7 +10065,7 @@ let CaleeSettingsDialog = class extends i$2 {
                               class="category-tag-remove"
                               @click=${() => this._removeCategory(cat)}
                               aria-label="Remove ${cat}"
-                            >&times;</button>
+                            ><span data-motion-icon>&times;</span></button>
                           </div>
                         `
     )}
@@ -9956,7 +10101,7 @@ let CaleeSettingsDialog = class extends i$2 {
     `;
   }
 };
-CaleeSettingsDialog.styles = i$5`
+CaleeSettingsDialog.styles = [iconMotionStyles, i$6`
     :host {
       display: none;
     }
@@ -9972,11 +10117,7 @@ CaleeSettingsDialog.styles = i$5`
       display: flex;
       align-items: center;
       justify-content: center;
-      animation: fadeIn 0.15s ease;
       padding: 16px;
-    }
-    @keyframes fadeIn {
-      from { opacity: 0; }
     }
 
     .card {
@@ -9989,10 +10130,6 @@ CaleeSettingsDialog.styles = i$5`
       max-height: 85vh;
       overflow-y: auto;
       box-shadow: 0 8px 32px rgba(0, 0, 0, 0.18);
-      animation: slideUp 0.2s ease;
-    }
-    @keyframes slideUp {
-      from { transform: translateY(12px); opacity: 0; }
     }
 
     h2 {
@@ -10267,7 +10404,7 @@ CaleeSettingsDialog.styles = i$5`
       opacity: 0.6;
       cursor: not-allowed;
     }
-  `;
+  `];
 __decorateClass$i([
   n2({ type: Boolean, reflect: true })
 ], CaleeSettingsDialog.prototype, "open", 2);
@@ -10354,7 +10491,7 @@ function relativeTime$1(isoStr) {
   const d2 = new Date(isoStr);
   return d2.toLocaleDateString(void 0, { month: "short", day: "numeric" });
 }
-let CaleeDeletedItems = class extends i$2 {
+let CaleeDeletedItems = class extends i$3 {
   constructor() {
     super(...arguments);
     this.open = false;
@@ -10425,8 +10562,8 @@ let CaleeDeletedItems = class extends i$2 {
   render() {
     if (!this.open) return A;
     return b`
-      <div class="backdrop" @click=${this._close}>
-        <div class="card" @click=${(e2) => e2.stopPropagation()}>
+      <div data-motion-backdrop class="backdrop" @click=${this._close}>
+        <div data-motion-surface class="card" @click=${(e2) => e2.stopPropagation()}>
           <div class="card-header">Recently Deleted</div>
           <div class="card-body">
             ${this._loading ? b`<div class="loading">Loading...</div>` : this._items.length === 0 ? b`<div class="empty">No recently deleted items.</div>` : this._items.map(
@@ -10465,7 +10602,7 @@ let CaleeDeletedItems = class extends i$2 {
     `;
   }
 };
-CaleeDeletedItems.styles = i$5`
+CaleeDeletedItems.styles = [iconMotionStyles, i$6`
     :host {
       display: none;
     }
@@ -10659,7 +10796,7 @@ CaleeDeletedItems.styles = i$5`
         max-height: 85vh;
       }
     }
-  `;
+  `];
 __decorateClass$h([
   n2({ attribute: false })
 ], CaleeDeletedItems.prototype, "hass", 2);
@@ -10733,7 +10870,7 @@ function getActionInfo(action) {
       return { icon: "•", label: action, color: "var(--secondary-text-color, #727272)" };
   }
 }
-let CaleeActivityFeed = class extends i$2 {
+let CaleeActivityFeed = class extends i$3 {
   constructor() {
     super(...arguments);
     this.open = false;
@@ -10779,8 +10916,8 @@ let CaleeActivityFeed = class extends i$2 {
   render() {
     if (!this.open) return A;
     return b`
-      <div class="backdrop" @click=${this._close}>
-        <div class="card" @click=${(e2) => e2.stopPropagation()}>
+      <div data-motion-backdrop class="backdrop" @click=${this._close}>
+        <div data-motion-surface class="card" @click=${(e2) => e2.stopPropagation()}>
           <div class="card-header">Activity</div>
           <div class="card-body">
             ${this._loading ? b`<div class="loading">Loading...</div>` : this._entries.length === 0 ? b`<div class="empty">No activity yet.</div>` : this._entries.map((entry) => {
@@ -10813,7 +10950,7 @@ let CaleeActivityFeed = class extends i$2 {
     `;
   }
 };
-CaleeActivityFeed.styles = i$5`
+CaleeActivityFeed.styles = [iconMotionStyles, i$6`
     :host {
       display: none;
     }
@@ -10955,7 +11092,7 @@ CaleeActivityFeed.styles = i$5`
         max-height: 85vh;
       }
     }
-  `;
+  `];
 __decorateClass$g([
   n2({ attribute: false })
 ], CaleeActivityFeed.prototype, "hass", 2);
@@ -10981,7 +11118,7 @@ var __decorateClass$f = (decorators, target, key, kind) => {
   if (kind && result) __defProp$f(target, key, result);
   return result;
 };
-let CaleeRoutineManager = class extends i$2 {
+let CaleeRoutineManager = class extends i$3 {
   constructor() {
     super(...arguments);
     this.routines = [];
@@ -10995,26 +11132,26 @@ let CaleeRoutineManager = class extends i$2 {
     if (!this.open) return A;
     return b`
       <div class="overlay" @click=${this._onOverlayClick}>
-        <div class="dialog" @click=${(e2) => e2.stopPropagation()}>
+        <div data-motion-surface class="dialog" @click=${(e2) => e2.stopPropagation()}>
           <div class="dialog-header">
             <span class="dialog-title">Routines</span>
-            <button class="close-btn" @click=${this._close}>\u2715</button>
+            <button class="close-btn" aria-label="Close routines" @click=${this._close}><span data-motion-icon>\u2715</span></button>
           </div>
 
           ${this.routines.length === 0 && !this._editingRoutine ? b`<div class="empty-msg">No routines yet. Create one to get started.</div>` : A}
 
           ${this.routines.map((r2) => b`
             <div class="routine-row">
-              <span class="routine-emoji">${r2.emoji || "⚡"}</span>
+              <span data-motion-icon class="routine-emoji">${r2.emoji || "⚡"}</span>
               <div class="routine-info">
                 <div class="routine-name">${r2.name}</div>
                 ${r2.description ? b`<div class="routine-desc">${r2.description}</div>` : A}
               </div>
               <div class="routine-actions">
-                <button class="icon-btn" @click=${() => this._editRoutine(r2)} title="Edit">\u270E</button>
+                <button class="icon-btn" @click=${() => this._editRoutine(r2)} title="Edit"><span data-motion-icon>\u270E</span></button>
                 <button class="icon-btn" @click=${() => {
       this._confirmDeleteId = r2.id;
-    }} title="Delete">\u2715</button>
+    }} title="Delete"><span data-motion-icon>\u2715</span></button>
               </div>
             </div>
           `)}
@@ -11147,7 +11284,7 @@ let CaleeRoutineManager = class extends i$2 {
             <button class="inline-remove-btn" @click=${() => {
       const newTasks = tasks.filter((_2, i4) => i4 !== idx);
       this._editingRoutine = { ...r2, tasks: newTasks };
-    }}>\u2715</button>
+    }}><span data-motion-icon>\u2715</span></button>
           </div>
         `)}
         <button class="inline-add-btn" @click=${() => {
@@ -11211,7 +11348,7 @@ let CaleeRoutineManager = class extends i$2 {
             <button class="inline-remove-btn" @click=${() => {
       const newItems = items.filter((_2, i4) => i4 !== idx);
       this._editingRoutine = { ...r2, shopping_items: newItems };
-    }}>\u2715</button>
+    }}><span data-motion-icon>\u2715</span></button>
           </div>
         `)}
         <button class="inline-add-btn" @click=${() => {
@@ -11308,7 +11445,7 @@ let CaleeRoutineManager = class extends i$2 {
     }
   }
 };
-CaleeRoutineManager.styles = i$5`
+CaleeRoutineManager.styles = [iconMotionStyles, i$6`
     :host {
       display: none;
     }
@@ -11703,7 +11840,7 @@ CaleeRoutineManager.styles = i$5`
       color: var(--secondary-text-color, #757575);
       font-size: 14px;
     }
-  `;
+  `];
 __decorateClass$f([
   n2({ attribute: false })
 ], CaleeRoutineManager.prototype, "hass", 2);
@@ -11758,7 +11895,7 @@ const COLOUR_OPTIONS = [
   "#a1887f",
   "#90a4ae"
 ];
-let CaleeCalendarManager = class extends i$2 {
+let CaleeCalendarManager = class extends i$3 {
   constructor() {
     super(...arguments);
     this.calendars = [];
@@ -11783,11 +11920,11 @@ let CaleeCalendarManager = class extends i$2 {
   render() {
     if (!this.open) return A;
     return b`
-      <div class="backdrop" @click=${this._onBackdropClick}>
-        <div class="dialog" @click=${(e2) => e2.stopPropagation()}>
+      <div data-motion-backdrop class="backdrop" @click=${this._onBackdropClick}>
+        <div data-motion-surface class="dialog" @click=${(e2) => e2.stopPropagation()}>
           <div style="display:flex;align-items:center;justify-content:space-between;">
             <h2>Manage Calendars & Lists</h2>
-            <button class="close-btn" @click=${this._close}>&times;</button>
+            <button class="close-btn" aria-label="Close calendars and lists" @click=${this._close}><span data-motion-icon>&times;</span></button>
           </div>
 
           <h3>Calendars</h3>
@@ -11860,7 +11997,7 @@ let CaleeCalendarManager = class extends i$2 {
     return b`
       <div class="item-row">
         <div class="item-dot" style="background:${cal.color}"></div>
-        <span class="item-name">${cal.emoji ? `${cal.emoji} ` : ""}${cal.name}</span>
+        <span class="item-name">${cal.emoji ? b`<span data-motion-icon aria-hidden="true">${cal.emoji}</span> ` : A}${cal.name}</span>
         <button class="icon-btn" @click=${() => this._toggleCalendarPrivacy(cal)} title="${cal.is_private ? "Make public" : "Make private"}" style="color:${cal.is_private ? "var(--primary-color,#03a9f4)" : "var(--secondary-text-color,#999)"};">
           ${cal.is_private ? "🔒" : "🔓"}
         </button>
@@ -11869,11 +12006,11 @@ let CaleeCalendarManager = class extends i$2 {
       this._editName = cal.name;
       this._editColor = cal.color;
       this._editEmoji = cal.emoji || "";
-    }} title="Edit">&#9998;</button>
+    }} title="Edit"><span data-motion-icon>&#9998;</span></button>
         <button class="icon-btn danger" @click=${() => {
       this._confirmDeleteId = cal.id;
       this._confirmDeleteType = "calendar";
-    }} title="Delete">&#128465;</button>
+    }} title="Delete"><span data-motion-icon>&#128465;</span></button>
       </div>
     `;
   }
@@ -11943,11 +12080,11 @@ let CaleeCalendarManager = class extends i$2 {
         <button class="icon-btn" @click=${() => {
       this._editingListId = lst.id;
       this._editListName = lst.name;
-    }} title="Edit">&#9998;</button>
+    }} title="Edit"><span data-motion-icon>&#9998;</span></button>
         <button class="icon-btn danger" @click=${() => {
       this._confirmDeleteId = lst.id;
       this._confirmDeleteType = "list";
-    }} title="Delete">&#128465;</button>
+    }} title="Delete"><span data-motion-icon>&#128465;</span></button>
       </div>
     `;
   }
@@ -12095,7 +12232,7 @@ let CaleeCalendarManager = class extends i$2 {
     }
   }
 };
-CaleeCalendarManager.styles = i$5`
+CaleeCalendarManager.styles = [iconMotionStyles, i$6`
     :host { display: none; }
     :host([open]) { display: block; }
 
@@ -12104,10 +12241,8 @@ CaleeCalendarManager.styles = i$5`
       background: rgba(0,0,0,0.5);
       z-index: 100;
       display: flex; align-items: center; justify-content: center;
-      animation: fadeIn 0.15s ease;
       padding: 16px;
     }
-    @keyframes fadeIn { from { opacity: 0; } }
 
     .dialog {
       background: var(--card-background-color, #fff);
@@ -12211,7 +12346,7 @@ CaleeCalendarManager.styles = i$5`
       background: var(--error-color, #f44336); color: #fff;
       cursor: pointer; font-size: 13px; font-weight: 500;
     }
-  `;
+  `];
 __decorateClass$e([
   n2({ attribute: false })
 ], CaleeCalendarManager.prototype, "hass", 2);
@@ -12282,7 +12417,7 @@ var __decorateClass$d = (decorators, target, key, kind) => {
   if (kind && result) __defProp$d(target, key, result);
   return result;
 };
-let CaleeDataCenter = class extends i$2 {
+let CaleeDataCenter = class extends i$3 {
   constructor() {
     super(...arguments);
     this.open = false;
@@ -12318,8 +12453,8 @@ let CaleeDataCenter = class extends i$2 {
   render() {
     if (!this.open) return A;
     return b`
-      <div class="backdrop" @click=${this._close}>
-        <div class="card" @click=${(e2) => e2.stopPropagation()}>
+      <div data-motion-backdrop class="backdrop" @click=${this._close}>
+        <div data-motion-surface class="card" @click=${(e2) => e2.stopPropagation()}>
           <h2>
             <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
               <ellipse cx="12" cy="5" rx="9" ry="3"></ellipse>
@@ -12355,7 +12490,7 @@ let CaleeDataCenter = class extends i$2 {
     return b`
       <div class="export-grid">
         <button class="export-btn" @click=${this._exportJSON}>
-          <div class="export-icon" style="background:color-mix(in srgb,#2196f3 15%,transparent);color:#1565c0;">{ }</div>
+          <div data-motion-icon class="export-icon" style="background:color-mix(in srgb,#2196f3 15%,transparent);color:#1565c0;">{ }</div>
           <div class="export-info">
             <div class="export-title">JSON (export all data)</div>
             <div class="export-desc">All calendars, events, tasks, templates, routines, and settings</div>
@@ -12363,7 +12498,7 @@ let CaleeDataCenter = class extends i$2 {
         </button>
 
         <button class="export-btn" @click=${this._exportCSV}>
-          <div class="export-icon" style="background:color-mix(in srgb,#4caf50 15%,transparent);color:#2e7d32;">CSV</div>
+          <div data-motion-icon class="export-icon" style="background:color-mix(in srgb,#4caf50 15%,transparent);color:#2e7d32;">CSV</div>
           <div class="export-info">
             <div class="export-title">CSV (events only)</div>
             <div class="export-desc">Spreadsheet-friendly format with all event fields</div>
@@ -12371,7 +12506,7 @@ let CaleeDataCenter = class extends i$2 {
         </button>
 
         <button class="export-btn" @click=${this._exportICS}>
-          <div class="export-icon" style="background:color-mix(in srgb,#9c27b0 15%,transparent);color:#6a1b9a;">ICS</div>
+          <div data-motion-icon class="export-icon" style="background:color-mix(in srgb,#9c27b0 15%,transparent);color:#6a1b9a;">ICS</div>
           <div class="export-info">
             <div class="export-title">ICS (iCalendar)</div>
             <div class="export-desc">Import into Apple Calendar, Google Calendar, Outlook</div>
@@ -12558,7 +12693,7 @@ let CaleeDataCenter = class extends i$2 {
     }
   }
 };
-CaleeDataCenter.styles = i$5`
+CaleeDataCenter.styles = [iconMotionStyles, i$6`
     :host { display: none; }
     :host([open]) { display: block; }
 
@@ -12567,10 +12702,8 @@ CaleeDataCenter.styles = i$5`
       background: rgba(0, 0, 0, 0.5);
       z-index: 100;
       display: flex; align-items: center; justify-content: center;
-      animation: fadeIn 0.15s ease;
       padding: 16px;
     }
-    @keyframes fadeIn { from { opacity: 0; } }
 
     .card {
       background: var(--card-background-color, #fff);
@@ -12704,7 +12837,7 @@ CaleeDataCenter.styles = i$5`
       float: right;
     }
     .close-btn:hover { background: var(--divider-color, #e0e0e0); }
-  `;
+  `];
 __decorateClass$d([
   n2({ type: Boolean, reflect: true })
 ], CaleeDataCenter.prototype, "open", 2);
@@ -12751,10 +12884,11 @@ var __decorateClass$c = (decorators, target, key, kind) => {
   if (kind && result) __defProp$c(target, key, result);
   return result;
 };
-let CaleeBottomNav = class extends i$2 {
+let CaleeBottomNav = class extends i$3 {
   constructor() {
     super(...arguments);
     this.activeView = "home";
+    this.addOpen = false;
   }
   _navigate(view) {
     this.dispatchEvent(
@@ -12775,16 +12909,16 @@ let CaleeBottomNav = class extends i$2 {
   }
   render() {
     return b`
-      <button ?active=${this.activeView === "home"} @click=${() => this._navigate("home")}>
-        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+      <button ?active=${this.activeView === "home"} aria-current=${this.activeView === "home" ? "page" : "false"} @click=${() => this._navigate("home")}>
+        <svg data-motion-icon="home" aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
           <path d="M3 9l9-7 9 7v11a2 2 0 01-2 2H5a2 2 0 01-2-2z"></path>
           <polyline points="9 22 9 12 15 12 15 22"></polyline>
         </svg>
         Home
       </button>
 
-      <button ?active=${this.activeView === "calendar"} @click=${() => this._navigate("calendar")}>
-        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+      <button ?active=${this.activeView === "calendar"} aria-current=${this.activeView === "calendar" ? "page" : "false"} @click=${() => this._navigate("calendar")}>
+        <svg data-motion-icon="calendar" aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
           <rect x="3" y="4" width="18" height="18" rx="2" ry="2"></rect>
           <line x1="16" y1="2" x2="16" y2="6"></line>
           <line x1="8" y1="2" x2="8" y2="6"></line>
@@ -12793,24 +12927,24 @@ let CaleeBottomNav = class extends i$2 {
         Calendar
       </button>
 
-      <button class="add-btn" @click=${this._onAdd}>
-        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round">
+      <button class="add-btn" ?active=${this.addOpen} aria-expanded=${this.addOpen} @click=${this._onAdd}>
+        <svg data-motion-icon="plus" aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round">
           <line x1="12" y1="5" x2="12" y2="19"></line>
           <line x1="5" y1="12" x2="19" y2="12"></line>
         </svg>
         Add
       </button>
 
-      <button ?active=${this.activeView === "tasks"} @click=${() => this._navigate("tasks")}>
-        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+      <button ?active=${this.activeView === "tasks"} aria-current=${this.activeView === "tasks" ? "page" : "false"} @click=${() => this._navigate("tasks")}>
+        <svg data-motion-icon="check" aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
           <path d="M9 11l3 3L22 4"></path>
           <path d="M21 12v7a2 2 0 01-2 2H5a2 2 0 01-2-2V5a2 2 0 012-2h11"></path>
         </svg>
         Tasks
       </button>
 
-      <button ?active=${this.activeView === "shopping"} @click=${() => this._navigate("shopping")}>
-        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+      <button ?active=${this.activeView === "shopping"} aria-current=${this.activeView === "shopping" ? "page" : "false"} @click=${() => this._navigate("shopping")}>
+        <svg data-motion-icon="cart" aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
           <circle cx="9" cy="21" r="1"></circle>
           <circle cx="20" cy="21" r="1"></circle>
           <path d="M1 1h4l2.68 13.39a2 2 0 002 1.61h9.72a2 2 0 002-1.61L23 6H6"></path>
@@ -12820,7 +12954,7 @@ let CaleeBottomNav = class extends i$2 {
     `;
   }
 };
-CaleeBottomNav.styles = i$5`
+CaleeBottomNav.styles = [iconMotionStyles, i$6`
     :host {
       display: flex;
       align-items: center;
@@ -12856,6 +12990,7 @@ CaleeBottomNav.styles = i$5`
 
     button[active] {
       color: var(--primary-color, #03a9f4);
+      background: color-mix(in srgb, currentColor 10%, transparent);
     }
 
     button svg {
@@ -12870,10 +13005,13 @@ CaleeBottomNav.styles = i$5`
       width: 28px;
       height: 28px;
     }
-  `;
+  `];
 __decorateClass$c([
   n2()
 ], CaleeBottomNav.prototype, "activeView", 2);
+__decorateClass$c([
+  n2({ type: Boolean })
+], CaleeBottomNav.prototype, "addOpen", 2);
 CaleeBottomNav = __decorateClass$c([
   t$2("calee-bottom-nav")
 ], CaleeBottomNav);
@@ -12887,7 +13025,7 @@ var __decorateClass$b = (decorators, target, key, kind) => {
   if (kind && result) __defProp$b(target, key, result);
   return result;
 };
-let CaleeLeftRail = class extends i$2 {
+let CaleeLeftRail = class extends i$3 {
   constructor() {
     super(...arguments);
     this.activeView = "home";
@@ -12963,18 +13101,18 @@ let CaleeLeftRail = class extends i$2 {
     return b`
       <!-- Main navigation -->
       <div class="section">
-        <button class="nav-item" ?active=${this.activeView === "home"}
+        <button class="nav-item" ?active=${this.activeView === "home"} aria-current=${this.activeView === "home" ? "page" : "false"} aria-label="Home"
           @click=${() => this._navigate("home")}>
-          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+          <svg data-motion-icon="home" aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
             <path d="M3 9l9-7 9 7v11a2 2 0 01-2 2H5a2 2 0 01-2-2z"></path>
             <polyline points="9 22 9 12 15 12 15 22"></polyline>
           </svg>
           <span class="nav-label">Home</span>
         </button>
 
-        <button class="nav-item" ?active=${this.activeView === "calendar"}
+        <button class="nav-item" ?active=${this.activeView === "calendar"} aria-current=${this.activeView === "calendar" ? "page" : "false"} aria-label="Calendar"
           @click=${() => this._navigate("calendar")}>
-          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+          <svg data-motion-icon="calendar" aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
             <rect x="3" y="4" width="18" height="18" rx="2" ry="2"></rect>
             <line x1="16" y1="2" x2="16" y2="6"></line>
             <line x1="8" y1="2" x2="8" y2="6"></line>
@@ -12983,18 +13121,18 @@ let CaleeLeftRail = class extends i$2 {
           <span class="nav-label">Calendar</span>
         </button>
 
-        <button class="nav-item" ?active=${this.activeView === "tasks"}
+        <button class="nav-item" ?active=${this.activeView === "tasks"} aria-current=${this.activeView === "tasks" ? "page" : "false"} aria-label="Tasks"
           @click=${() => this._navigate("tasks")}>
-          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+          <svg data-motion-icon="check" aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
             <path d="M9 11l3 3L22 4"></path>
             <path d="M21 12v7a2 2 0 01-2 2H5a2 2 0 01-2-2V5a2 2 0 012-2h11"></path>
           </svg>
           <span class="nav-label">Tasks</span>
         </button>
 
-        <button class="nav-item" ?active=${this.activeView === "shopping"}
+        <button class="nav-item" ?active=${this.activeView === "shopping"} aria-current=${this.activeView === "shopping" ? "page" : "false"} aria-label="Shopping"
           @click=${() => this._navigate("shopping")}>
-          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+          <svg data-motion-icon="cart" aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
             <circle cx="9" cy="21" r="1"></circle>
             <circle cx="20" cy="21" r="1"></circle>
             <path d="M1 1h4l2.68 13.39a2 2 0 002 1.61h9.72a2 2 0 002-1.61L23 6H6"></path>
@@ -13070,7 +13208,7 @@ let CaleeLeftRail = class extends i$2 {
         ${this._routinesOpen ? this.routines.map(
       (r2) => b`
             <button class="nav-item nav-item-muted" @click=${() => this._executeRoutine(r2.id)} title="${r2.description || `Run ${r2.name}`}">
-              <span style="font-size:16px;width:20px;text-align:center;flex-shrink:0;">${r2.emoji || "⚡"}</span>
+              <span data-motion-icon="turn" aria-hidden="true" style="font-size:16px;width:20px;text-align:center;flex-shrink:0;">${r2.emoji || "⚡"}</span>
               <span class="nav-label">${r2.name}</span>
             </button>
           `
@@ -13094,8 +13232,8 @@ let CaleeLeftRail = class extends i$2 {
           More
         </div>
         ${this._moreOpen ? b`
-          <button class="nav-item nav-item-muted" @click=${() => this._openMore("year")}>
-            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+          <button aria-label="Year" class="nav-item nav-item-muted" @click=${() => this._openMore("year")}>
+            <svg data-motion-icon="calendar" aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
               <rect x="3" y="4" width="18" height="18" rx="2" ry="2"></rect>
               <line x1="3" y1="10" x2="21" y2="10"></line>
               <line x1="3" y1="16" x2="21" y2="16"></line>
@@ -13104,29 +13242,29 @@ let CaleeLeftRail = class extends i$2 {
             </svg>
             <span class="nav-label">Year</span>
           </button>
-          <button class="nav-item nav-item-muted" @click=${() => this._openMore("smart")}>
-            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+          <button aria-label="Smart views" class="nav-item nav-item-muted" @click=${() => this._openMore("smart")}>
+            <svg data-motion-icon="turn" aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
               <circle cx="12" cy="12" r="10"></circle>
               <polyline points="12 6 12 12 16 14"></polyline>
             </svg>
             <span class="nav-label">Smart Views</span>
           </button>
-          <button class="nav-item nav-item-muted" @click=${() => this._openMore("data-center")}>
-            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+          <button aria-label="Data center" class="nav-item nav-item-muted" @click=${() => this._openMore("data-center")}>
+            <svg data-motion-icon="rise" aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
               <ellipse cx="12" cy="5" rx="9" ry="3"></ellipse>
               <path d="M21 12c0 1.66-4 3-9 3s-9-1.34-9-3"></path>
               <path d="M3 5v14c0 1.66 4 3 9 3s9-1.34 9-3V5"></path>
             </svg>
             <span class="nav-label">Data Center</span>
           </button>
-          <button class="nav-item nav-item-muted" @click=${() => this._openMore("activity")}>
-            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+          <button aria-label="Activity" class="nav-item nav-item-muted" @click=${() => this._openMore("activity")}>
+            <svg data-motion-icon="rise" aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
               <polyline points="22 12 18 12 15 21 9 3 6 12 2 12"></polyline>
             </svg>
             <span class="nav-label">Activity</span>
           </button>
-          <button class="nav-item nav-item-muted" @click=${() => this._openMore("deleted")}>
-            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+          <button aria-label="Recently deleted" class="nav-item nav-item-muted" @click=${() => this._openMore("deleted")}>
+            <svg data-motion-icon="back" aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
               <polyline points="3 6 5 6 21 6"></polyline>
               <path d="M19 6v14a2 2 0 01-2 2H7a2 2 0 01-2-2V6m3 0V4a2 2 0 012-2h4a2 2 0 012 2v2"></path>
             </svg>
@@ -13134,7 +13272,7 @@ let CaleeLeftRail = class extends i$2 {
           </button>
           ${this.conflicts.length > 0 ? b`
             <div style="display:flex;align-items:center;gap:8px;padding:6px 8px;">
-              <svg viewBox="0 0 24 24" fill="none" stroke="var(--warning-color,#ff9800)" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" style="width:16px;height:16px;flex-shrink:0;">
+              <svg data-motion-icon="check" aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="var(--warning-color,#ff9800)" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" style="width:16px;height:16px;flex-shrink:0;">
                 <path d="M10.29 3.86L1.82 18a2 2 0 001.71 3h16.94a2 2 0 001.71-3L13.71 3.86a2 2 0 00-3.42 0z"></path>
                 <line x1="12" y1="9" x2="12" y2="13"></line>
                 <line x1="12" y1="17" x2="12.01" y2="17"></line>
@@ -13144,8 +13282,8 @@ let CaleeLeftRail = class extends i$2 {
           ` : A}
         ` : A}
 
-        <button class="nav-item nav-item-muted" @click=${this._openSettings}>
-          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+        <button class="nav-item nav-item-muted" aria-label="Settings" @click=${this._openSettings}>
+          <svg data-motion-icon="turn" aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
             <circle cx="12" cy="12" r="3"></circle>
             <path d="M19.4 15a1.65 1.65 0 00.33 1.82l.06.06a2 2 0 010 2.83 2 2 0 01-2.83 0l-.06-.06a1.65 1.65 0 00-1.82-.33 1.65 1.65 0 00-1 1.51V21a2 2 0 01-2 2 2 2 0 01-2-2v-.09A1.65 1.65 0 009 19.4a1.65 1.65 0 00-1.82.33l-.06.06a2 2 0 01-2.83 0 2 2 0 010-2.83l.06-.06A1.65 1.65 0 004.68 15a1.65 1.65 0 00-1.51-1H3a2 2 0 01-2-2 2 2 0 012-2h.09A1.65 1.65 0 004.6 9a1.65 1.65 0 00-.33-1.82l-.06-.06a2 2 0 010-2.83 2 2 0 012.83 0l.06.06A1.65 1.65 0 009 4.68a1.65 1.65 0 001-1.51V3a2 2 0 012-2 2 2 0 012 2v.09a1.65 1.65 0 001 1.51 1.65 1.65 0 001.82-.33l.06-.06a2 2 0 012.83 0 2 2 0 010 2.83l-.06.06A1.65 1.65 0 0019.32 9a1.65 1.65 0 001.51 1H21a2 2 0 012 2 2 2 0 01-2 2h-.09a1.65 1.65 0 00-1.51 1z"></path>
           </svg>
@@ -13165,7 +13303,7 @@ let CaleeLeftRail = class extends i$2 {
     this.removeEventListener("mouseleave", this._onMouseLeave);
   }
 };
-CaleeLeftRail.styles = i$5`
+CaleeLeftRail.styles = [iconMotionStyles, i$6`
     :host {
       display: flex;
       flex-direction: column;
@@ -13325,7 +13463,7 @@ CaleeLeftRail.styles = i$5`
     :host(:not([expanded])) .divider {
       margin: 8px 6px;
     }
-  `;
+  `];
 __decorateClass$b([
   n2()
 ], CaleeLeftRail.prototype, "activeView", 2);
@@ -13366,7 +13504,7 @@ var __decorateClass$a = (decorators, target, key, kind) => {
   if (kind && result) __defProp$a(target, key, result);
   return result;
 };
-let CaleeDetailDrawer = class extends i$2 {
+let CaleeDetailDrawer = class extends i$3 {
   constructor() {
     super(...arguments);
     this.item = null;
@@ -13444,7 +13582,7 @@ let CaleeDetailDrawer = class extends i$2 {
     return b`
       <div class="drawer-header">
         <h3>Event</h3>
-        <button class="close-btn" aria-label="Close details" @click=${this._close}>&times;</button>
+        <button class="close-btn" aria-label="Close details" @click=${this._close}><span data-motion-icon>&times;</span></button>
       </div>
 
       ${conflictNames.length > 0 ? b`
@@ -13526,7 +13664,7 @@ let CaleeDetailDrawer = class extends i$2 {
     return b`
       <div class="drawer-header">
         <h3>Task</h3>
-        <button class="close-btn" aria-label="Close details" @click=${this._close}>&times;</button>
+        <button class="close-btn" aria-label="Close details" @click=${this._close}><span data-motion-icon>&times;</span></button>
       </div>
 
       <div class="field">
@@ -13579,7 +13717,7 @@ let CaleeDetailDrawer = class extends i$2 {
     `;
   }
 };
-CaleeDetailDrawer.styles = i$5`
+CaleeDetailDrawer.styles = [iconMotionStyles, i$6`
     :host {
       display: block;
       width: 360px;
@@ -13727,7 +13865,7 @@ CaleeDetailDrawer.styles = i$5`
         display: none;
       }
     }
-  `;
+  `];
 __decorateClass$a([
   n2({ attribute: false })
 ], CaleeDetailDrawer.prototype, "item", 2);
@@ -13765,7 +13903,7 @@ var __decorateClass$9 = (decorators, target, key, kind) => {
   if (kind && result) __defProp$9(target, key, result);
   return result;
 };
-let CaleePresenceCard = class extends i$2 {
+let CaleePresenceCard = class extends i$3 {
   constructor() {
     super(...arguments);
     this.states = {};
@@ -13799,7 +13937,7 @@ let CaleePresenceCard = class extends i$2 {
     `;
   }
 };
-CaleePresenceCard.styles = i$5`
+CaleePresenceCard.styles = i$6`
     :host {
       display: block;
       color: var(--primary-text-color);
@@ -13850,6 +13988,15 @@ CaleePresenceCard.styles = i$5`
     .state { display: flex; align-items: center; gap: 6px; font-size: 12px; color: var(--secondary-text-color, #58645e); }
     .dot { width: 7px; height: 7px; border-radius: 50%; background: currentColor; }
     .home .dot { background: var(--success-color, #17835f); box-shadow: 0 0 7px color-mix(in srgb, var(--success-color, #17835f) 55%, transparent); }
+    @media (prefers-reduced-motion: no-preference) {
+      .home .dot { animation: presence-arrive 480ms ease-out; }
+      @keyframes presence-arrive {
+        45% {
+          scale: 1.45;
+          box-shadow: 0 0 12px var(--success-color, #17835f);
+        }
+      }
+    }
     .unknown .dot { background: var(--warning-color, #c9841a); }
     .empty { margin: 0; font-size: 13px; color: var(--secondary-text-color, #58645e); }
   `;
@@ -13972,7 +14119,7 @@ function weatherSurface(hass) {
     subtitle: `${condition} · Live from Home Assistant`
   };
 }
-let CaleeHomePage = class extends i$2 {
+let CaleeHomePage = class extends i$3 {
   constructor() {
     super(...arguments);
     this.hass = null;
@@ -14163,7 +14310,7 @@ let CaleeHomePage = class extends i$2 {
               <h1 class="hero-title">${formatShortDate(this.currentDate)}</h1>
               <calee-presence-card .states=${this.hass?.states ?? {}}></calee-presence-card>
               <div class="weather-card">
-                <div class="weather-icon" aria-hidden="true">${weather.icon}</div>
+                <div data-motion-icon data-motion-enter class="weather-icon" aria-hidden="true">${weather.icon}</div>
                 <div class="weather-main">
                   <div class="weather-title">Today's weather</div>
                   <div class="weather-subtitle">${weather.title} · ${weather.subtitle}</div>
@@ -14178,7 +14325,7 @@ let CaleeHomePage = class extends i$2 {
                           <div class="live-events-subtitle">Live progress for current non-shift events</div>
                         </div>
                         <button class="section-chip-link" @click=${() => this._dispatchNavigate("calendar")}>
-                          <span class="section-chip-icon" aria-hidden="true">◷</span>
+                          <span data-motion-icon class="section-chip-icon" aria-hidden="true">◷</span>
                           <span><strong>${activeEventProgress.length}</strong></span>
                           <span class="section-chip-label">live</span>
                         </button>
@@ -14212,7 +14359,7 @@ let CaleeHomePage = class extends i$2 {
               ${this._heroStats.map(
       (stat) => b`
                   <button class="hero-stat" @click=${() => this._dispatchNavigate(stat.destination)} aria-label=${`Open ${stat.label}`}>
-                    <span class="hero-stat-icon" aria-hidden="true">${stat.icon}</span>
+                    <span data-motion-icon=${stat.destination === "shopping" ? "cart" : stat.destination === "calendar" ? "calendar" : stat.destination === "tasks" ? "check" : "turn"} class="hero-stat-icon" aria-hidden="true">${stat.icon}</span>
                     <span class="hero-stat-copy">
                       <strong>${stat.value}</strong>
                       <span>${stat.label}</span>
@@ -14234,7 +14381,7 @@ let CaleeHomePage = class extends i$2 {
 
             <div class="panel-meta">
               <button class="section-chip-link" @click=${() => this._dispatchNavigate("calendar")}>
-                <span class="section-chip-icon" aria-hidden="true">◷</span>
+                <span data-motion-icon class="section-chip-icon" aria-hidden="true">◷</span>
                 <span><strong>${this._upcomingEvents.length}</strong></span>
                 <span class="section-chip-label">events</span>
               </button>
@@ -14278,7 +14425,7 @@ let CaleeHomePage = class extends i$2 {
               <h2 class="panel-title">Due Tasks</h2>
               <div class="panel-meta">
                 <button class="section-chip-link" @click=${() => this._dispatchNavigate("tasks")}>
-                  <span class="section-chip-icon" aria-hidden="true">✓</span>
+                  <span data-motion-icon class="section-chip-icon" aria-hidden="true">✓</span>
                   <span><strong>${this._dueTasks.length}</strong></span>
                   <span class="section-chip-label">shown</span>
                 </button>
@@ -14326,7 +14473,7 @@ let CaleeHomePage = class extends i$2 {
               </div>
             </div>
             <div class="home-actions">
-              <button class="section-chip-link" @click=${this._openGroceryEntry}>Add groceries</button>
+              <button class="section-chip-link" @click=${this._openGroceryEntry}><span data-motion-icon="cart" aria-hidden="true">🛒</span> Add groceries</button>
               <button class="section-chip-link" @click=${() => this._dispatchNavigate("recipes")}>Recipes</button>
             </div>
             ${this._shoppingPreview.length ? b`<div class="stack" style="margin-top: 12px">
@@ -14344,7 +14491,7 @@ let CaleeHomePage = class extends i$2 {
               <h2 class="panel-title">Routines</h2>
               <div class="panel-meta">
                 <button class="section-chip-link" @click=${() => this._dispatchNavigate("more")}>
-                  <span class="section-chip-icon" aria-hidden="true">↻</span>
+                  <span data-motion-icon class="section-chip-icon" aria-hidden="true">↻</span>
                   <span><strong>${this._routineCount}</strong></span>
                   <span class="section-chip-label">available</span>
                 </button>
@@ -14355,7 +14502,7 @@ let CaleeHomePage = class extends i$2 {
                     ${this.routines.map(
       (routine) => b`
                         <button class="routine-item" @click=${() => this._dispatchRoutineExecute(routine)}>
-                          <span class="routine-emoji">${routine.emoji || "⚡"}</span>
+                          <span data-motion-icon="turn" class="routine-emoji">${routine.emoji || "⚡"}</span>
                           <div class="routine-main">
                             <div class="routine-main-row">
                               <div class="routine-title">${routine.name}</div>
@@ -14375,7 +14522,7 @@ let CaleeHomePage = class extends i$2 {
     `;
   }
 };
-CaleeHomePage.styles = i$5`
+CaleeHomePage.styles = [iconMotionStyles, i$6`
     :host {
       display: flex;
       flex-direction: column;
@@ -15125,7 +15272,7 @@ CaleeHomePage.styles = i$5`
     .panel-card {
       animation: riseIn 180ms ease-out both;
     }
-  `;
+  `];
 __decorateClass$8([
   n2({ attribute: false })
 ], CaleeHomePage.prototype, "hass", 2);
@@ -15172,21 +15319,32 @@ var __decorateClass$7 = (decorators, target, key, kind) => {
   if (kind && result) __defProp$7(target, key, result);
   return result;
 };
+function toDateKey(d2) {
+  const m2 = String(d2.getMonth() + 1).padStart(2, "0");
+  const day = String(d2.getDate()).padStart(2, "0");
+  return `${d2.getFullYear()}-${m2}-${day}`;
+}
 function todayISO$1() {
-  return (/* @__PURE__ */ new Date()).toISOString().slice(0, 10);
+  return toDateKey(/* @__PURE__ */ new Date());
 }
 function addDays(dateStr, days) {
   const d2 = /* @__PURE__ */ new Date(`${dateStr}T00:00:00`);
   d2.setDate(d2.getDate() + days);
-  return d2.toISOString().slice(0, 10);
+  return toDateKey(d2);
 }
 function stepMonth(dateStr, delta) {
   const d2 = /* @__PURE__ */ new Date(`${dateStr}T00:00:00`);
   d2.setMonth(d2.getMonth() + delta);
-  return d2.toISOString().slice(0, 10);
+  return toDateKey(d2);
 }
-function formatDateLabel(view, dateStr, weekStartsMonday = true) {
+function formatDateLabel(view, dateStr, weekStartsMonday = true, narrow = false) {
   const d2 = /* @__PURE__ */ new Date(`${dateStr}T00:00:00`);
+  if (view === "week" && narrow) {
+    const start = new Date(d2.getFullYear(), d2.getMonth(), d2.getDate() - 1);
+    const end = new Date(d2.getFullYear(), d2.getMonth(), d2.getDate() + 1);
+    const fmt = { month: "short", day: "numeric" };
+    return `${start.toLocaleDateString(void 0, fmt)} – ${end.toLocaleDateString(void 0, fmt)}`;
+  }
   if (view === "day") {
     return d2.toLocaleDateString(void 0, {
       weekday: "long",
@@ -15215,7 +15373,7 @@ function formatDateLabel(view, dateStr, weekStartsMonday = true) {
   }
   return d2.toLocaleDateString(void 0, { year: "numeric", month: "long" });
 }
-let CaleeCalendarPage = class extends i$2 {
+let CaleeCalendarPage = class extends i$3 {
   constructor() {
     super(...arguments);
     this.events = [];
@@ -15282,9 +15440,12 @@ let CaleeCalendarPage = class extends i$2 {
     const nextDate = step > 0 ? addDays(this.currentDate, step) : stepMonth(this.currentDate, 1);
     this._setDate(nextDate);
   }
-  _onToday() {
+  async _onToday() {
     if (this.currentSubview === "agenda") return;
     this._setDate(todayISO$1());
+    if (this.currentSubview !== "week") return;
+    await this.updateComplete;
+    this.shadowRoot?.querySelector("calee-week-view")?.scrollToNow();
   }
   _bridgeEvent(e2) {
     e2.stopPropagation();
@@ -15299,7 +15460,7 @@ let CaleeCalendarPage = class extends i$2 {
   }
   _renderToolbar() {
     const showDateNav = this.currentSubview !== "agenda";
-    const dateLabel = this.currentSubview === "agenda" ? "Next 14 days" : formatDateLabel(this.currentSubview, this.currentDate, this.weekStartsMonday);
+    const dateLabel = this.currentSubview === "agenda" ? "Next 14 days" : formatDateLabel(this.currentSubview, this.currentDate, this.weekStartsMonday, this.narrow);
     return b`
       <div class="toolbar">
         <span class="title">Calendar</span>
@@ -15320,11 +15481,11 @@ let CaleeCalendarPage = class extends i$2 {
         ${showDateNav ? b`
               <div class="date-nav">
                 <button class="nav-btn" @click=${this._onPrev} aria-label="Previous">
-                  &lsaquo;
+                  <span data-motion-icon="back" aria-hidden="true">&lsaquo;</span>
                 </button>
                 <button class="today-btn" @click=${this._onToday}>Today</button>
                 <button class="nav-btn" @click=${this._onNext} aria-label="Next">
-                  &rsaquo;
+                  <span data-motion-icon="forward" aria-hidden="true">&rsaquo;</span>
                 </button>
                 <span class="date-label">${dateLabel}</span>
               </div>
@@ -15392,7 +15553,7 @@ let CaleeCalendarPage = class extends i$2 {
     `;
   }
 };
-CaleeCalendarPage.styles = i$5`
+CaleeCalendarPage.styles = [iconMotionStyles, i$6`
     :host {
       display: flex;
       flex-direction: column;
@@ -15547,6 +15708,11 @@ CaleeCalendarPage.styles = i$5`
       min-height: 0;
     }
 
+    /* Agenda has no scroller of its own; the other views do. */
+    .view-area > calee-agenda-view {
+      overflow-y: auto;
+    }
+
     @media (max-width: 767px) {
       .toolbar {
         padding: 8px 10px;
@@ -15556,11 +15722,34 @@ CaleeCalendarPage.styles = i$5`
         display: none;
       }
 
-      .date-label {
-        max-width: 120px;
+      /* Second toolbar row: range on the left, stepper on the right. */
+      .date-nav {
+        flex: 1 1 100%;
+        margin-left: 0;
+      }
+
+      .date-nav .date-label {
+        order: -1;
+        flex: 1;
+        min-width: 0;
+        font-size: 15px;
+        font-weight: 600;
+      }
+
+      /* Finger-sized targets for the date stepper. */
+      .nav-btn {
+        min-width: 44px;
+        min-height: 40px;
+        font-size: 22px;
+      }
+
+      .today-btn {
+        min-height: 36px;
+        padding: 3px 14px;
+        font-size: 13px;
       }
     }
-  `;
+  `];
 __decorateClass$7([
   n2({ attribute: false })
 ], CaleeCalendarPage.prototype, "events", 2);
@@ -15604,7 +15793,7 @@ var __decorateClass$6 = (decorators, target, key, kind) => {
   if (kind && result) __defProp$6(target, key, result);
   return result;
 };
-let CaleeTasksPage = class extends i$2 {
+let CaleeTasksPage = class extends i$3 {
   constructor() {
     super(...arguments);
     this.tasks = [];
@@ -15675,7 +15864,7 @@ let CaleeTasksPage = class extends i$2 {
     `;
   }
 };
-CaleeTasksPage.styles = i$5`
+CaleeTasksPage.styles = i$6`
     :host {
       display: flex;
       flex-direction: column;
@@ -15812,7 +16001,7 @@ var __decorateClass$5 = (decorators, target, key, kind) => {
   if (kind && result) __defProp$5(target, key, result);
   return result;
 };
-let CaleeShoppingPage = class extends i$2 {
+let CaleeShoppingPage = class extends i$3 {
   constructor() {
     super(...arguments);
     this.tasks = [];
@@ -15862,7 +16051,7 @@ let CaleeShoppingPage = class extends i$2 {
     );
   }
 };
-CaleeShoppingPage.styles = i$5`
+CaleeShoppingPage.styles = i$6`
     :host {
       display: flex;
       flex-direction: column;
@@ -15901,7 +16090,8 @@ CaleeShoppingPage.styles = i$5`
     .content {
       flex: 1;
       min-height: 0;
-      overflow: auto;
+      overflow-x: hidden;
+      overflow-y: auto;
     }
   `;
 __decorateClass$5([
@@ -15948,7 +16138,7 @@ function recipeMeta(recipe) {
     recipe.servings && `Serves ${recipe.servings}`
   ].filter(Boolean).join(" · ");
 }
-let CaleeRecipesPage = class extends i$2 {
+let CaleeRecipesPage = class extends i$3 {
   constructor() {
     super(...arguments);
     this.favouritesVersion = 0;
@@ -16074,7 +16264,7 @@ let CaleeRecipesPage = class extends i$2 {
           <button class="mobile-back" @click=${() => this._mobileDetail = false}>Back to recipes</button>
           <button aria-pressed=${favourite} ?disabled=${this._saving}
             @click=${() => this._toggleFavourite(recipe)}>
-            <span class="heart" aria-hidden="true">${favourite ? "♥" : "♡"}</span>&nbsp;
+            <span class="heart" data-motion-icon ?data-motion-enter=${favourite} aria-hidden="true">${favourite ? "♥" : "♡"}</span>&nbsp;
             ${favourite ? "Favourited" : "Save favourite"}
           </button>
         </div>
@@ -16180,7 +16370,7 @@ let CaleeRecipesPage = class extends i$2 {
     `;
   }
 };
-CaleeRecipesPage.styles = i$5`
+CaleeRecipesPage.styles = [iconMotionStyles, i$6`
     :host {
       display: block;
       height: 100%;
@@ -16286,7 +16476,7 @@ CaleeRecipesPage.styles = i$5`
       .layout:not(.mobile-detail) .detail, .mobile-detail .browse { display: none; }
       .detail-nav .mobile-back { display: inline-flex; }
     }
-  `;
+  `];
 __decorateClass$4([
   n2({ attribute: false })
 ], CaleeRecipesPage.prototype, "hass", 2);
@@ -16351,7 +16541,7 @@ var __decorateClass$3 = (decorators, target, key, kind) => {
   if (kind && result) __defProp$3(target, key, result);
   return result;
 };
-let CaleeMorePage = class extends i$2 {
+let CaleeMorePage = class extends i$3 {
   constructor() {
     super(...arguments);
     this.events = [];
@@ -16509,7 +16699,7 @@ let CaleeMorePage = class extends i$2 {
     `;
   }
 };
-CaleeMorePage.styles = i$5`
+CaleeMorePage.styles = i$6`
     :host {
       display: flex;
       flex-direction: column;
@@ -16728,7 +16918,7 @@ var __decorateClass$2 = (decorators, target, key, kind) => {
   if (kind && result) __defProp$2(target, key, result);
   return result;
 };
-let CaleeTaskEditSheet = class extends i$2 {
+let CaleeTaskEditSheet = class extends i$3 {
   constructor() {
     super(...arguments);
     this.task = null;
@@ -16801,12 +16991,12 @@ let CaleeTaskEditSheet = class extends i$2 {
     return b`
       <div class="backdrop ${isOpen ? "open" : ""}" @click=${this._close}></div>
 
-      <div class="sheet ${isOpen ? "open" : ""}" @keydown=${this._onKeydown}>
+      <div ?data-motion-surface=${isOpen} class="sheet ${isOpen ? "open" : ""}" @keydown=${this._onKeydown}>
         <div class="sheet-handle"></div>
 
         <div class="sheet-header">
           <h3>Edit Task</h3>
-          <button class="close-btn" @click=${this._close} aria-label="Close">&times;</button>
+          <button class="close-btn" @click=${this._close} aria-label="Close"><span data-motion-icon>&times;</span></button>
         </div>
 
         ${isOpen ? b`
@@ -16930,7 +17120,7 @@ let CaleeTaskEditSheet = class extends i$2 {
     `;
   }
 };
-CaleeTaskEditSheet.styles = i$5`
+CaleeTaskEditSheet.styles = [iconMotionStyles, i$6`
     :host {
       display: block;
     }
@@ -17168,7 +17358,7 @@ CaleeTaskEditSheet.styles = i$5`
       flex: 0;
       padding: 10px 16px;
     }
-  `;
+  `];
 __decorateClass$2([
   n2({ attribute: false })
 ], CaleeTaskEditSheet.prototype, "task", 2);
@@ -17205,6 +17395,22 @@ __decorateClass$2([
 CaleeTaskEditSheet = __decorateClass$2([
   t$2("calee-task-edit-sheet")
 ], CaleeTaskEditSheet);
+/**
+ * @license
+ * Copyright 2021 Google LLC
+ * SPDX-License-Identifier: BSD-3-Clause
+ */
+const i3 = e(class extends i$2 {
+  constructor() {
+    super(...arguments), this.key = A;
+  }
+  render(r2, t2) {
+    return this.key = r2, t2;
+  }
+  update(r2, [t2, e2]) {
+    return t2 !== this.key && (p(r2), this.key = t2), e2;
+  }
+});
 var __defProp$1 = Object.defineProperty;
 var __getOwnPropDesc$1 = Object.getOwnPropertyDescriptor;
 var __decorateClass$1 = (decorators, target, key, kind) => {
@@ -17215,16 +17421,18 @@ var __decorateClass$1 = (decorators, target, key, kind) => {
   if (kind && result) __defProp$1(target, key, result);
   return result;
 };
-let CaleeUndoSnackbar = class extends i$2 {
+let CaleeUndoSnackbar = class extends i$3 {
   constructor() {
     super(...arguments);
     this.message = "";
     this.open = false;
+    this._checkId = 0;
     this._timer = null;
   }
   /* ── Show / hide ───────────────────────────────────────────────────── */
   /** Show the snackbar with a message. Auto-hides after `duration` ms. */
-  show(message2, duration = 5e3) {
+  show(message2, duration = 5e3, success = false) {
+    this._checkId = success ? this._checkId + 1 : 0;
     this.message = message2;
     this.open = true;
     if (this._timer) clearTimeout(this._timer);
@@ -17251,13 +17459,20 @@ let CaleeUndoSnackbar = class extends i$2 {
     if (!this.message) return A;
     return b`
       <div class="snackbar">
-        <span class="msg">${this.message}</span>
+        ${this.open && this._checkId ? i3(this._checkId, b`
+          <svg class="success-check" data-motion-icon="check" data-motion-enter aria-hidden="true"
+            width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor"
+            stroke-width="2.8" stroke-linecap="round" stroke-linejoin="round">
+            <path pathLength="1" d="m5 12 4 4 10-10"></path>
+          </svg>
+        `) : A}
+        <span class="msg" role="status">${this.open ? this.message : ""}</span>
         <button class="undo-btn" @click=${this._onUndo}>Undo</button>
       </div>
     `;
   }
 };
-CaleeUndoSnackbar.styles = i$5`
+CaleeUndoSnackbar.styles = [iconMotionStyles, i$6`
     :host {
       display: block;
       position: fixed;
@@ -17291,6 +17506,15 @@ CaleeUndoSnackbar.styles = i$5`
       max-width: calc(100vw - 32px);
     }
 
+    .success-check {
+      flex-shrink: 0;
+      color: #5ee3af;
+    }
+
+    @media (prefers-reduced-motion: reduce) {
+      :host { transition: none; }
+    }
+
     .msg {
       flex: 1;
       white-space: nowrap;
@@ -17312,13 +17536,16 @@ CaleeUndoSnackbar.styles = i$5`
     .undo-btn:hover {
       background: rgba(255, 255, 255, 0.1);
     }
-  `;
+  `];
 __decorateClass$1([
   n2({ type: String })
 ], CaleeUndoSnackbar.prototype, "message", 2);
 __decorateClass$1([
   n2({ type: Boolean, reflect: true })
 ], CaleeUndoSnackbar.prototype, "open", 2);
+__decorateClass$1([
+  r()
+], CaleeUndoSnackbar.prototype, "_checkId", 2);
 CaleeUndoSnackbar = __decorateClass$1([
   t$2("calee-undo-snackbar")
 ], CaleeUndoSnackbar);
@@ -17334,7 +17561,10 @@ var __decorateClass = (decorators, target, key, kind) => {
 };
 const ALL_VIEWS = ["home", "calendar", "tasks", "shopping", "recipes", "more"];
 function todayISO() {
-  return (/* @__PURE__ */ new Date()).toISOString().slice(0, 10);
+  const d2 = /* @__PURE__ */ new Date();
+  const m2 = String(d2.getMonth() + 1).padStart(2, "0");
+  const day = String(d2.getDate()).padStart(2, "0");
+  return `${d2.getFullYear()}-${m2}-${day}`;
 }
 function parseHash() {
   const hash = window.location.hash.replace(/^#\/?/, "");
@@ -17362,7 +17592,7 @@ function parseHash() {
 function buildHash(view, _date) {
   return `#/${view}`;
 }
-let CaleePanel = class extends i$2 {
+let CaleePanel = class extends i$3 {
   constructor() {
     super(...arguments);
     this.narrow = false;
@@ -18026,6 +18256,7 @@ let CaleePanel = class extends i$2 {
 
       <calee-bottom-nav
         .activeView=${this._currentView}
+        .addOpen=${this._showTemplatePicker}
         @nav-change=${this._onNavChange}
         @open-template-picker=${this._onSidebarAdd}
       ></calee-bottom-nav>
@@ -18346,9 +18577,10 @@ let CaleePanel = class extends i$2 {
     try {
       const updated = await this.hass.callWS({ type: "calee/complete_task", task_id: e2.detail.taskId });
       this._applyTask(updated);
-      if (task && (this._currentView === "shopping" || this._currentView === "home")) {
+      if (task) {
         this._undoAction = { type: "complete", taskId: task.id, version: updated.version };
-        this.shadowRoot?.querySelector("calee-undo-snackbar")?.show(`${this._currentView === "shopping" ? "Bought" : "Done"} ${task.title}`);
+        const verb = this._currentView === "shopping" ? "Bought" : "Done";
+        this.shadowRoot?.querySelector("calee-undo-snackbar")?.show(`${verb} ${task.title}`, 5e3, true);
       }
     } catch (err) {
       if (this._currentView === "shopping") this._shoppingToast = "Couldn't check off this item. Try again.";
@@ -18942,11 +19174,21 @@ let CaleePanel = class extends i$2 {
     }
   }
 };
-CaleePanel.styles = i$5`
+CaleePanel.styles = i$6`
     :host {
       display: flex;
       flex-direction: column;
-      height: 100%;
+      /*
+       * Home Assistant's panel host (ha-panel-custom) has no definite
+       * height, so a percentage height resolves to "auto" and the panel
+       * grows to its content: nothing inside can scroll and the bottom
+       * nav ends up below the fold. Size the panel to the viewport so
+       * each page owns one bounded scroll region.
+       */
+      height: 100vh;
+      height: 100dvh;
+      box-sizing: border-box;
+      overflow: hidden;
       font-family: var(--paper-font-body1_-_font-family, Roboto, sans-serif);
       color: var(--primary-text-color, #212121);
       background: var(--primary-background-color, #fafafa);

@@ -6,6 +6,7 @@
  */
 
 import { LitElement, html, css, nothing } from "lit";
+import { iconMotionStyles } from "../styles/icon-motion.js";
 import { customElement, property } from "lit/decorators.js";
 import type {
   PlannerEvent,
@@ -60,7 +61,7 @@ export class CaleeDetailDrawer extends LitElement {
     );
   }
 
-  static styles = css`
+  static styles = [iconMotionStyles, css`
     :host {
       display: block;
       width: 360px;
@@ -208,7 +209,7 @@ export class CaleeDetailDrawer extends LitElement {
         display: none;
       }
     }
-  `;
+  `];
 
   render() {
     if (!this.open || !this.item) {
@@ -253,7 +254,7 @@ export class CaleeDetailDrawer extends LitElement {
     return html`
       <div class="drawer-header">
         <h3>Event</h3>
-        <button class="close-btn" aria-label="Close details" @click=${this._close}>&times;</button>
+        <button class="close-btn" aria-label="Close details" @click=${this._close}><span data-motion-icon>&times;</span></button>
       </div>
 
       ${conflictNames.length > 0 ? html`
@@ -343,7 +344,7 @@ export class CaleeDetailDrawer extends LitElement {
     return html`
       <div class="drawer-header">
         <h3>Task</h3>
-        <button class="close-btn" aria-label="Close details" @click=${this._close}>&times;</button>
+        <button class="close-btn" aria-label="Close details" @click=${this._close}><span data-motion-icon>&times;</span></button>
       </div>
 
       <div class="field">

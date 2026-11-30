@@ -9,17 +9,21 @@
  */
 
 import { LitElement, html, css, nothing } from "lit";
-import { customElement, property } from "lit/decorators.js";
+import { iconMotionStyles } from "../styles/icon-motion.js";
+import { customElement, property, state } from "lit/decorators.js";
+import { keyed } from "lit/directives/keyed.js";
 
 @customElement("calee-undo-snackbar")
 export class CaleeUndoSnackbar extends LitElement {
   @property({ type: String }) message = "";
   @property({ type: Boolean, reflect: true }) open = false;
 
+  @state() private _checkId = 0;
+
   /** Auto-hide timeout handle. */
   private _timer: ReturnType<typeof setTimeout> | null = null;
 
-  static styles = css`
+  static styles = [iconMotionStyles, css`
     :host {
       display: block;
       position: fixed;
@@ -53,6 +57,15 @@ export class CaleeUndoSnackbar extends LitElement {
       max-width: calc(100vw - 32px);
     }
 
+    .success-check {
+      flex-shrink: 0;
+      color: #5ee3af;
+    }
+
+    @media (prefers-reduced-motion: reduce) {
+      :host { transition: none; }
+    }
+
     .msg {
       flex: 1;
       white-space: nowrap;
@@ -74,12 +87,13 @@ export class CaleeUndoSnackbar extends LitElement {
     .undo-btn:hover {
       background: rgba(255, 255, 255, 0.1);
     }
-  `;
+  `];
 
   /* ── Show / hide ───────────────────────────────────────────────────── */
 
   /** Show the snackbar with a message. Auto-hides after `duration` ms. */
-  show(message: string, duration = 5000): void {
+  show(message: string, duration = 5000, success = false): void {
+    this._checkId = success ? this._checkId + 1 : 0;
     this.message = message;
     this.open = true;
     if (this._timer) clearTimeout(this._timer);
@@ -112,7 +126,14 @@ export class CaleeUndoSnackbar extends LitElement {
     if (!this.message) return nothing;
     return html`
       <div class="snackbar">
-        <span class="msg">${this.message}</span>
+        ${this.open && this._checkId ? keyed(this._checkId, html`
+          <svg class="success-check" data-motion-icon="check" data-motion-enter aria-hidden="true"
+            width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor"
+            stroke-width="2.8" stroke-linecap="round" stroke-linejoin="round">
+            <path pathLength="1" d="m5 12 4 4 10-10"></path>
+          </svg>
+        `) : nothing}
+        <span class="msg" role="status">${this.open ? this.message : ""}</span>
         <button class="undo-btn" @click=${this._onUndo}>Undo</button>
       </div>
     `;
