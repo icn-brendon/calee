@@ -15,7 +15,6 @@ import type {
   PlannerTask,
   PlannerList,
   Routine,
-  TaskPreset,
 } from "../store/types.js";
 
 type TaskBucket = "overdue" | "today" | "upcoming" | "later";
@@ -110,14 +109,6 @@ function formatMinutesLabel(totalMinutes: number): string {
   return minutes > 0 ? `${hours}h ${minutes}m left` : `${hours}h left`;
 }
 
-function formatAmount(value: number, currency: string): string {
-  const amount = Math.max(0, value);
-  const rounded = Math.round(amount * 100) / 100;
-  const text = Number.isInteger(rounded)
-    ? rounded.toString()
-    : rounded.toFixed(2).replace(/0+$/, "").replace(/\.$/, "");
-  return `${currency}${text}`;
-}
 
 function calendarColor(
   calendars: Map<string, PlannerCalendar>,
@@ -199,16 +190,6 @@ function weatherSurface(hass: HomeAssistant | null): WeatherSurface {
   };
 }
 
-function renderPresetIcon(icon: string) {
-  const trimmed = icon.trim();
-  if (!trimmed) {
-    return "🛒";
-  }
-  if (trimmed.startsWith("mdi:")) {
-    return html`<ha-icon .icon=${trimmed}></ha-icon>`;
-  }
-  return trimmed;
-}
 
 @customElement("calee-home-page")
 export class CaleeHomePage extends LitElement {
@@ -218,10 +199,7 @@ export class CaleeHomePage extends LitElement {
   @property({ attribute: false }) calendars: Map<string, PlannerCalendar> = new Map();
   @property({ attribute: false }) lists: PlannerList[] = [];
   @property({ attribute: false }) routines: Routine[] = [];
-  @property({ attribute: false }) presets: TaskPreset[] = [];
   @property({ attribute: false }) enabledCalendarIds: Set<string> = new Set();
-  @property({ type: String }) currency = "$";
-  @property({ type: Number }) budget = 0;
   @property({ type: String }) currentDate = todayISO();
   @property({ type: Boolean, reflect: true }) narrow = false;
   @property() weekStart: "monday" | "sunday" = "monday";
@@ -1109,29 +1087,19 @@ export class CaleeHomePage extends LitElement {
       .slice(0, 6);
   }
 
-  private get _shoppingSummary(): {
-    remaining: number;
-    spent: number;
-    count: number;
-  } {
-    const spent = this._shoppingTasks.reduce((sum, task) => sum + (task.price ?? 0), 0);
-    const remaining = Math.max(0, this.budget - spent);
-    return {
-      spent,
-      remaining,
-      count: this._shoppingTasks.filter((task) => !task.completed).length,
-    };
+  private get _shoppingSummary(): { count: number } {
+    return { count: this._shoppingTasks.filter((task) => !task.completed).length };
   }
 
-  private get _shoppingShortcuts(): Array<PlannerTask | TaskPreset> {
-    if (this.presets.length > 0) {
-      const shoppingIds = this._shoppingListIds;
-      return this.presets.filter((preset) => shoppingIds.has(preset.list_id));
-    }
+  private get _shoppingPreview(): PlannerTask[] {
     return this._shoppingTasks
       .filter((task) => !task.completed)
-      .sort((a, b) => (a.category || "").localeCompare(b.category || "") || a.title.localeCompare(b.title))
-      .slice(0, 5);
+      .sort((a, b) => a.title.localeCompare(b.title))
+      .slice(0, 4);
+  }
+
+  private _openGroceryEntry(): void {
+    this.dispatchEvent(new CustomEvent("add-groceries", { bubbles: true, composed: true }));
   }
 
   private get _routineCount(): number {
@@ -1175,15 +1143,6 @@ export class CaleeHomePage extends LitElement {
     );
   }
 
-  private _dispatchPresetAdd(preset: TaskPreset): void {
-    this.dispatchEvent(
-      new CustomEvent("preset-add", {
-        detail: { presetId: preset.id },
-        bubbles: true,
-        composed: true,
-      }),
-    );
-  }
 
   private _dispatchNavigate(view: HomeDestination): void {
     this.dispatchEvent(
@@ -1370,60 +1329,27 @@ export class CaleeHomePage extends LitElement {
 
           <article class="panel-card">
             <div class="panel-head">
-              <h2 class="panel-title">Shopping Shortcuts</h2>
+              <h2 class="panel-title">Shopping</h2>
               <div class="panel-meta">
                 <button class="section-chip-link" @click=${() => this._dispatchNavigate("shopping")}>
-                  <span class="section-chip-icon" aria-hidden="true">🛒</span>
                   <span><strong>${shopping.count}</strong></span>
-                  <span class="section-chip-label">items</span>
+                  <span class="section-chip-label">to buy</span>
                 </button>
               </div>
             </div>
-            ${this._shoppingShortcuts.length > 0
-              ? html`
-                  <div class="shopping-meta">
-                    <span class="badge">Budget ${formatAmount(this.budget, this.currency)}</span>
-                    <span class="badge">Remaining ${formatAmount(shopping.remaining, this.currency)}</span>
-                  </div>
-                  <div class="stack" style="margin-top: 12px;">
-                    ${this._shoppingShortcuts.map((item) => {
-                      if ("icon" in item) {
-                        const preset = item as TaskPreset;
-                        return html`
-                          <button class="shopping-item" @click=${() => this._dispatchPresetAdd(preset)}>
-                            <span class="row-icon" aria-hidden="true">${renderPresetIcon(preset.icon)}</span>
-                            <div class="shopping-main">
-                              <div class="shopping-main-row">
-                                <div class="shopping-title">${preset.title}</div>
-                                <span class="badge">${preset.category || "preset"}</span>
-                              </div>
-                              <div class="shopping-sub">${preset.note || "Tap to add"}</div>
-                            </div>
-                            <span class="badge">Add</span>
-                          </button>
-                        `;
-                      }
-
-                      const task = item as PlannerTask;
-                      return html`
-                        <button class="shopping-item" @click=${() => this._dispatchTaskClick(task)}>
-                          <span class="row-icon" aria-hidden="true">🛍</span>
-                          <div class="shopping-main">
-                            <div class="shopping-main-row">
-                              <div class="shopping-title">${task.title}</div>
-                              <span class="badge">${task.category || "shopping"}</span>
-                            </div>
-                            <div class="shopping-sub">
-                              ${task.quantity ? `${task.quantity} ${task.unit || "items"}` : "Tap to edit"}
-                            </div>
-                          </div>
-                          <span class="badge">${task.price != null ? formatAmount(task.price, this.currency) : "Open"}</span>
-                        </button>
-                      `;
-                    })}
-                  </div>
-                `
-              : html`<div class="section-empty">No shopping shortcuts yet.</div>`}
+            <button class="section-chip-link" style="min-height:44px" @click=${this._openGroceryEntry}>
+              <span aria-hidden="true">🛒</span> Add groceries
+            </button>
+            ${this._shoppingPreview.length
+              ? html`<div class="stack" style="margin-top: 12px">
+                  ${this._shoppingPreview.map((task) => html`
+                    <button class="shopping-item" @click=${() => this._dispatchNavigate("shopping")}>
+                      <span class="shopping-title">${task.title}</span>
+                      <span class="shopping-sub">${task.quantity ?? 1} ${task.unit ?? ""}</span>
+                    </button>
+                  `)}
+                </div>`
+              : html`<div class="section-empty">Nothing to buy yet.</div>`}
           </article>
 
           <article class="panel-card">

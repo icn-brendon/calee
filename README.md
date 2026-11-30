@@ -179,4 +179,4 @@ mypy custom_components/calee/
 
 ## License
 
-AGPL-3.0
+Copyright (c) 2026 icn-brendon. Licensed under the GNU Affero General Public License, version 3 or later.

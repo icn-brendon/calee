@@ -6,7 +6,8 @@
 
 import { LitElement, html, css, nothing, PropertyValues } from "lit";
 import { customElement, property, state, query } from "lit/decorators.js";
-import type { PlannerTask, TaskPreset } from "../store/types.js";
+import { repeat } from "lit/directives/repeat.js";
+import type { PlannerTask, ShoppingAddRequest, ShoppingAddResult, ShoppingEntry, TaskPreset } from "../store/types.js";
 import {
   swipeStyles,
   createSwipeState,
@@ -20,6 +21,11 @@ import {
 /* ── Category metadata ─────────────────────────────────────────────── */
 
 const CATEGORY_META: Record<string, { label: string; icon: string }> = {
+  produce: { label: "Produce", icon: "🥕" },
+  bakery: { label: "Bakery", icon: "🍞" },
+  fridge: { label: "Fridge", icon: "🥛" },
+  pantry: { label: "Pantry", icon: "🥫" },
+  freezer: { label: "Freezer", icon: "❄️" },
   food: { label: "Food", icon: "\uD83C\uDF4E" },
   groceries: { label: "Groceries", icon: "\uD83D\uDED2" },
   household: { label: "Household", icon: "\uD83C\uDFE0" },
@@ -28,7 +34,10 @@ const CATEGORY_META: Record<string, { label: string; icon: string }> = {
   other: { label: "Other", icon: "\uD83D\uDCE6" },
 };
 
-const CATEGORY_ORDER = ["food", "groceries", "household", "health", "personal", "other"];
+const CATEGORY_ORDER = [
+  "produce", "bakery", "fridge", "food", "pantry", "groceries",
+  "freezer", "household", "health", "personal", "other",
+];
 
 function categoryLabel(cat: string): string {
   const lower = cat.toLowerCase();
@@ -68,6 +77,14 @@ export class CaleeShoppingView extends LitElement {
   @property({ type: Number }) budget = 0;
 
   @state() private _quickAddText = "";
+  @state() private _adding = false;
+  @state() private _added = 0;
+  @state() private _feedback = "";
+  @state() private _duplicate: PlannerTask | null = null;
+  @state() private _staplesOpen = false;
+  @state() private _favouritesOpen = false;
+  @state() private _selectedStaples = new Set<string>();
+  @state() private _openItemId = "";
   @state() private _selectedCategory = "";
   @state() private _completedOpen = false;
   @state() private _collapsedSections = new Set<string>();
@@ -95,6 +112,8 @@ export class CaleeShoppingView extends LitElement {
   static styles = [swipeStyles, css`
     :host {
       display: block;
+      max-width: 860px;
+      margin: 0 auto;
       padding: 16px;
       --shop-bg: var(--card-background-color, #fff);
       --shop-text: var(--primary-text-color, #212121);
@@ -144,6 +163,125 @@ export class CaleeShoppingView extends LitElement {
     }
     .quick-add select:focus {
       border-color: var(--shop-accent);
+    }
+
+    .quick-add {
+      flex-wrap: wrap;
+      align-items: stretch;
+      margin-bottom: 8px;
+    }
+    .quick-add input {
+      min-width: 112px;
+      min-height: 44px;
+      box-sizing: border-box;
+      font-size: 16px;
+    }
+    .quick-add select {
+      min-height: 44px;
+      max-width: 124px;
+    }
+    .add-button {
+      border: 0;
+      min-height: 44px;
+      padding: 0 14px;
+      border-radius: 8px;
+      background: var(--shop-accent);
+      color: var(--text-primary-color, #fff);
+      font: inherit;
+      font-weight: 600;
+      cursor: pointer;
+    }
+    .add-button:disabled { opacity: .55; cursor: default; }
+    .add-icon { display: inline-block; }
+    .add-icon.saved { animation: cart-nudge 220ms ease-out; }
+    @keyframes cart-nudge {
+      45% { transform: translateX(4px) rotate(-7deg); }
+    }
+    @media (prefers-reduced-motion: reduce) {
+      .add-icon.saved { animation: none; }
+    }
+    .shopping-feedback {
+      display: flex;
+      align-items: center;
+      flex-wrap: wrap;
+      gap: 8px;
+      color: var(--shop-secondary);
+      margin: 8px 0;
+    }
+    .shopping-feedback:empty { display: none; }
+    .secondary-action {
+      background: var(--shop-bg);
+      color: var(--shop-text);
+      min-height: 44px;
+      padding: 0 12px;
+      border: 1px solid var(--shop-border);
+      border-radius: 8px;
+      cursor: pointer;
+      font: inherit;
+    }
+    .favourites {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 6px;
+      margin: 8px 0 18px;
+    }
+    .favourites .preset-chip { min-height: 44px; }
+    .favourites-toggle { display: none; }
+    .shopping-options {
+      margin-top: 18px;
+    }
+    .shopping-options > summary {
+      cursor: pointer;
+      padding: 12px 0;
+    }
+    .staples-panel {
+      display: grid;
+      gap: 8px;
+      margin: 0 0 16px;
+      padding: 12px;
+      border: 1px solid var(--shop-border);
+      border-radius: 8px;
+    }
+    .staples-list {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(118px, 1fr));
+    }
+    .staples-list label {
+      display: flex;
+      align-items: center;
+      gap: 6px;
+      min-height: 44px;
+    }
+    .staples-list input { accent-color: var(--shop-accent); }
+    .item .checkbox {
+      min-width: 44px;
+      min-height: 44px;
+      width: 44px;
+      height: 44px;
+    }
+    .item-action {
+      border: 0;
+      background: transparent;
+      color: var(--shop-secondary);
+      min-width: 44px;
+      min-height: 44px;
+      padding: 0 6px;
+      font: inherit;
+      cursor: pointer;
+    }
+    .item-edit {
+      display: flex;
+      align-items: center;
+      flex-wrap: wrap;
+      gap: 8px;
+      padding: 4px 10px 10px 54px;
+      background: var(--shop-bg);
+    }
+    .item-edit label { color: var(--shop-secondary); }
+    @media (max-width: 480px) {
+      :host { padding: 12px; }
+      .favourites-toggle { display: inline-block; }
+      .favourites:not(.expanded) .preset-chip { display: none; }
     }
 
     /* ── Custom category input ──────────────────────────────── */
@@ -965,6 +1103,10 @@ export class CaleeShoppingView extends LitElement {
     }
   }
 
+  focusQuickAdd(): void {
+    this._inputEl?.focus();
+  }
+
   /* ── Computed ────────────────────────────────────────────────────── */
 
   /** All non-deleted, non-completed tasks. */
@@ -1021,6 +1163,10 @@ export class CaleeShoppingView extends LitElement {
   /** Available categories for the dropdown (built-in + custom from tasks + saved). */
   private get _categoryOptions(): string[] {
     const cats = new Set<string>();
+    for (const preset of this.presets) {
+      if (preset.category) cats.add(preset.category);
+    }
+    if (this._selectedCategory) cats.add(this._selectedCategory);
     // Add categories from existing tasks
     for (const t of this.tasks) {
       if (t.category) cats.add(t.category);
@@ -1106,30 +1252,62 @@ export class CaleeShoppingView extends LitElement {
       this._showCustomCategoryInput = false;
       return;
     }
-    // Save custom category to localStorage
-    try {
-      const raw = localStorage.getItem("calee-custom-categories");
-      const existing: string[] = raw ? JSON.parse(raw) : [];
-      if (!existing.includes(name)) {
-        existing.push(name);
-        localStorage.setItem("calee-custom-categories", JSON.stringify(existing));
-      }
-    } catch {
-      // ignore
-    }
     this._selectedCategory = name;
     this._showCustomCategoryInput = false;
     this._customCategoryText = "";
   }
 
   private _onPresetClick(preset: TaskPreset): void {
-    this.dispatchEvent(
-      new CustomEvent("preset-add", {
-        detail: { presetId: preset.id },
+    void this._addItems([{ title: preset.title, category: preset.category, note: preset.note }]);
+  }
+
+  private _toggleStaple(id: string, checked: boolean): void {
+    const selected = new Set(this._selectedStaples);
+    if (checked) selected.add(id);
+    else selected.delete(id);
+    this._selectedStaples = selected;
+  }
+
+  private async _addStaples(): Promise<void> {
+    const selected = this.presets.filter((preset) => this._selectedStaples.has(preset.id));
+    const result = await this._addItems(selected);
+    if (!result) return;
+    this._selectedStaples = new Set(
+      selected.filter((preset) => result.failed.includes(preset.title)).map((preset) => preset.id),
+    );
+    if (result.failed.length === 0) this._staplesOpen = false;
+  }
+
+  private async _addItems(items: ShoppingEntry[]): Promise<ShoppingAddResult | undefined> {
+    if (this._adding || items.length === 0) return;
+    this._adding = true;
+    this._duplicate = null;
+    this._feedback = "";
+    const result = await new Promise<ShoppingAddResult>((done) => {
+      this.dispatchEvent(new CustomEvent<ShoppingAddRequest>("shopping-add", {
+        detail: { items, done },
         bubbles: true,
         composed: true,
-      }),
-    );
+      }));
+    });
+    this._adding = false;
+    const added = result.tasks.filter((task) => !task.already_on_list);
+    const existing = result.tasks.filter((task) => task.already_on_list);
+    if (added.length) this._added++;
+    if (result.failed.length) {
+      this._feedback = `Couldn't add ${result.failed.join(", ")}. Try again.`;
+    } else if (items.length === 1) {
+      const task = result.tasks[0];
+      if (task?.already_on_list) {
+        this._feedback = `${task.title} is already on the list.`;
+        this._duplicate = task;
+      } else {
+        this._feedback = task?.merged ? `${task.title} quantity is now ${task.quantity}.` : `Added ${task?.title ?? items[0].title}.`;
+      }
+    } else {
+      this._feedback = `Added ${added.length}. Already on the list: ${existing.length}.`;
+    }
+    return result;
   }
 
   private _openPresetForm(category: string): void {
@@ -1188,45 +1366,27 @@ export class CaleeShoppingView extends LitElement {
     this._confirmDeletePresetId = null;
   }
 
-  private _onQuickAddKeydown(e: KeyboardEvent): void {
-    if (e.key === "Enter" && this._quickAddText.trim()) {
-      let title = this._quickAddText.trim();
-      let category = this._selectedCategory;
-
-      // Support "Category: Item" prefix syntax — match built-in + custom categories
-      const colonIdx = title.indexOf(":");
-      if (colonIdx > 0 && colonIdx < 20) {
-        const prefix = title.slice(0, colonIdx).trim().toLowerCase();
-        const allCats = this._categoryOptions;
-        if (CATEGORY_ORDER.includes(prefix) || Object.keys(CATEGORY_META).includes(prefix) || allCats.includes(prefix)) {
-          category = prefix;
-          title = title.slice(colonIdx + 1).trim();
-        }
+  private async _submitQuickAdd(event: SubmitEvent): Promise<void> {
+    event.preventDefault();
+    const originalText = this._quickAddText;
+    let title = originalText.trim();
+    let category = this._selectedCategory;
+    const colon = title.indexOf(":");
+    if (colon > 0) {
+      const prefix = title.slice(0, colon).trim().toLowerCase();
+      if (this._categoryOptions.includes(prefix)) {
+        category = prefix;
+        title = title.slice(colon + 1).trim();
       }
-
-      if (!title) return;
-
-      this.dispatchEvent(
-        new CustomEvent("task-quick-add", {
-          detail: { title, category },
-          bubbles: true,
-          composed: true,
-        }),
-      );
+    }
+    if (!title) return;
+    const result = await this._addItems([{ title, category }]);
+    if (result && !result.failed.length && this._quickAddText === originalText) {
       this._quickAddText = "";
-      this._inputEl.value = "";
+      this._selectedCategory = "";
     }
   }
 
-  disconnectedCallback(): void {
-    super.disconnectedCallback();
-    if (this._toastTimer) {
-      clearTimeout(this._toastTimer);
-      this._toastTimer = null;
-    }
-  }
-
-  /** Show a toast notification that auto-dismisses. */
   private _showToast(message: string): void {
     if (this._toastTimer) clearTimeout(this._toastTimer);
     this._toastMessage = message;
@@ -1344,45 +1504,78 @@ export class CaleeShoppingView extends LitElement {
     const grouped = this._groupedPending;
 
     return html`
-      <!-- Quick-add bar -->
-      <div class="quick-add">
+      <form class="quick-add" @submit=${this._submitQuickAdd}>
         <input
           id="quick-add-input"
           type="text"
-          placeholder="Add an item..."
+          aria-label="Add a grocery item"
+          placeholder="Add a grocery item"
+          enterkeyhint="go"
           .value=${this._quickAddText}
           @input=${this._onInput}
-          @keydown=${this._onQuickAddKeydown}
         />
         <select
           @change=${this._onCategoryChange}
           .value=${this._selectedCategory}
-          title="Category"
+          aria-label="Aisle"
         >
-          <option value="">Category</option>
-          ${this._categoryOptions.map(
-            (cat) => html`
-              <option value=${cat} ?selected=${this._selectedCategory === cat}>
-                ${categoryLabel(cat)}
-              </option>
-            `,
-          )}
-          <option value="__new__">+ New category</option>
+          <option value="">Aisle</option>
+          ${this._categoryOptions.map((cat) => html`<option value=${cat} ?selected=${this._selectedCategory === cat}>${categoryLabel(cat)}</option>`)}
+          <option value="__new__">+ New aisle</option>
         </select>
+        <button class="add-button" ?disabled=${this._adding || !this._quickAddText.trim()}>
+          ${repeat([this._added], (count) => count, (count) => html`<span class="add-icon ${count ? "saved" : ""}" aria-hidden="true">🛒</span>`)}
+          Add
+        </button>
+      </form>
+      <div class="shopping-feedback" role="status">
+        ${this._feedback}
+        ${this._duplicate ? html`
+          <button class="secondary-action" ?disabled=${this._adding}
+            @click=${() => this._duplicate && this._addItems([{ title: this._duplicate.title, addOneMore: true }])}>
+            Add one more
+          </button>
+        ` : nothing}
       </div>
+      ${this.presets.length ? html`
+        <div class="favourites ${this._favouritesOpen ? "expanded" : ""}" aria-label="Shopping favourites">
+          <button class="secondary-action favourites-toggle" aria-expanded=${this._favouritesOpen}
+            @click=${() => (this._favouritesOpen = !this._favouritesOpen)}>Favourites</button>
+          ${this.presets.slice(0, 6).map((preset) => html`
+            <button class="preset-chip" ?disabled=${this._adding} @click=${() => this._onPresetClick(preset)}>
+              ${this._presetIcon(preset)} ${preset.title}
+            </button>
+          `)}
+          <button class="secondary-action" aria-expanded=${this._staplesOpen}
+            @click=${() => (this._staplesOpen = !this._staplesOpen)}>Add my staples</button>
+        </div>
+        ${this._staplesOpen ? html`
+          <div class="staples-panel">
+            <div class="staples-list">
+              ${this.presets.map((preset) => html`
+                <label><input type="checkbox" .checked=${this._selectedStaples.has(preset.id)}
+                  @change=${(event: Event) => this._toggleStaple(preset.id, (event.target as HTMLInputElement).checked)}
+                  ?disabled=${this._adding} /> ${preset.title}</label>
+              `)}
+            </div>
+            <div><button class="add-button" ?disabled=${this._adding || this._selectedStaples.size === 0}
+              @click=${this._addStaples}>Add selected</button></div>
+          </div>
+        ` : nothing}
+      ` : nothing}
       ${this._showCustomCategoryInput
         ? html`
             <div class="custom-category-row">
               <input
                 type="text"
                 class="custom-category-input"
-                placeholder="Category name..."
+                placeholder="Aisle name"
                 .value=${this._customCategoryText}
                 @input=${this._onCustomCategoryInput}
                 @keydown=${this._onCustomCategoryKeydown}
                 autofocus
               />
-              <button class="custom-category-ok" @click=${this._commitCustomCategory}>Add</button>
+              <button class="custom-category-ok" @click=${this._commitCustomCategory}>Use aisle</button>
               <button class="custom-category-cancel" @click=${() => {
                 this._showCustomCategoryInput = false;
                 this._customCategoryText = "";
@@ -1390,67 +1583,6 @@ export class CaleeShoppingView extends LitElement {
             </div>
           `
         : nothing}
-
-      <!-- Presets -->
-      <div class="presets-section">
-        ${this.presets.length > 0
-          ? Array.from(this._groupedPresets.entries()).map(
-              ([category, presets]) => html`
-                <div class="presets-category">${category}</div>
-                <div class="presets-grid">
-                  ${presets.map(
-                    (p) => html`
-                      <div class="preset-chip-wrapper">
-                        <button
-                          class="preset-chip"
-                          @click=${() => this._onPresetClick(p)}
-                          title="Add ${p.title}"
-                        >
-                          ${p.icon
-                            ? p.icon.startsWith("mdi:")
-                              ? html`<ha-icon .icon=${p.icon}></ha-icon>`
-                              : html`<span>${p.icon}</span>`
-                            : nothing}
-                          ${p.title}
-                        </button>
-                        <button
-                          class="preset-delete-btn"
-                          @click=${(e: Event) => {
-                            e.stopPropagation();
-                            this._requestDeletePreset(p.id);
-                          }}
-                          title="Remove preset"
-                        >
-                          \u2715
-                        </button>
-                      </div>
-                    `,
-                  )}
-                  <button
-                    class="preset-add-chip"
-                    @click=${() => this._openPresetForm(category)}
-                    title="Add a preset to ${category}"
-                  >
-                    + Add
-                  </button>
-                </div>
-              `,
-            )
-          : nothing}
-        ${this.presets.length === 0
-          ? html`
-              <div class="presets-grid">
-                <button
-                  class="preset-add-chip"
-                  @click=${() => this._openPresetForm("groceries")}
-                  title="Add a preset"
-                >
-                  + Add preset
-                </button>
-              </div>
-            `
-          : nothing}
-      </div>
 
       <!-- Preset add form -->
       ${this._showPresetForm ? this._renderPresetForm() : nothing}
@@ -1545,14 +1677,12 @@ export class CaleeShoppingView extends LitElement {
           `
         : nothing}
 
-      <!-- Budget / totals -->
-      ${this._renderTotals()}
-
       <!-- Completed section -->
       ${completed.length > 0
         ? html`
             <button
               class="completed-header"
+              aria-expanded=${this._completedOpen}
               @click=${() => (this._completedOpen = !this._completedOpen)}
             >
               <svg
@@ -1561,14 +1691,14 @@ export class CaleeShoppingView extends LitElement {
               >
                 <path d="M8.59 16.59L13.17 12 8.59 7.41 10 6l6 6-6 6z" />
               </svg>
-              Completed
+              Bought
               <span class="completed-count">(${completed.length})</span>
             </button>
 
             ${this._completedOpen
               ? html`
                   <ul class="item-list completed-items">
-                    ${completed.slice(0, this._pendingRenderLimit).map((t) => this._renderItem(t, true))}
+                    ${repeat(completed.slice(0, this._pendingRenderLimit), (task) => task.id, (task) => this._renderItem(task, true))}
                   </ul>
                   ${completed.length > this._pendingRenderLimit
                     ? html`
@@ -1585,11 +1715,80 @@ export class CaleeShoppingView extends LitElement {
           `
         : nothing}
 
+      <details class="shopping-options">
+        <summary>Manage favourites and budget</summary>
+        ${this._renderTotals()}
+      <!-- Presets -->
+      <div class="presets-section">
+        ${this.presets.length > 0
+          ? Array.from(this._groupedPresets.entries()).map(
+              ([category, presets]) => html`
+                <div class="presets-category">${category}</div>
+                <div class="presets-grid">
+                  ${presets.map(
+                    (p) => html`
+                      <div class="preset-chip-wrapper">
+                        <button
+                          class="preset-chip"
+                          @click=${() => this._onPresetClick(p)}
+                          title="Add ${p.title}"
+                        >
+                          ${this._presetIcon(p)}
+                          ${p.title}
+                        </button>
+                        <button
+                          class="preset-delete-btn"
+                          @click=${(e: Event) => {
+                            e.stopPropagation();
+                            this._requestDeletePreset(p.id);
+                          }}
+                          title="Remove preset"
+                        >
+                          \u2715
+                        </button>
+                      </div>
+                    `,
+                  )}
+                  <button
+                    class="preset-add-chip"
+                    @click=${() => this._openPresetForm(category)}
+                    title="Add a preset to ${category}"
+                  >
+                    + Add
+                  </button>
+                </div>
+              `,
+            )
+          : nothing}
+        ${this.presets.length === 0
+          ? html`
+              <div class="presets-grid">
+                <button
+                  class="preset-add-chip"
+                  @click=${() => this._openPresetForm("groceries")}
+                  title="Add a preset"
+                >
+                  + Add preset
+                </button>
+              </div>
+            `
+          : nothing}
+      </div>
+
+      </details>
+
       <!-- Toast -->
       ${this._toastMessage
-        ? html`<div class="toast">${this._toastMessage}</div>`
+        ? html`<div class="toast" role="alert">${this._toastMessage}</div>`
         : nothing}
     `;
+  }
+
+  private _presetIcon(preset: TaskPreset) {
+    if (!preset.icon) return nothing;
+    return preset.icon.startsWith("mdi:")
+      ? html`<ha-icon aria-hidden="true" .icon=${preset.icon}></ha-icon>`
+      : html`<span aria-hidden="true">${preset.icon}</span>`;
   }
 
   private _renderPresetForm() {
@@ -1712,7 +1911,7 @@ export class CaleeShoppingView extends LitElement {
           ? nothing
           : html`
               <ul class="item-list">
-                ${items.map((t) => this._renderItem(t, false))}
+                ${repeat(items, (task) => task.id, (task) => this._renderItem(task, false))}
               </ul>
             `}
       </div>
@@ -1744,7 +1943,7 @@ export class CaleeShoppingView extends LitElement {
         >
           <button
             class="checkbox ${done ? "checked" : ""}"
-            aria-label="${done ? "Undo" : "Complete"} item"
+            aria-label=${done ? `Restore ${task.title}` : `Check off ${task.title}`}
             @click=${() => (done ? this._uncompleteItem(task) : this._completeItem(task))}
           >
             <svg viewBox="0 0 16 16">
@@ -1755,8 +1954,19 @@ export class CaleeShoppingView extends LitElement {
             ? html`<span class="recurring-badge" title="Recurring item">\uD83D\uDD04</span>`
             : nothing}
           <span class="item-title">${qtyLabel ? html`<span class="item-qty-info">${qtyLabel}</span>` : nothing}${task.title}${unitLabel ? html`<span class="item-qty-info">${unitLabel}</span>` : nothing}</span>
-          ${!done
-            ? html`
+          ${!done ? html`
+            <button class="item-action" aria-label=${`Details for ${task.title}`}
+              aria-expanded=${this._openItemId === task.id}
+              @click=${() => (this._openItemId = this._openItemId === task.id ? "" : task.id)}>Details</button>
+          ` : nothing}
+        </div>
+        ${!done && this._openItemId === task.id ? html`
+          <div class="item-edit">
+                <label>Aisle <select aria-label="Item aisle" class="unit-select" .value=${task.category}
+                  @change=${(event: Event) => this._changeItemAisle(task, (event.target as HTMLSelectElement).value)}>
+                  <option value="">No aisle</option>
+                  ${this._categoryOptions.map((cat) => html`<option value=${cat} ?selected=${task.category === cat}>${categoryLabel(cat)}</option>`)}
+                </select></label>
                 <span class="qty-controls">
                   <button class="qty-btn" @click=${() => this._onQuantityChange(task, -1)} title="Decrease" aria-label="Decrease quantity">-</button>
                   <span class="qty-value">${qty % 1 === 0 ? qty.toFixed(0) : qty}</span>
@@ -1783,11 +1993,18 @@ export class CaleeShoppingView extends LitElement {
                     aria-label="Price"
                   />
                 </span>
-              `
-            : nothing}
-        </div>
+          </div>
+        ` : nothing}
       </li>
     `;
+  }
+
+  private _changeItemAisle(task: PlannerTask, category: string): void {
+    this.dispatchEvent(new CustomEvent("task-update", {
+      detail: { taskId: task.id, version: task.version, category },
+      bubbles: true,
+      composed: true,
+    }));
   }
 
   private _renderTotals() {

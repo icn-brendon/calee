@@ -42,6 +42,8 @@ from .helpers import _get_api
         ),
         vol.Optional("unit", default=""): str,
         vol.Optional("price"): vol.Any(float, int, None),
+        vol.Optional("merge_existing", default=True): bool,
+        vol.Optional("use_previous", default=False): bool,
     }
 )
 @websocket_api.async_response
@@ -83,6 +85,8 @@ async def ws_handle_create_task(
             unit=msg.get("unit", ""),
             price=price_val,
             user_id=connection.user.id if connection.user else None,
+            merge_existing=msg.get("merge_existing", True),
+            use_previous=msg.get("use_previous", False),
         )
     except HomeAssistantError as err:
         connection.send_error(msg["id"], "create_failed", str(err))
@@ -91,6 +95,8 @@ async def ws_handle_create_task(
     result = task.to_dict()
     if getattr(task, "_merged", False):
         result["merged"] = True
+    if getattr(task, "_already_on_list", False):
+        result["already_on_list"] = True
     connection.send_result(msg["id"], result)
 
 
@@ -222,6 +228,7 @@ async def ws_handle_complete_task(
     {
         vol.Required("type"): WS_TYPE_UNCOMPLETE_TASK,
         vol.Required("task_id"): str,
+        vol.Optional("version"): int,
     }
 )
 @websocket_api.async_response
@@ -240,6 +247,7 @@ async def ws_handle_uncomplete_task(
         task = await api.async_uncomplete_task(
             task_id=msg["task_id"],
             user_id=connection.user.id if connection.user else None,
+            version=msg.get("version"),
         )
     except HomeAssistantError as err:
         connection.send_error(msg["id"], "uncomplete_failed", str(err))

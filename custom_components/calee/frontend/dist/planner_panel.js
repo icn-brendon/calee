@@ -3,16 +3,16 @@
  * Copyright 2019 Google LLC
  * SPDX-License-Identifier: BSD-3-Clause
  */
-const t$2 = globalThis, e$4 = t$2.ShadowRoot && (void 0 === t$2.ShadyCSS || t$2.ShadyCSS.nativeShadow) && "adoptedStyleSheets" in Document.prototype && "replace" in CSSStyleSheet.prototype, s$2 = Symbol(), o$4 = /* @__PURE__ */ new WeakMap();
+const t$4 = globalThis, e$5 = t$4.ShadowRoot && (void 0 === t$4.ShadyCSS || t$4.ShadyCSS.nativeShadow) && "adoptedStyleSheets" in Document.prototype && "replace" in CSSStyleSheet.prototype, s$3 = Symbol(), o$4 = /* @__PURE__ */ new WeakMap();
 let n$3 = class n {
   constructor(t2, e2, o2) {
-    if (this._$cssResult$ = true, o2 !== s$2) throw Error("CSSResult is not constructable. Use `unsafeCSS` or `css` instead.");
+    if (this._$cssResult$ = true, o2 !== s$3) throw Error("CSSResult is not constructable. Use `unsafeCSS` or `css` instead.");
     this.cssText = t2, this.t = e2;
   }
   get styleSheet() {
     let t2 = this.o;
     const s2 = this.t;
-    if (e$4 && void 0 === t2) {
+    if (e$5 && void 0 === t2) {
       const e2 = void 0 !== s2 && 1 === s2.length;
       e2 && (t2 = o$4.get(s2)), void 0 === t2 && ((this.o = t2 = new CSSStyleSheet()).replaceSync(this.cssText), e2 && o$4.set(s2, t2));
     }
@@ -22,20 +22,20 @@ let n$3 = class n {
     return this.cssText;
   }
 };
-const r$4 = (t2) => new n$3("string" == typeof t2 ? t2 : t2 + "", void 0, s$2), i$3 = (t2, ...e2) => {
+const r$4 = (t2) => new n$3("string" == typeof t2 ? t2 : t2 + "", void 0, s$3), i$5 = (t2, ...e2) => {
   const o2 = 1 === t2.length ? t2[0] : e2.reduce((e3, s2, o3) => e3 + ((t3) => {
     if (true === t3._$cssResult$) return t3.cssText;
     if ("number" == typeof t3) return t3;
     throw Error("Value passed to 'css' function must be a 'css' function result: " + t3 + ". Use 'unsafeCSS' to pass non-literal values, but take care to ensure page security.");
   })(s2) + t2[o3 + 1], t2[0]);
-  return new n$3(o2, t2, s$2);
+  return new n$3(o2, t2, s$3);
 }, S$1 = (s2, o2) => {
-  if (e$4) s2.adoptedStyleSheets = o2.map((t2) => t2 instanceof CSSStyleSheet ? t2 : t2.styleSheet);
+  if (e$5) s2.adoptedStyleSheets = o2.map((t2) => t2 instanceof CSSStyleSheet ? t2 : t2.styleSheet);
   else for (const e2 of o2) {
-    const o3 = document.createElement("style"), n3 = t$2.litNonce;
+    const o3 = document.createElement("style"), n3 = t$4.litNonce;
     void 0 !== n3 && o3.setAttribute("nonce", n3), o3.textContent = e2.cssText, s2.appendChild(o3);
   }
-}, c$2 = e$4 ? (t2) => t2 : (t2) => t2 instanceof CSSStyleSheet ? ((t3) => {
+}, c$3 = e$5 ? (t2) => t2 : (t2) => t2 instanceof CSSStyleSheet ? ((t3) => {
   let e2 = "";
   for (const s2 of t3.cssRules) e2 += s2.cssText;
   return r$4(e2);
@@ -45,7 +45,7 @@ const r$4 = (t2) => new n$3("string" == typeof t2 ? t2 : t2 + "", void 0, s$2), 
  * Copyright 2017 Google LLC
  * SPDX-License-Identifier: BSD-3-Clause
  */
-const { is: i$2, defineProperty: e$3, getOwnPropertyDescriptor: h$1, getOwnPropertyNames: r$3, getOwnPropertySymbols: o$3, getPrototypeOf: n$2 } = Object, a$1 = globalThis, c$1 = a$1.trustedTypes, l$1 = c$1 ? c$1.emptyScript : "", p$1 = a$1.reactiveElementPolyfillSupport, d$1 = (t2, s2) => t2, u$1 = { toAttribute(t2, s2) {
+const { is: i$4, defineProperty: e$4, getOwnPropertyDescriptor: h$2, getOwnPropertyNames: r$3, getOwnPropertySymbols: o$3, getPrototypeOf: n$2 } = Object, a$1 = globalThis, c$2 = a$1.trustedTypes, l$1 = c$2 ? c$2.emptyScript : "", p$2 = a$1.reactiveElementPolyfillSupport, d$1 = (t2, s2) => t2, u$3 = { toAttribute(t2, s2) {
   switch (s2) {
     case Boolean:
       t2 = t2 ? l$1 : null;
@@ -56,24 +56,24 @@ const { is: i$2, defineProperty: e$3, getOwnPropertyDescriptor: h$1, getOwnPrope
   }
   return t2;
 }, fromAttribute(t2, s2) {
-  let i2 = t2;
+  let i4 = t2;
   switch (s2) {
     case Boolean:
-      i2 = null !== t2;
+      i4 = null !== t2;
       break;
     case Number:
-      i2 = null === t2 ? null : Number(t2);
+      i4 = null === t2 ? null : Number(t2);
       break;
     case Object:
     case Array:
       try {
-        i2 = JSON.parse(t2);
+        i4 = JSON.parse(t2);
       } catch (t3) {
-        i2 = null;
+        i4 = null;
       }
   }
-  return i2;
-} }, f$1 = (t2, s2) => !i$2(t2, s2), b$1 = { attribute: true, type: String, converter: u$1, reflect: false, useDefault: false, hasChanged: f$1 };
+  return i4;
+} }, f$1 = (t2, s2) => !i$4(t2, s2), b$1 = { attribute: true, type: String, converter: u$3, reflect: false, useDefault: false, hasChanged: f$1 };
 Symbol.metadata ??= Symbol("metadata"), a$1.litPropertyMetadata ??= /* @__PURE__ */ new WeakMap();
 let y$1 = class y extends HTMLElement {
   static addInitializer(t2) {
@@ -84,19 +84,19 @@ let y$1 = class y extends HTMLElement {
   }
   static createProperty(t2, s2 = b$1) {
     if (s2.state && (s2.attribute = false), this._$Ei(), this.prototype.hasOwnProperty(t2) && ((s2 = Object.create(s2)).wrapped = true), this.elementProperties.set(t2, s2), !s2.noAccessor) {
-      const i2 = Symbol(), h2 = this.getPropertyDescriptor(t2, i2, s2);
-      void 0 !== h2 && e$3(this.prototype, t2, h2);
+      const i4 = Symbol(), h2 = this.getPropertyDescriptor(t2, i4, s2);
+      void 0 !== h2 && e$4(this.prototype, t2, h2);
     }
   }
-  static getPropertyDescriptor(t2, s2, i2) {
-    const { get: e2, set: r2 } = h$1(this.prototype, t2) ?? { get() {
+  static getPropertyDescriptor(t2, s2, i4) {
+    const { get: e2, set: r2 } = h$2(this.prototype, t2) ?? { get() {
       return this[s2];
     }, set(t3) {
       this[s2] = t3;
     } };
     return { get: e2, set(s3) {
       const h2 = e2?.call(this);
-      r2?.call(this, s3), this.requestUpdate(t2, h2, i2);
+      r2?.call(this, s3), this.requestUpdate(t2, h2, i4);
     }, configurable: true, enumerable: true };
   }
   static getPropertyOptions(t2) {
@@ -111,31 +111,31 @@ let y$1 = class y extends HTMLElement {
     if (this.hasOwnProperty(d$1("finalized"))) return;
     if (this.finalized = true, this._$Ei(), this.hasOwnProperty(d$1("properties"))) {
       const t3 = this.properties, s2 = [...r$3(t3), ...o$3(t3)];
-      for (const i2 of s2) this.createProperty(i2, t3[i2]);
+      for (const i4 of s2) this.createProperty(i4, t3[i4]);
     }
     const t2 = this[Symbol.metadata];
     if (null !== t2) {
       const s2 = litPropertyMetadata.get(t2);
-      if (void 0 !== s2) for (const [t3, i2] of s2) this.elementProperties.set(t3, i2);
+      if (void 0 !== s2) for (const [t3, i4] of s2) this.elementProperties.set(t3, i4);
     }
     this._$Eh = /* @__PURE__ */ new Map();
     for (const [t3, s2] of this.elementProperties) {
-      const i2 = this._$Eu(t3, s2);
-      void 0 !== i2 && this._$Eh.set(i2, t3);
+      const i4 = this._$Eu(t3, s2);
+      void 0 !== i4 && this._$Eh.set(i4, t3);
     }
     this.elementStyles = this.finalizeStyles(this.styles);
   }
   static finalizeStyles(s2) {
-    const i2 = [];
+    const i4 = [];
     if (Array.isArray(s2)) {
       const e2 = new Set(s2.flat(1 / 0).reverse());
-      for (const s3 of e2) i2.unshift(c$2(s3));
-    } else void 0 !== s2 && i2.push(c$2(s2));
-    return i2;
+      for (const s3 of e2) i4.unshift(c$3(s3));
+    } else void 0 !== s2 && i4.push(c$3(s2));
+    return i4;
   }
   static _$Eu(t2, s2) {
-    const i2 = s2.attribute;
-    return false === i2 ? void 0 : "string" == typeof i2 ? i2 : "string" == typeof t2 ? t2.toLowerCase() : void 0;
+    const i4 = s2.attribute;
+    return false === i4 ? void 0 : "string" == typeof i4 ? i4 : "string" == typeof t2 ? t2.toLowerCase() : void 0;
   }
   constructor() {
     super(), this._$Ep = void 0, this.isUpdatePending = false, this.hasUpdated = false, this._$Em = null, this._$Ev();
@@ -151,7 +151,7 @@ let y$1 = class y extends HTMLElement {
   }
   _$E_() {
     const t2 = /* @__PURE__ */ new Map(), s2 = this.constructor.elementProperties;
-    for (const i2 of s2.keys()) this.hasOwnProperty(i2) && (t2.set(i2, this[i2]), delete this[i2]);
+    for (const i4 of s2.keys()) this.hasOwnProperty(i4) && (t2.set(i4, this[i4]), delete this[i4]);
     t2.size > 0 && (this._$Ep = t2);
   }
   createRenderRoot() {
@@ -166,35 +166,35 @@ let y$1 = class y extends HTMLElement {
   disconnectedCallback() {
     this._$EO?.forEach((t2) => t2.hostDisconnected?.());
   }
-  attributeChangedCallback(t2, s2, i2) {
-    this._$AK(t2, i2);
+  attributeChangedCallback(t2, s2, i4) {
+    this._$AK(t2, i4);
   }
   _$ET(t2, s2) {
-    const i2 = this.constructor.elementProperties.get(t2), e2 = this.constructor._$Eu(t2, i2);
-    if (void 0 !== e2 && true === i2.reflect) {
-      const h2 = (void 0 !== i2.converter?.toAttribute ? i2.converter : u$1).toAttribute(s2, i2.type);
+    const i4 = this.constructor.elementProperties.get(t2), e2 = this.constructor._$Eu(t2, i4);
+    if (void 0 !== e2 && true === i4.reflect) {
+      const h2 = (void 0 !== i4.converter?.toAttribute ? i4.converter : u$3).toAttribute(s2, i4.type);
       this._$Em = t2, null == h2 ? this.removeAttribute(e2) : this.setAttribute(e2, h2), this._$Em = null;
     }
   }
   _$AK(t2, s2) {
-    const i2 = this.constructor, e2 = i2._$Eh.get(t2);
+    const i4 = this.constructor, e2 = i4._$Eh.get(t2);
     if (void 0 !== e2 && this._$Em !== e2) {
-      const t3 = i2.getPropertyOptions(e2), h2 = "function" == typeof t3.converter ? { fromAttribute: t3.converter } : void 0 !== t3.converter?.fromAttribute ? t3.converter : u$1;
+      const t3 = i4.getPropertyOptions(e2), h2 = "function" == typeof t3.converter ? { fromAttribute: t3.converter } : void 0 !== t3.converter?.fromAttribute ? t3.converter : u$3;
       this._$Em = e2;
       const r2 = h2.fromAttribute(s2, t3.type);
       this[e2] = r2 ?? this._$Ej?.get(e2) ?? r2, this._$Em = null;
     }
   }
-  requestUpdate(t2, s2, i2, e2 = false, h2) {
+  requestUpdate(t2, s2, i4, e2 = false, h2) {
     if (void 0 !== t2) {
       const r2 = this.constructor;
-      if (false === e2 && (h2 = this[t2]), i2 ??= r2.getPropertyOptions(t2), !((i2.hasChanged ?? f$1)(h2, s2) || i2.useDefault && i2.reflect && h2 === this._$Ej?.get(t2) && !this.hasAttribute(r2._$Eu(t2, i2)))) return;
-      this.C(t2, s2, i2);
+      if (false === e2 && (h2 = this[t2]), i4 ??= r2.getPropertyOptions(t2), !((i4.hasChanged ?? f$1)(h2, s2) || i4.useDefault && i4.reflect && h2 === this._$Ej?.get(t2) && !this.hasAttribute(r2._$Eu(t2, i4)))) return;
+      this.C(t2, s2, i4);
     }
     false === this.isUpdatePending && (this._$ES = this._$EP());
   }
-  C(t2, s2, { useDefault: i2, reflect: e2, wrapped: h2 }, r2) {
-    i2 && !(this._$Ej ??= /* @__PURE__ */ new Map()).has(t2) && (this._$Ej.set(t2, r2 ?? s2 ?? this[t2]), true !== h2 || void 0 !== r2) || (this._$AL.has(t2) || (this.hasUpdated || i2 || (s2 = void 0), this._$AL.set(t2, s2)), true === e2 && this._$Em !== t2 && (this._$Eq ??= /* @__PURE__ */ new Set()).add(t2));
+  C(t2, s2, { useDefault: i4, reflect: e2, wrapped: h2 }, r2) {
+    i4 && !(this._$Ej ??= /* @__PURE__ */ new Map()).has(t2) && (this._$Ej.set(t2, r2 ?? s2 ?? this[t2]), true !== h2 || void 0 !== r2) || (this._$AL.has(t2) || (this.hasUpdated || i4 || (s2 = void 0), this._$AL.set(t2, s2)), true === e2 && this._$Em !== t2 && (this._$Eq ??= /* @__PURE__ */ new Set()).add(t2));
   }
   async _$EP() {
     this.isUpdatePending = true;
@@ -217,9 +217,9 @@ let y$1 = class y extends HTMLElement {
         this._$Ep = void 0;
       }
       const t3 = this.constructor.elementProperties;
-      if (t3.size > 0) for (const [s3, i2] of t3) {
-        const { wrapped: t4 } = i2, e2 = this[s3];
-        true !== t4 || this._$AL.has(s3) || void 0 === e2 || this.C(s3, void 0, i2, e2);
+      if (t3.size > 0) for (const [s3, i4] of t3) {
+        const { wrapped: t4 } = i4, e2 = this[s3];
+        true !== t4 || this._$AL.has(s3) || void 0 === e2 || this.C(s3, void 0, i4, e2);
       }
     }
     let t2 = false;
@@ -256,52 +256,52 @@ let y$1 = class y extends HTMLElement {
   firstUpdated(t2) {
   }
 };
-y$1.elementStyles = [], y$1.shadowRootOptions = { mode: "open" }, y$1[d$1("elementProperties")] = /* @__PURE__ */ new Map(), y$1[d$1("finalized")] = /* @__PURE__ */ new Map(), p$1?.({ ReactiveElement: y$1 }), (a$1.reactiveElementVersions ??= []).push("2.1.2");
+y$1.elementStyles = [], y$1.shadowRootOptions = { mode: "open" }, y$1[d$1("elementProperties")] = /* @__PURE__ */ new Map(), y$1[d$1("finalized")] = /* @__PURE__ */ new Map(), p$2?.({ ReactiveElement: y$1 }), (a$1.reactiveElementVersions ??= []).push("2.1.2");
 /**
  * @license
  * Copyright 2017 Google LLC
  * SPDX-License-Identifier: BSD-3-Clause
  */
-const t$1 = globalThis, i$1 = (t2) => t2, s$1 = t$1.trustedTypes, e$2 = s$1 ? s$1.createPolicy("lit-html", { createHTML: (t2) => t2 }) : void 0, h = "$lit$", o$2 = `lit$${Math.random().toFixed(9).slice(2)}$`, n$1 = "?" + o$2, r$2 = `<${n$1}>`, l = document, c = () => l.createComment(""), a = (t2) => null === t2 || "object" != typeof t2 && "function" != typeof t2, u = Array.isArray, d = (t2) => u(t2) || "function" == typeof t2?.[Symbol.iterator], f = "[ 	\n\f\r]", v = /<(?:(!--|\/[^a-zA-Z])|(\/?[a-zA-Z][^>\s]*)|(\/?$))/g, _ = /-->/g, m = />/g, p = RegExp(`>|${f}(?:([^\\s"'>=/]+)(${f}*=${f}*(?:[^ 	
-\f\r"'\`<>=]|("|')|))|$)`, "g"), g = /'/g, $ = /"/g, y2 = /^(?:script|style|textarea|title)$/i, x = (t2) => (i2, ...s2) => ({ _$litType$: t2, strings: i2, values: s2 }), b = x(1), E = Symbol.for("lit-noChange"), A = Symbol.for("lit-nothing"), C = /* @__PURE__ */ new WeakMap(), P = l.createTreeWalker(l, 129);
-function V(t2, i2) {
-  if (!u(t2) || !t2.hasOwnProperty("raw")) throw Error("invalid template strings array");
-  return void 0 !== e$2 ? e$2.createHTML(i2) : i2;
+const t$3 = globalThis, i$3 = (t2) => t2, s$2 = t$3.trustedTypes, e$3 = s$2 ? s$2.createPolicy("lit-html", { createHTML: (t2) => t2 }) : void 0, h$1 = "$lit$", o$2 = `lit$${Math.random().toFixed(9).slice(2)}$`, n$1 = "?" + o$2, r$2 = `<${n$1}>`, l = document, c$1 = () => l.createComment(""), a = (t2) => null === t2 || "object" != typeof t2 && "function" != typeof t2, u$2 = Array.isArray, d = (t2) => u$2(t2) || "function" == typeof t2?.[Symbol.iterator], f = "[ 	\n\f\r]", v$1 = /<(?:(!--|\/[^a-zA-Z])|(\/?[a-zA-Z][^>\s]*)|(\/?$))/g, _ = /-->/g, m$1 = />/g, p$1 = RegExp(`>|${f}(?:([^\\s"'>=/]+)(${f}*=${f}*(?:[^ 	
+\f\r"'\`<>=]|("|')|))|$)`, "g"), g = /'/g, $ = /"/g, y2 = /^(?:script|style|textarea|title)$/i, x = (t2) => (i4, ...s2) => ({ _$litType$: t2, strings: i4, values: s2 }), b = x(1), E = Symbol.for("lit-noChange"), A = Symbol.for("lit-nothing"), C = /* @__PURE__ */ new WeakMap(), P = l.createTreeWalker(l, 129);
+function V(t2, i4) {
+  if (!u$2(t2) || !t2.hasOwnProperty("raw")) throw Error("invalid template strings array");
+  return void 0 !== e$3 ? e$3.createHTML(i4) : i4;
 }
-const N = (t2, i2) => {
+const N = (t2, i4) => {
   const s2 = t2.length - 1, e2 = [];
-  let n3, l2 = 2 === i2 ? "<svg>" : 3 === i2 ? "<math>" : "", c2 = v;
-  for (let i3 = 0; i3 < s2; i3++) {
-    const s3 = t2[i3];
+  let n3, l2 = 2 === i4 ? "<svg>" : 3 === i4 ? "<math>" : "", c2 = v$1;
+  for (let i5 = 0; i5 < s2; i5++) {
+    const s3 = t2[i5];
     let a2, u2, d2 = -1, f2 = 0;
-    for (; f2 < s3.length && (c2.lastIndex = f2, u2 = c2.exec(s3), null !== u2); ) f2 = c2.lastIndex, c2 === v ? "!--" === u2[1] ? c2 = _ : void 0 !== u2[1] ? c2 = m : void 0 !== u2[2] ? (y2.test(u2[2]) && (n3 = RegExp("</" + u2[2], "g")), c2 = p) : void 0 !== u2[3] && (c2 = p) : c2 === p ? ">" === u2[0] ? (c2 = n3 ?? v, d2 = -1) : void 0 === u2[1] ? d2 = -2 : (d2 = c2.lastIndex - u2[2].length, a2 = u2[1], c2 = void 0 === u2[3] ? p : '"' === u2[3] ? $ : g) : c2 === $ || c2 === g ? c2 = p : c2 === _ || c2 === m ? c2 = v : (c2 = p, n3 = void 0);
-    const x2 = c2 === p && t2[i3 + 1].startsWith("/>") ? " " : "";
-    l2 += c2 === v ? s3 + r$2 : d2 >= 0 ? (e2.push(a2), s3.slice(0, d2) + h + s3.slice(d2) + o$2 + x2) : s3 + o$2 + (-2 === d2 ? i3 : x2);
+    for (; f2 < s3.length && (c2.lastIndex = f2, u2 = c2.exec(s3), null !== u2); ) f2 = c2.lastIndex, c2 === v$1 ? "!--" === u2[1] ? c2 = _ : void 0 !== u2[1] ? c2 = m$1 : void 0 !== u2[2] ? (y2.test(u2[2]) && (n3 = RegExp("</" + u2[2], "g")), c2 = p$1) : void 0 !== u2[3] && (c2 = p$1) : c2 === p$1 ? ">" === u2[0] ? (c2 = n3 ?? v$1, d2 = -1) : void 0 === u2[1] ? d2 = -2 : (d2 = c2.lastIndex - u2[2].length, a2 = u2[1], c2 = void 0 === u2[3] ? p$1 : '"' === u2[3] ? $ : g) : c2 === $ || c2 === g ? c2 = p$1 : c2 === _ || c2 === m$1 ? c2 = v$1 : (c2 = p$1, n3 = void 0);
+    const x2 = c2 === p$1 && t2[i5 + 1].startsWith("/>") ? " " : "";
+    l2 += c2 === v$1 ? s3 + r$2 : d2 >= 0 ? (e2.push(a2), s3.slice(0, d2) + h$1 + s3.slice(d2) + o$2 + x2) : s3 + o$2 + (-2 === d2 ? i5 : x2);
   }
-  return [V(t2, l2 + (t2[s2] || "<?>") + (2 === i2 ? "</svg>" : 3 === i2 ? "</math>" : "")), e2];
+  return [V(t2, l2 + (t2[s2] || "<?>") + (2 === i4 ? "</svg>" : 3 === i4 ? "</math>" : "")), e2];
 };
 class S {
-  constructor({ strings: t2, _$litType$: i2 }, e2) {
+  constructor({ strings: t2, _$litType$: i4 }, e2) {
     let r2;
     this.parts = [];
     let l2 = 0, a2 = 0;
-    const u2 = t2.length - 1, d2 = this.parts, [f2, v2] = N(t2, i2);
-    if (this.el = S.createElement(f2, e2), P.currentNode = this.el.content, 2 === i2 || 3 === i2) {
+    const u2 = t2.length - 1, d2 = this.parts, [f2, v2] = N(t2, i4);
+    if (this.el = S.createElement(f2, e2), P.currentNode = this.el.content, 2 === i4 || 3 === i4) {
       const t3 = this.el.content.firstChild;
       t3.replaceWith(...t3.childNodes);
     }
     for (; null !== (r2 = P.nextNode()) && d2.length < u2; ) {
       if (1 === r2.nodeType) {
-        if (r2.hasAttributes()) for (const t3 of r2.getAttributeNames()) if (t3.endsWith(h)) {
-          const i3 = v2[a2++], s2 = r2.getAttribute(t3).split(o$2), e3 = /([.?@])?(.*)/.exec(i3);
+        if (r2.hasAttributes()) for (const t3 of r2.getAttributeNames()) if (t3.endsWith(h$1)) {
+          const i5 = v2[a2++], s2 = r2.getAttribute(t3).split(o$2), e3 = /([.?@])?(.*)/.exec(i5);
           d2.push({ type: 1, index: l2, name: e3[2], strings: s2, ctor: "." === e3[1] ? I : "?" === e3[1] ? L : "@" === e3[1] ? z : H }), r2.removeAttribute(t3);
         } else t3.startsWith(o$2) && (d2.push({ type: 6, index: l2 }), r2.removeAttribute(t3));
         if (y2.test(r2.tagName)) {
-          const t3 = r2.textContent.split(o$2), i3 = t3.length - 1;
-          if (i3 > 0) {
-            r2.textContent = s$1 ? s$1.emptyScript : "";
-            for (let s2 = 0; s2 < i3; s2++) r2.append(t3[s2], c()), P.nextNode(), d2.push({ type: 2, index: ++l2 });
-            r2.append(t3[i3], c());
+          const t3 = r2.textContent.split(o$2), i5 = t3.length - 1;
+          if (i5 > 0) {
+            r2.textContent = s$2 ? s$2.emptyScript : "";
+            for (let s2 = 0; s2 < i5; s2++) r2.append(t3[s2], c$1()), P.nextNode(), d2.push({ type: 2, index: ++l2 });
+            r2.append(t3[i5], c$1());
           }
         }
       } else if (8 === r2.nodeType) if (r2.data === n$1) d2.push({ type: 2, index: l2 });
@@ -312,20 +312,20 @@ class S {
       l2++;
     }
   }
-  static createElement(t2, i2) {
+  static createElement(t2, i4) {
     const s2 = l.createElement("template");
     return s2.innerHTML = t2, s2;
   }
 }
-function M(t2, i2, s2 = t2, e2) {
-  if (i2 === E) return i2;
+function M$1(t2, i4, s2 = t2, e2) {
+  if (i4 === E) return i4;
   let h2 = void 0 !== e2 ? s2._$Co?.[e2] : s2._$Cl;
-  const o2 = a(i2) ? void 0 : i2._$litDirective$;
-  return h2?.constructor !== o2 && (h2?._$AO?.(false), void 0 === o2 ? h2 = void 0 : (h2 = new o2(t2), h2._$AT(t2, s2, e2)), void 0 !== e2 ? (s2._$Co ??= [])[e2] = h2 : s2._$Cl = h2), void 0 !== h2 && (i2 = M(t2, h2._$AS(t2, i2.values), h2, e2)), i2;
+  const o2 = a(i4) ? void 0 : i4._$litDirective$;
+  return h2?.constructor !== o2 && (h2?._$AO?.(false), void 0 === o2 ? h2 = void 0 : (h2 = new o2(t2), h2._$AT(t2, s2, e2)), void 0 !== e2 ? (s2._$Co ??= [])[e2] = h2 : s2._$Cl = h2), void 0 !== h2 && (i4 = M$1(t2, h2._$AS(t2, i4.values), h2, e2)), i4;
 }
 class R {
-  constructor(t2, i2) {
-    this._$AV = [], this._$AN = void 0, this._$AD = t2, this._$AM = i2;
+  constructor(t2, i4) {
+    this._$AV = [], this._$AN = void 0, this._$AD = t2, this._$AM = i4;
   }
   get parentNode() {
     return this._$AM.parentNode;
@@ -334,34 +334,34 @@ class R {
     return this._$AM._$AU;
   }
   u(t2) {
-    const { el: { content: i2 }, parts: s2 } = this._$AD, e2 = (t2?.creationScope ?? l).importNode(i2, true);
+    const { el: { content: i4 }, parts: s2 } = this._$AD, e2 = (t2?.creationScope ?? l).importNode(i4, true);
     P.currentNode = e2;
     let h2 = P.nextNode(), o2 = 0, n3 = 0, r2 = s2[0];
     for (; void 0 !== r2; ) {
       if (o2 === r2.index) {
-        let i3;
-        2 === r2.type ? i3 = new k(h2, h2.nextSibling, this, t2) : 1 === r2.type ? i3 = new r2.ctor(h2, r2.name, r2.strings, this, t2) : 6 === r2.type && (i3 = new Z(h2, this, t2)), this._$AV.push(i3), r2 = s2[++n3];
+        let i5;
+        2 === r2.type ? i5 = new k(h2, h2.nextSibling, this, t2) : 1 === r2.type ? i5 = new r2.ctor(h2, r2.name, r2.strings, this, t2) : 6 === r2.type && (i5 = new Z(h2, this, t2)), this._$AV.push(i5), r2 = s2[++n3];
       }
       o2 !== r2?.index && (h2 = P.nextNode(), o2++);
     }
     return P.currentNode = l, e2;
   }
   p(t2) {
-    let i2 = 0;
-    for (const s2 of this._$AV) void 0 !== s2 && (void 0 !== s2.strings ? (s2._$AI(t2, s2, i2), i2 += s2.strings.length - 2) : s2._$AI(t2[i2])), i2++;
+    let i4 = 0;
+    for (const s2 of this._$AV) void 0 !== s2 && (void 0 !== s2.strings ? (s2._$AI(t2, s2, i4), i4 += s2.strings.length - 2) : s2._$AI(t2[i4])), i4++;
   }
 }
 class k {
   get _$AU() {
     return this._$AM?._$AU ?? this._$Cv;
   }
-  constructor(t2, i2, s2, e2) {
-    this.type = 2, this._$AH = A, this._$AN = void 0, this._$AA = t2, this._$AB = i2, this._$AM = s2, this.options = e2, this._$Cv = e2?.isConnected ?? true;
+  constructor(t2, i4, s2, e2) {
+    this.type = 2, this._$AH = A, this._$AN = void 0, this._$AA = t2, this._$AB = i4, this._$AM = s2, this.options = e2, this._$Cv = e2?.isConnected ?? true;
   }
   get parentNode() {
     let t2 = this._$AA.parentNode;
-    const i2 = this._$AM;
-    return void 0 !== i2 && 11 === t2?.nodeType && (t2 = i2.parentNode), t2;
+    const i4 = this._$AM;
+    return void 0 !== i4 && 11 === t2?.nodeType && (t2 = i4.parentNode), t2;
   }
   get startNode() {
     return this._$AA;
@@ -369,8 +369,8 @@ class k {
   get endNode() {
     return this._$AB;
   }
-  _$AI(t2, i2 = this) {
-    t2 = M(this, t2, i2), a(t2) ? t2 === A || null == t2 || "" === t2 ? (this._$AH !== A && this._$AR(), this._$AH = A) : t2 !== this._$AH && t2 !== E && this._(t2) : void 0 !== t2._$litType$ ? this.$(t2) : void 0 !== t2.nodeType ? this.T(t2) : d(t2) ? this.k(t2) : this._(t2);
+  _$AI(t2, i4 = this) {
+    t2 = M$1(this, t2, i4), a(t2) ? t2 === A || null == t2 || "" === t2 ? (this._$AH !== A && this._$AR(), this._$AH = A) : t2 !== this._$AH && t2 !== E && this._(t2) : void 0 !== t2._$litType$ ? this.$(t2) : void 0 !== t2.nodeType ? this.T(t2) : d(t2) ? this.k(t2) : this._(t2);
   }
   O(t2) {
     return this._$AA.parentNode.insertBefore(t2, this._$AB);
@@ -382,28 +382,28 @@ class k {
     this._$AH !== A && a(this._$AH) ? this._$AA.nextSibling.data = t2 : this.T(l.createTextNode(t2)), this._$AH = t2;
   }
   $(t2) {
-    const { values: i2, _$litType$: s2 } = t2, e2 = "number" == typeof s2 ? this._$AC(t2) : (void 0 === s2.el && (s2.el = S.createElement(V(s2.h, s2.h[0]), this.options)), s2);
-    if (this._$AH?._$AD === e2) this._$AH.p(i2);
+    const { values: i4, _$litType$: s2 } = t2, e2 = "number" == typeof s2 ? this._$AC(t2) : (void 0 === s2.el && (s2.el = S.createElement(V(s2.h, s2.h[0]), this.options)), s2);
+    if (this._$AH?._$AD === e2) this._$AH.p(i4);
     else {
       const t3 = new R(e2, this), s3 = t3.u(this.options);
-      t3.p(i2), this.T(s3), this._$AH = t3;
+      t3.p(i4), this.T(s3), this._$AH = t3;
     }
   }
   _$AC(t2) {
-    let i2 = C.get(t2.strings);
-    return void 0 === i2 && C.set(t2.strings, i2 = new S(t2)), i2;
+    let i4 = C.get(t2.strings);
+    return void 0 === i4 && C.set(t2.strings, i4 = new S(t2)), i4;
   }
   k(t2) {
-    u(this._$AH) || (this._$AH = [], this._$AR());
-    const i2 = this._$AH;
+    u$2(this._$AH) || (this._$AH = [], this._$AR());
+    const i4 = this._$AH;
     let s2, e2 = 0;
-    for (const h2 of t2) e2 === i2.length ? i2.push(s2 = new k(this.O(c()), this.O(c()), this, this.options)) : s2 = i2[e2], s2._$AI(h2), e2++;
-    e2 < i2.length && (this._$AR(s2 && s2._$AB.nextSibling, e2), i2.length = e2);
+    for (const h2 of t2) e2 === i4.length ? i4.push(s2 = new k(this.O(c$1()), this.O(c$1()), this, this.options)) : s2 = i4[e2], s2._$AI(h2), e2++;
+    e2 < i4.length && (this._$AR(s2 && s2._$AB.nextSibling, e2), i4.length = e2);
   }
   _$AR(t2 = this._$AA.nextSibling, s2) {
     for (this._$AP?.(false, true, s2); t2 !== this._$AB; ) {
-      const s3 = i$1(t2).nextSibling;
-      i$1(t2).remove(), t2 = s3;
+      const s3 = i$3(t2).nextSibling;
+      i$3(t2).remove(), t2 = s3;
     }
   }
   setConnected(t2) {
@@ -417,17 +417,17 @@ class H {
   get _$AU() {
     return this._$AM._$AU;
   }
-  constructor(t2, i2, s2, e2, h2) {
-    this.type = 1, this._$AH = A, this._$AN = void 0, this.element = t2, this.name = i2, this._$AM = e2, this.options = h2, s2.length > 2 || "" !== s2[0] || "" !== s2[1] ? (this._$AH = Array(s2.length - 1).fill(new String()), this.strings = s2) : this._$AH = A;
+  constructor(t2, i4, s2, e2, h2) {
+    this.type = 1, this._$AH = A, this._$AN = void 0, this.element = t2, this.name = i4, this._$AM = e2, this.options = h2, s2.length > 2 || "" !== s2[0] || "" !== s2[1] ? (this._$AH = Array(s2.length - 1).fill(new String()), this.strings = s2) : this._$AH = A;
   }
-  _$AI(t2, i2 = this, s2, e2) {
+  _$AI(t2, i4 = this, s2, e2) {
     const h2 = this.strings;
     let o2 = false;
-    if (void 0 === h2) t2 = M(this, t2, i2, 0), o2 = !a(t2) || t2 !== this._$AH && t2 !== E, o2 && (this._$AH = t2);
+    if (void 0 === h2) t2 = M$1(this, t2, i4, 0), o2 = !a(t2) || t2 !== this._$AH && t2 !== E, o2 && (this._$AH = t2);
     else {
       const e3 = t2;
       let n3, r2;
-      for (t2 = h2[0], n3 = 0; n3 < h2.length - 1; n3++) r2 = M(this, e3[s2 + n3], i2, n3), r2 === E && (r2 = this._$AH[n3]), o2 ||= !a(r2) || r2 !== this._$AH[n3], r2 === A ? t2 = A : t2 !== A && (t2 += (r2 ?? "") + h2[n3 + 1]), this._$AH[n3] = r2;
+      for (t2 = h2[0], n3 = 0; n3 < h2.length - 1; n3++) r2 = M$1(this, e3[s2 + n3], i4, n3), r2 === E && (r2 = this._$AH[n3]), o2 ||= !a(r2) || r2 !== this._$AH[n3], r2 === A ? t2 = A : t2 !== A && (t2 += (r2 ?? "") + h2[n3 + 1]), this._$AH[n3] = r2;
     }
     o2 && !e2 && this.j(t2);
   }
@@ -452,11 +452,11 @@ class L extends H {
   }
 }
 class z extends H {
-  constructor(t2, i2, s2, e2, h2) {
-    super(t2, i2, s2, e2, h2), this.type = 5;
+  constructor(t2, i4, s2, e2, h2) {
+    super(t2, i4, s2, e2, h2), this.type = 5;
   }
-  _$AI(t2, i2 = this) {
-    if ((t2 = M(this, t2, i2, 0) ?? A) === E) return;
+  _$AI(t2, i4 = this) {
+    if ((t2 = M$1(this, t2, i4, 0) ?? A) === E) return;
     const s2 = this._$AH, e2 = t2 === A && s2 !== A || t2.capture !== s2.capture || t2.once !== s2.once || t2.passive !== s2.passive, h2 = t2 !== A && (s2 === A || e2);
     e2 && this.element.removeEventListener(this.name, this, s2), h2 && this.element.addEventListener(this.name, this, t2), this._$AH = t2;
   }
@@ -465,24 +465,24 @@ class z extends H {
   }
 }
 class Z {
-  constructor(t2, i2, s2) {
-    this.element = t2, this.type = 6, this._$AN = void 0, this._$AM = i2, this.options = s2;
+  constructor(t2, i4, s2) {
+    this.element = t2, this.type = 6, this._$AN = void 0, this._$AM = i4, this.options = s2;
   }
   get _$AU() {
     return this._$AM._$AU;
   }
   _$AI(t2) {
-    M(this, t2);
+    M$1(this, t2);
   }
 }
-const B = t$1.litHtmlPolyfillSupport;
-B?.(S, k), (t$1.litHtmlVersions ??= []).push("3.3.2");
-const D = (t2, i2, s2) => {
-  const e2 = s2?.renderBefore ?? i2;
+const j = { I: k }, B = t$3.litHtmlPolyfillSupport;
+B?.(S, k), (t$3.litHtmlVersions ??= []).push("3.3.2");
+const D = (t2, i4, s2) => {
+  const e2 = s2?.renderBefore ?? i4;
   let h2 = e2._$litPart$;
   if (void 0 === h2) {
     const t3 = s2?.renderBefore ?? null;
-    e2._$litPart$ = h2 = new k(i2.insertBefore(c(), t3), t3, void 0, s2 ?? {});
+    e2._$litPart$ = h2 = new k(i4.insertBefore(c$1(), t3), t3, void 0, s2 ?? {});
   }
   return h2._$AI(t2), h2;
 };
@@ -491,8 +491,8 @@ const D = (t2, i2, s2) => {
  * Copyright 2017 Google LLC
  * SPDX-License-Identifier: BSD-3-Clause
  */
-const s = globalThis;
-class i extends y$1 {
+const s$1 = globalThis;
+let i$2 = class i extends y$1 {
   constructor() {
     super(...arguments), this.renderOptions = { host: this }, this._$Do = void 0;
   }
@@ -513,17 +513,17 @@ class i extends y$1 {
   render() {
     return E;
   }
-}
-i._$litElement$ = true, i["finalized"] = true, s.litElementHydrateSupport?.({ LitElement: i });
-const o$1 = s.litElementPolyfillSupport;
-o$1?.({ LitElement: i });
-(s.litElementVersions ??= []).push("4.2.2");
+};
+i$2._$litElement$ = true, i$2["finalized"] = true, s$1.litElementHydrateSupport?.({ LitElement: i$2 });
+const o$1 = s$1.litElementPolyfillSupport;
+o$1?.({ LitElement: i$2 });
+(s$1.litElementVersions ??= []).push("4.2.2");
 /**
  * @license
  * Copyright 2017 Google LLC
  * SPDX-License-Identifier: BSD-3-Clause
  */
-const t = (t2) => (e2, o2) => {
+const t$2 = (t2) => (e2, o2) => {
   void 0 !== o2 ? o2.addInitializer(() => {
     customElements.define(t2, e2);
   }) : customElements.define(t2, e2);
@@ -533,10 +533,10 @@ const t = (t2) => (e2, o2) => {
  * Copyright 2017 Google LLC
  * SPDX-License-Identifier: BSD-3-Clause
  */
-const o = { attribute: true, type: String, converter: u$1, reflect: false, hasChanged: f$1 }, r$1 = (t2 = o, e2, r2) => {
-  const { kind: n3, metadata: i2 } = r2;
-  let s2 = globalThis.litPropertyMetadata.get(i2);
-  if (void 0 === s2 && globalThis.litPropertyMetadata.set(i2, s2 = /* @__PURE__ */ new Map()), "setter" === n3 && ((t2 = Object.create(t2)).wrapped = true), s2.set(r2.name, t2), "accessor" === n3) {
+const o = { attribute: true, type: String, converter: u$3, reflect: false, hasChanged: f$1 }, r$1 = (t2 = o, e2, r2) => {
+  const { kind: n3, metadata: i4 } = r2;
+  let s2 = globalThis.litPropertyMetadata.get(i4);
+  if (void 0 === s2 && globalThis.litPropertyMetadata.set(i4, s2 = /* @__PURE__ */ new Map()), "setter" === n3 && ((t2 = Object.create(t2)).wrapped = true), s2.set(r2.name, t2), "accessor" === n3) {
     const { name: o2 } = r2;
     return { set(r3) {
       const n4 = e2.get.call(this);
@@ -573,16 +573,16 @@ function r(r2) {
  * Copyright 2017 Google LLC
  * SPDX-License-Identifier: BSD-3-Clause
  */
-const e$1 = (e2, t2, c2) => (c2.configurable = true, c2.enumerable = true, Reflect.decorate && "object" != typeof t2 && Object.defineProperty(e2, t2, c2), c2);
+const e$2 = (e2, t2, c2) => (c2.configurable = true, c2.enumerable = true, Reflect.decorate && "object" != typeof t2 && Object.defineProperty(e2, t2, c2), c2);
 /**
  * @license
  * Copyright 2017 Google LLC
  * SPDX-License-Identifier: BSD-3-Clause
  */
-function e(e2, r2) {
-  return (n3, s2, i2) => {
+function e$1(e2, r2) {
+  return (n3, s2, i4) => {
     const o2 = (t2) => t2.renderRoot?.querySelector(e2) ?? null;
-    return e$1(n3, s2, { get() {
+    return e$2(n3, s2, { get() {
       return o2(this);
     } });
   };
@@ -591,8 +591,8 @@ var __defProp$u = Object.defineProperty;
 var __getOwnPropDesc$u = Object.getOwnPropertyDescriptor;
 var __decorateClass$u = (decorators, target, key, kind) => {
   var result = kind > 1 ? void 0 : kind ? __getOwnPropDesc$u(target, key) : target;
-  for (var i2 = decorators.length - 1, decorator; i2 >= 0; i2--)
-    if (decorator = decorators[i2])
+  for (var i4 = decorators.length - 1, decorator; i4 >= 0; i4--)
+    if (decorator = decorators[i4])
       result = (kind ? decorator(target, key, result) : decorator(result)) || result;
   if (kind && result) __defProp$u(target, key, result);
   return result;
@@ -623,13 +623,13 @@ function buildMonthGrid$1(year, month, weekStartsMonday) {
     startDow = (startDow + 6) % 7;
   }
   const days = [];
-  for (let i2 = startDow - 1; i2 >= 0; i2--) {
-    const d2 = new Date(year, month, -i2);
+  for (let i4 = startDow - 1; i4 >= 0; i4--) {
+    const d2 = new Date(year, month, -i4);
     days.push({ date: d2, key: dateKey$3(d2), inMonth: false });
   }
   const daysInMonth = new Date(year, month + 1, 0).getDate();
-  for (let i2 = 1; i2 <= daysInMonth; i2++) {
-    const d2 = new Date(year, month, i2);
+  for (let i4 = 1; i4 <= daysInMonth; i4++) {
+    const d2 = new Date(year, month, i4);
     days.push({ date: d2, key: dateKey$3(d2), inMonth: true });
   }
   while (days.length % 7 !== 0) {
@@ -640,7 +640,7 @@ function buildMonthGrid$1(year, month, weekStartsMonday) {
   return days;
 }
 const MAX_VISIBLE_EVENTS = 3;
-let CaleeMonthView = class extends i {
+let CaleeMonthView = class extends i$2 {
   constructor() {
     super(...arguments);
     this.events = [];
@@ -830,7 +830,7 @@ let CaleeMonthView = class extends i {
     `;
   }
 };
-CaleeMonthView.styles = i$3`
+CaleeMonthView.styles = i$5`
     :host {
       display: block;
       min-width: 0;
@@ -1151,14 +1151,14 @@ __decorateClass$u([
   r()
 ], CaleeMonthView.prototype, "_conflictDays", 2);
 CaleeMonthView = __decorateClass$u([
-  t("calee-month-view")
+  t$2("calee-month-view")
 ], CaleeMonthView);
 var __defProp$t = Object.defineProperty;
 var __getOwnPropDesc$t = Object.getOwnPropertyDescriptor;
 var __decorateClass$t = (decorators, target, key, kind) => {
   var result = kind > 1 ? void 0 : kind ? __getOwnPropDesc$t(target, key) : target;
-  for (var i2 = decorators.length - 1, decorator; i2 >= 0; i2--)
-    if (decorator = decorators[i2])
+  for (var i4 = decorators.length - 1, decorator; i4 >= 0; i4--)
+    if (decorator = decorators[i4])
       result = (kind ? decorator(target, key, result) : decorator(result)) || result;
   if (kind && result) __defProp$t(target, key, result);
   return result;
@@ -1202,8 +1202,8 @@ function getWeekDays(selectedDate, weekStartsMonday, maxDays = 7) {
   const d2 = new Date(selectedDate);
   if (maxDays <= 3) {
     const days2 = [];
-    for (let i2 = -1; i2 < maxDays - 1; i2++) {
-      days2.push(new Date(d2.getFullYear(), d2.getMonth(), d2.getDate() + i2));
+    for (let i4 = -1; i4 < maxDays - 1; i4++) {
+      days2.push(new Date(d2.getFullYear(), d2.getMonth(), d2.getDate() + i4));
     }
     return days2;
   }
@@ -1213,8 +1213,8 @@ function getWeekDays(selectedDate, weekStartsMonday, maxDays = 7) {
   }
   const start = new Date(d2.getFullYear(), d2.getMonth(), d2.getDate() - dow);
   const days = [];
-  for (let i2 = 0; i2 < maxDays; i2++) {
-    days.push(new Date(start.getFullYear(), start.getMonth(), start.getDate() + i2));
+  for (let i4 = 0; i4 < maxDays; i4++) {
+    days.push(new Date(start.getFullYear(), start.getMonth(), start.getDate() + i4));
   }
   return days;
 }
@@ -1257,8 +1257,8 @@ function layoutEvents$1(events, dayDate) {
   }
   return positioned;
 }
-const HOURS$1 = Array.from({ length: 24 }, (_2, i2) => i2);
-let CaleeWeekView = class extends i {
+const HOURS$1 = Array.from({ length: 24 }, (_2, i4) => i4);
+let CaleeWeekView = class extends i$2 {
   constructor() {
     super(...arguments);
     this.events = [];
@@ -1553,7 +1553,7 @@ let CaleeWeekView = class extends i {
     `;
   }
 };
-CaleeWeekView.styles = i$3`
+CaleeWeekView.styles = i$5`
     :host {
       display: block;
       --hour-height: 60px;
@@ -1908,20 +1908,20 @@ __decorateClass$t([
   r()
 ], CaleeWeekView.prototype, "_now", 2);
 __decorateClass$t([
-  e(".time-grid-scroll")
+  e$1(".time-grid-scroll")
 ], CaleeWeekView.prototype, "_scrollContainer", 2);
 __decorateClass$t([
-  e(".week-pan")
+  e$1(".week-pan")
 ], CaleeWeekView.prototype, "_panContainer", 2);
 CaleeWeekView = __decorateClass$t([
-  t("calee-week-view")
+  t$2("calee-week-view")
 ], CaleeWeekView);
 var __defProp$s = Object.defineProperty;
 var __getOwnPropDesc$s = Object.getOwnPropertyDescriptor;
 var __decorateClass$s = (decorators, target, key, kind) => {
   var result = kind > 1 ? void 0 : kind ? __getOwnPropDesc$s(target, key) : target;
-  for (var i2 = decorators.length - 1, decorator; i2 >= 0; i2--)
-    if (decorator = decorators[i2])
+  for (var i4 = decorators.length - 1, decorator; i4 >= 0; i4--)
+    if (decorator = decorators[i4])
       result = (kind ? decorator(target, key, result) : decorator(result)) || result;
   if (kind && result) __defProp$s(target, key, result);
   return result;
@@ -2021,8 +2021,8 @@ function layoutEvents(events, dayDate) {
   }
   return positioned;
 }
-const HOURS = Array.from({ length: 24 }, (_2, i2) => i2);
-let CaleeDayView = class extends i {
+const HOURS = Array.from({ length: 24 }, (_2, i4) => i4);
+let CaleeDayView = class extends i$2 {
   constructor() {
     super(...arguments);
     this.events = [];
@@ -2216,7 +2216,7 @@ let CaleeDayView = class extends i {
     `;
   }
 };
-CaleeDayView.styles = i$3`
+CaleeDayView.styles = i$5`
     :host {
       display: block;
       --hour-height: 60px;
@@ -2513,17 +2513,17 @@ __decorateClass$s([
   r()
 ], CaleeDayView.prototype, "_now", 2);
 __decorateClass$s([
-  e(".time-grid-scroll")
+  e$1(".time-grid-scroll")
 ], CaleeDayView.prototype, "_scrollContainer", 2);
 CaleeDayView = __decorateClass$s([
-  t("calee-day-view")
+  t$2("calee-day-view")
 ], CaleeDayView);
 var __defProp$r = Object.defineProperty;
 var __getOwnPropDesc$r = Object.getOwnPropertyDescriptor;
 var __decorateClass$r = (decorators, target, key, kind) => {
   var result = kind > 1 ? void 0 : kind ? __getOwnPropDesc$r(target, key) : target;
-  for (var i2 = decorators.length - 1, decorator; i2 >= 0; i2--)
-    if (decorator = decorators[i2])
+  for (var i4 = decorators.length - 1, decorator; i4 >= 0; i4--)
+    if (decorator = decorators[i4])
       result = (kind ? decorator(target, key, result) : decorator(result)) || result;
   if (kind && result) __defProp$r(target, key, result);
   return result;
@@ -2572,7 +2572,7 @@ function buildMonthGrid(year, month) {
   }
   return weeks;
 }
-let CaleeYearView = class extends i {
+let CaleeYearView = class extends i$2 {
   constructor() {
     super(...arguments);
     this.events = [];
@@ -2672,13 +2672,13 @@ let CaleeYearView = class extends i {
     return b`
       <div class="year-view">
         <div class="months-grid">
-          ${Array.from({ length: 12 }, (_2, i2) => this._renderMiniMonth(year, i2))}
+          ${Array.from({ length: 12 }, (_2, i4) => this._renderMiniMonth(year, i4))}
         </div>
       </div>
     `;
   }
 };
-CaleeYearView.styles = i$3`
+CaleeYearView.styles = i$5`
     :host {
       display: block;
       height: 100%;
@@ -2825,14 +2825,14 @@ __decorateClass$r([
   r()
 ], CaleeYearView.prototype, "_eventsByDay", 2);
 CaleeYearView = __decorateClass$r([
-  t("calee-year-view")
+  t$2("calee-year-view")
 ], CaleeYearView);
 var __defProp$q = Object.defineProperty;
 var __getOwnPropDesc$q = Object.getOwnPropertyDescriptor;
 var __decorateClass$q = (decorators, target, key, kind) => {
   var result = kind > 1 ? void 0 : kind ? __getOwnPropDesc$q(target, key) : target;
-  for (var i2 = decorators.length - 1, decorator; i2 >= 0; i2--)
-    if (decorator = decorators[i2])
+  for (var i4 = decorators.length - 1, decorator; i4 >= 0; i4--)
+    if (decorator = decorators[i4])
       result = (kind ? decorator(target, key, result) : decorator(result)) || result;
   if (kind && result) __defProp$q(target, key, result);
   return result;
@@ -2865,7 +2865,7 @@ function formatTime$1(iso) {
     minute: "2-digit"
   });
 }
-let CaleeAgendaView = class extends i {
+let CaleeAgendaView = class extends i$2 {
   constructor() {
     super(...arguments);
     this.events = [];
@@ -2941,7 +2941,7 @@ let CaleeAgendaView = class extends i {
     `;
   }
 };
-CaleeAgendaView.styles = i$3`
+CaleeAgendaView.styles = i$5`
     :host {
       display: block;
       padding: 16px;
@@ -3043,7 +3043,7 @@ __decorateClass$q([
   r()
 ], CaleeAgendaView.prototype, "_groups", 2);
 CaleeAgendaView = __decorateClass$q([
-  t("calee-agenda-view")
+  t$2("calee-agenda-view")
 ], CaleeAgendaView);
 function todayISO$3() {
   return (/* @__PURE__ */ new Date()).toISOString().slice(0, 10);
@@ -3177,7 +3177,7 @@ function groupTasks(tasks, groupBy, lists) {
   return sections;
 }
 const SWIPE_THRESHOLD = 80;
-const swipeStyles = i$3`
+const swipeStyles = i$5`
   .swipe-row-wrapper {
     position: relative;
     overflow: hidden;
@@ -3291,13 +3291,13 @@ var __defProp$p = Object.defineProperty;
 var __getOwnPropDesc$p = Object.getOwnPropertyDescriptor;
 var __decorateClass$p = (decorators, target, key, kind) => {
   var result = kind > 1 ? void 0 : kind ? __getOwnPropDesc$p(target, key) : target;
-  for (var i2 = decorators.length - 1, decorator; i2 >= 0; i2--)
-    if (decorator = decorators[i2])
+  for (var i4 = decorators.length - 1, decorator; i4 >= 0; i4--)
+    if (decorator = decorators[i4])
       result = (kind ? decorator(target, key, result) : decorator(result)) || result;
   if (kind && result) __defProp$p(target, key, result);
   return result;
 };
-let CaleeTaskItem = class extends i {
+let CaleeTaskItem = class extends i$2 {
   constructor() {
     super(...arguments);
     this.narrow = false;
@@ -3420,7 +3420,7 @@ let CaleeTaskItem = class extends i {
     `;
   }
 };
-CaleeTaskItem.styles = [swipeStyles, i$3`
+CaleeTaskItem.styles = [swipeStyles, i$5`
     :host {
       display: block;
     }
@@ -3572,19 +3572,19 @@ __decorateClass$p([
   r()
 ], CaleeTaskItem.prototype, "_swipe", 2);
 CaleeTaskItem = __decorateClass$p([
-  t("calee-task-item")
+  t$2("calee-task-item")
 ], CaleeTaskItem);
 var __defProp$o = Object.defineProperty;
 var __getOwnPropDesc$o = Object.getOwnPropertyDescriptor;
 var __decorateClass$o = (decorators, target, key, kind) => {
   var result = kind > 1 ? void 0 : kind ? __getOwnPropDesc$o(target, key) : target;
-  for (var i2 = decorators.length - 1, decorator; i2 >= 0; i2--)
-    if (decorator = decorators[i2])
+  for (var i4 = decorators.length - 1, decorator; i4 >= 0; i4--)
+    if (decorator = decorators[i4])
       result = (kind ? decorator(target, key, result) : decorator(result)) || result;
   if (kind && result) __defProp$o(target, key, result);
   return result;
 };
-let CaleeTaskQuickAdd = class extends i {
+let CaleeTaskQuickAdd = class extends i$2 {
   constructor() {
     super(...arguments);
     this.activeView = "inbox";
@@ -3769,7 +3769,7 @@ let CaleeTaskQuickAdd = class extends i {
     `;
   }
 };
-CaleeTaskQuickAdd.styles = i$3`
+CaleeTaskQuickAdd.styles = i$5`
     :host {
       display: block;
       margin-bottom: 16px;
@@ -3980,22 +3980,22 @@ __decorateClass$o([
   r()
 ], CaleeTaskQuickAdd.prototype, "_showMore", 2);
 __decorateClass$o([
-  e("#qa-input")
+  e$1("#qa-input")
 ], CaleeTaskQuickAdd.prototype, "_input", 2);
 CaleeTaskQuickAdd = __decorateClass$o([
-  t("calee-task-quick-add")
+  t$2("calee-task-quick-add")
 ], CaleeTaskQuickAdd);
 var __defProp$n = Object.defineProperty;
 var __getOwnPropDesc$n = Object.getOwnPropertyDescriptor;
 var __decorateClass$n = (decorators, target, key, kind) => {
   var result = kind > 1 ? void 0 : kind ? __getOwnPropDesc$n(target, key) : target;
-  for (var i2 = decorators.length - 1, decorator; i2 >= 0; i2--)
-    if (decorator = decorators[i2])
+  for (var i4 = decorators.length - 1, decorator; i4 >= 0; i4--)
+    if (decorator = decorators[i4])
       result = (kind ? decorator(target, key, result) : decorator(result)) || result;
   if (kind && result) __defProp$n(target, key, result);
   return result;
 };
-let CaleeTasksView = class extends i {
+let CaleeTasksView = class extends i$2 {
   constructor() {
     super(...arguments);
     this.tasks = [];
@@ -4221,7 +4221,7 @@ let CaleeTasksView = class extends i {
     `;
   }
 };
-CaleeTasksView.styles = i$3`
+CaleeTasksView.styles = i$5`
     :host {
       display: block;
       padding: 16px;
@@ -4408,19 +4408,129 @@ __decorateClass$n([
   r()
 ], CaleeTasksView.prototype, "_dragOverId", 2);
 CaleeTasksView = __decorateClass$n([
-  t("calee-tasks-view")
+  t$2("calee-tasks-view")
 ], CaleeTasksView);
+/**
+ * @license
+ * Copyright 2017 Google LLC
+ * SPDX-License-Identifier: BSD-3-Clause
+ */
+const t$1 = { CHILD: 2 }, e = (t2) => (...e2) => ({ _$litDirective$: t2, values: e2 });
+let i$1 = class i2 {
+  constructor(t2) {
+  }
+  get _$AU() {
+    return this._$AM._$AU;
+  }
+  _$AT(t2, e2, i4) {
+    this._$Ct = t2, this._$AM = e2, this._$Ci = i4;
+  }
+  _$AS(t2, e2) {
+    return this.update(t2, e2);
+  }
+  update(t2, e2) {
+    return this.render(...e2);
+  }
+};
+/**
+ * @license
+ * Copyright 2020 Google LLC
+ * SPDX-License-Identifier: BSD-3-Clause
+ */
+const { I: t } = j, i3 = (o2) => o2, s = () => document.createComment(""), v = (o2, n3, e2) => {
+  const l2 = o2._$AA.parentNode, d2 = void 0 === n3 ? o2._$AB : n3._$AA;
+  if (void 0 === e2) {
+    const i4 = l2.insertBefore(s(), d2), n4 = l2.insertBefore(s(), d2);
+    e2 = new t(i4, n4, o2, o2.options);
+  } else {
+    const t2 = e2._$AB.nextSibling, n4 = e2._$AM, c2 = n4 !== o2;
+    if (c2) {
+      let t3;
+      e2._$AQ?.(o2), e2._$AM = o2, void 0 !== e2._$AP && (t3 = o2._$AU) !== n4._$AU && e2._$AP(t3);
+    }
+    if (t2 !== d2 || c2) {
+      let o3 = e2._$AA;
+      for (; o3 !== t2; ) {
+        const t3 = i3(o3).nextSibling;
+        i3(l2).insertBefore(o3, d2), o3 = t3;
+      }
+    }
+  }
+  return e2;
+}, u$1 = (o2, t2, i4 = o2) => (o2._$AI(t2, i4), o2), m = {}, p = (o2, t2 = m) => o2._$AH = t2, M = (o2) => o2._$AH, h = (o2) => {
+  o2._$AR(), o2._$AA.remove();
+};
+/**
+ * @license
+ * Copyright 2017 Google LLC
+ * SPDX-License-Identifier: BSD-3-Clause
+ */
+const u = (e2, s2, t2) => {
+  const r2 = /* @__PURE__ */ new Map();
+  for (let l2 = s2; l2 <= t2; l2++) r2.set(e2[l2], l2);
+  return r2;
+}, c = e(class extends i$1 {
+  constructor(e2) {
+    if (super(e2), e2.type !== t$1.CHILD) throw Error("repeat() can only be used in text expressions");
+  }
+  dt(e2, s2, t2) {
+    let r2;
+    void 0 === t2 ? t2 = s2 : void 0 !== s2 && (r2 = s2);
+    const l2 = [], o2 = [];
+    let i4 = 0;
+    for (const s3 of e2) l2[i4] = r2 ? r2(s3, i4) : i4, o2[i4] = t2(s3, i4), i4++;
+    return { values: o2, keys: l2 };
+  }
+  render(e2, s2, t2) {
+    return this.dt(e2, s2, t2).values;
+  }
+  update(s2, [t2, r2, c2]) {
+    const d2 = M(s2), { values: p$12, keys: a2 } = this.dt(t2, r2, c2);
+    if (!Array.isArray(d2)) return this.ut = a2, p$12;
+    const h$12 = this.ut ??= [], v$12 = [];
+    let m2, y3, x2 = 0, j2 = d2.length - 1, k2 = 0, w = p$12.length - 1;
+    for (; x2 <= j2 && k2 <= w; ) if (null === d2[x2]) x2++;
+    else if (null === d2[j2]) j2--;
+    else if (h$12[x2] === a2[k2]) v$12[k2] = u$1(d2[x2], p$12[k2]), x2++, k2++;
+    else if (h$12[j2] === a2[w]) v$12[w] = u$1(d2[j2], p$12[w]), j2--, w--;
+    else if (h$12[x2] === a2[w]) v$12[w] = u$1(d2[x2], p$12[w]), v(s2, v$12[w + 1], d2[x2]), x2++, w--;
+    else if (h$12[j2] === a2[k2]) v$12[k2] = u$1(d2[j2], p$12[k2]), v(s2, d2[x2], d2[j2]), j2--, k2++;
+    else if (void 0 === m2 && (m2 = u(a2, k2, w), y3 = u(h$12, x2, j2)), m2.has(h$12[x2])) if (m2.has(h$12[j2])) {
+      const e2 = y3.get(a2[k2]), t3 = void 0 !== e2 ? d2[e2] : null;
+      if (null === t3) {
+        const e3 = v(s2, d2[x2]);
+        u$1(e3, p$12[k2]), v$12[k2] = e3;
+      } else v$12[k2] = u$1(t3, p$12[k2]), v(s2, d2[x2], t3), d2[e2] = null;
+      k2++;
+    } else h(d2[j2]), j2--;
+    else h(d2[x2]), x2++;
+    for (; k2 <= w; ) {
+      const e2 = v(s2, v$12[w + 1]);
+      u$1(e2, p$12[k2]), v$12[k2++] = e2;
+    }
+    for (; x2 <= j2; ) {
+      const e2 = d2[x2++];
+      null !== e2 && h(e2);
+    }
+    return this.ut = a2, p(s2, v$12), E;
+  }
+});
 var __defProp$m = Object.defineProperty;
 var __getOwnPropDesc$m = Object.getOwnPropertyDescriptor;
 var __decorateClass$m = (decorators, target, key, kind) => {
   var result = kind > 1 ? void 0 : kind ? __getOwnPropDesc$m(target, key) : target;
-  for (var i2 = decorators.length - 1, decorator; i2 >= 0; i2--)
-    if (decorator = decorators[i2])
+  for (var i4 = decorators.length - 1, decorator; i4 >= 0; i4--)
+    if (decorator = decorators[i4])
       result = (kind ? decorator(target, key, result) : decorator(result)) || result;
   if (kind && result) __defProp$m(target, key, result);
   return result;
 };
 const CATEGORY_META = {
+  produce: { label: "Produce", icon: "🥕" },
+  bakery: { label: "Bakery", icon: "🍞" },
+  fridge: { label: "Fridge", icon: "🥛" },
+  pantry: { label: "Pantry", icon: "🥫" },
+  freezer: { label: "Freezer", icon: "❄️" },
   food: { label: "Food", icon: "🍎" },
   groceries: { label: "Groceries", icon: "🛒" },
   household: { label: "Household", icon: "🏠" },
@@ -4428,7 +4538,19 @@ const CATEGORY_META = {
   personal: { label: "Personal", icon: "🧴" },
   other: { label: "Other", icon: "📦" }
 };
-const CATEGORY_ORDER = ["food", "groceries", "household", "health", "personal", "other"];
+const CATEGORY_ORDER = [
+  "produce",
+  "bakery",
+  "fridge",
+  "food",
+  "pantry",
+  "groceries",
+  "freezer",
+  "household",
+  "health",
+  "personal",
+  "other"
+];
 function categoryLabel(cat) {
   const lower = cat.toLowerCase();
   return CATEGORY_META[lower]?.label ?? (cat || "Uncategorised");
@@ -4441,7 +4563,7 @@ function categorySortKey(cat) {
   const idx = CATEGORY_ORDER.indexOf(cat.toLowerCase());
   return idx >= 0 ? idx : CATEGORY_ORDER.length;
 }
-let CaleeShoppingView = class extends i {
+let CaleeShoppingView = class extends i$2 {
   constructor() {
     super(...arguments);
     this.tasks = [];
@@ -4451,6 +4573,14 @@ let CaleeShoppingView = class extends i {
     this.currency = "$";
     this.budget = 0;
     this._quickAddText = "";
+    this._adding = false;
+    this._added = 0;
+    this._feedback = "";
+    this._duplicate = null;
+    this._staplesOpen = false;
+    this._favouritesOpen = false;
+    this._selectedStaples = /* @__PURE__ */ new Set();
+    this._openItemId = "";
     this._selectedCategory = "";
     this._completedOpen = false;
     this._collapsedSections = /* @__PURE__ */ new Set();
@@ -4475,6 +4605,9 @@ let CaleeShoppingView = class extends i {
         new CustomEvent("toast-shown", { bubbles: true, composed: true })
       );
     }
+  }
+  focusQuickAdd() {
+    this._inputEl?.focus();
   }
   /* ── Computed ────────────────────────────────────────────────────── */
   /** All non-deleted, non-completed tasks. */
@@ -4524,6 +4657,10 @@ let CaleeShoppingView = class extends i {
   /** Available categories for the dropdown (built-in + custom from tasks + saved). */
   get _categoryOptions() {
     const cats = /* @__PURE__ */ new Set();
+    for (const preset of this.presets) {
+      if (preset.category) cats.add(preset.category);
+    }
+    if (this._selectedCategory) cats.add(this._selectedCategory);
     for (const t2 of this.tasks) {
       if (t2.category) cats.add(t2.category);
     }
@@ -4596,27 +4733,58 @@ let CaleeShoppingView = class extends i {
       this._showCustomCategoryInput = false;
       return;
     }
-    try {
-      const raw = localStorage.getItem("calee-custom-categories");
-      const existing = raw ? JSON.parse(raw) : [];
-      if (!existing.includes(name)) {
-        existing.push(name);
-        localStorage.setItem("calee-custom-categories", JSON.stringify(existing));
-      }
-    } catch {
-    }
     this._selectedCategory = name;
     this._showCustomCategoryInput = false;
     this._customCategoryText = "";
   }
   _onPresetClick(preset) {
-    this.dispatchEvent(
-      new CustomEvent("preset-add", {
-        detail: { presetId: preset.id },
+    void this._addItems([{ title: preset.title, category: preset.category, note: preset.note }]);
+  }
+  _toggleStaple(id, checked) {
+    const selected = new Set(this._selectedStaples);
+    if (checked) selected.add(id);
+    else selected.delete(id);
+    this._selectedStaples = selected;
+  }
+  async _addStaples() {
+    const selected = this.presets.filter((preset) => this._selectedStaples.has(preset.id));
+    const result = await this._addItems(selected);
+    if (!result) return;
+    this._selectedStaples = new Set(
+      selected.filter((preset) => result.failed.includes(preset.title)).map((preset) => preset.id)
+    );
+    if (result.failed.length === 0) this._staplesOpen = false;
+  }
+  async _addItems(items) {
+    if (this._adding || items.length === 0) return;
+    this._adding = true;
+    this._duplicate = null;
+    this._feedback = "";
+    const result = await new Promise((done) => {
+      this.dispatchEvent(new CustomEvent("shopping-add", {
+        detail: { items, done },
         bubbles: true,
         composed: true
-      })
-    );
+      }));
+    });
+    this._adding = false;
+    const added = result.tasks.filter((task) => !task.already_on_list);
+    const existing = result.tasks.filter((task) => task.already_on_list);
+    if (added.length) this._added++;
+    if (result.failed.length) {
+      this._feedback = `Couldn't add ${result.failed.join(", ")}. Try again.`;
+    } else if (items.length === 1) {
+      const task = result.tasks[0];
+      if (task?.already_on_list) {
+        this._feedback = `${task.title} is already on the list.`;
+        this._duplicate = task;
+      } else {
+        this._feedback = task?.merged ? `${task.title} quantity is now ${task.quantity}.` : `Added ${task?.title ?? items[0].title}.`;
+      }
+    } else {
+      this._feedback = `Added ${added.length}. Already on the list: ${existing.length}.`;
+    }
+    return result;
   }
   _openPresetForm(category) {
     this._showPresetForm = true;
@@ -4666,39 +4834,26 @@ let CaleeShoppingView = class extends i {
   _cancelDeletePreset() {
     this._confirmDeletePresetId = null;
   }
-  _onQuickAddKeydown(e2) {
-    if (e2.key === "Enter" && this._quickAddText.trim()) {
-      let title = this._quickAddText.trim();
-      let category = this._selectedCategory;
-      const colonIdx = title.indexOf(":");
-      if (colonIdx > 0 && colonIdx < 20) {
-        const prefix = title.slice(0, colonIdx).trim().toLowerCase();
-        const allCats = this._categoryOptions;
-        if (CATEGORY_ORDER.includes(prefix) || Object.keys(CATEGORY_META).includes(prefix) || allCats.includes(prefix)) {
-          category = prefix;
-          title = title.slice(colonIdx + 1).trim();
-        }
+  async _submitQuickAdd(event) {
+    event.preventDefault();
+    const originalText = this._quickAddText;
+    let title = originalText.trim();
+    let category = this._selectedCategory;
+    const colon = title.indexOf(":");
+    if (colon > 0) {
+      const prefix = title.slice(0, colon).trim().toLowerCase();
+      if (this._categoryOptions.includes(prefix)) {
+        category = prefix;
+        title = title.slice(colon + 1).trim();
       }
-      if (!title) return;
-      this.dispatchEvent(
-        new CustomEvent("task-quick-add", {
-          detail: { title, category },
-          bubbles: true,
-          composed: true
-        })
-      );
+    }
+    if (!title) return;
+    const result = await this._addItems([{ title, category }]);
+    if (result && !result.failed.length && this._quickAddText === originalText) {
       this._quickAddText = "";
-      this._inputEl.value = "";
+      this._selectedCategory = "";
     }
   }
-  disconnectedCallback() {
-    super.disconnectedCallback();
-    if (this._toastTimer) {
-      clearTimeout(this._toastTimer);
-      this._toastTimer = null;
-    }
-  }
-  /** Show a toast notification that auto-dismisses. */
   _showToast(message) {
     if (this._toastTimer) clearTimeout(this._toastTimer);
     this._toastMessage = message;
@@ -4799,103 +4954,83 @@ let CaleeShoppingView = class extends i {
     const alwaysItems = this._alwaysItems;
     const grouped = this._groupedPending;
     return b`
-      <!-- Quick-add bar -->
-      <div class="quick-add">
+      <form class="quick-add" @submit=${this._submitQuickAdd}>
         <input
           id="quick-add-input"
           type="text"
-          placeholder="Add an item..."
+          aria-label="Add a grocery item"
+          placeholder="Add a grocery item"
+          enterkeyhint="go"
           .value=${this._quickAddText}
           @input=${this._onInput}
-          @keydown=${this._onQuickAddKeydown}
         />
         <select
           @change=${this._onCategoryChange}
           .value=${this._selectedCategory}
-          title="Category"
+          aria-label="Aisle"
         >
-          <option value="">Category</option>
-          ${this._categoryOptions.map(
-      (cat) => b`
-              <option value=${cat} ?selected=${this._selectedCategory === cat}>
-                ${categoryLabel(cat)}
-              </option>
-            `
-    )}
-          <option value="__new__">+ New category</option>
+          <option value="">Aisle</option>
+          ${this._categoryOptions.map((cat) => b`<option value=${cat} ?selected=${this._selectedCategory === cat}>${categoryLabel(cat)}</option>`)}
+          <option value="__new__">+ New aisle</option>
         </select>
+        <button class="add-button" ?disabled=${this._adding || !this._quickAddText.trim()}>
+          ${c([this._added], (count) => count, (count) => b`<span class="add-icon ${count ? "saved" : ""}" aria-hidden="true">🛒</span>`)}
+          Add
+        </button>
+      </form>
+      <div class="shopping-feedback" role="status">
+        ${this._feedback}
+        ${this._duplicate ? b`
+          <button class="secondary-action" ?disabled=${this._adding}
+            @click=${() => this._duplicate && this._addItems([{ title: this._duplicate.title, addOneMore: true }])}>
+            Add one more
+          </button>
+        ` : A}
       </div>
+      ${this.presets.length ? b`
+        <div class="favourites ${this._favouritesOpen ? "expanded" : ""}" aria-label="Shopping favourites">
+          <button class="secondary-action favourites-toggle" aria-expanded=${this._favouritesOpen}
+            @click=${() => this._favouritesOpen = !this._favouritesOpen}>Favourites</button>
+          ${this.presets.slice(0, 6).map((preset) => b`
+            <button class="preset-chip" ?disabled=${this._adding} @click=${() => this._onPresetClick(preset)}>
+              ${this._presetIcon(preset)} ${preset.title}
+            </button>
+          `)}
+          <button class="secondary-action" aria-expanded=${this._staplesOpen}
+            @click=${() => this._staplesOpen = !this._staplesOpen}>Add my staples</button>
+        </div>
+        ${this._staplesOpen ? b`
+          <div class="staples-panel">
+            <div class="staples-list">
+              ${this.presets.map((preset) => b`
+                <label><input type="checkbox" .checked=${this._selectedStaples.has(preset.id)}
+                  @change=${(event) => this._toggleStaple(preset.id, event.target.checked)}
+                  ?disabled=${this._adding} /> ${preset.title}</label>
+              `)}
+            </div>
+            <div><button class="add-button" ?disabled=${this._adding || this._selectedStaples.size === 0}
+              @click=${this._addStaples}>Add selected</button></div>
+          </div>
+        ` : A}
+      ` : A}
       ${this._showCustomCategoryInput ? b`
             <div class="custom-category-row">
               <input
                 type="text"
                 class="custom-category-input"
-                placeholder="Category name..."
+                placeholder="Aisle name"
                 .value=${this._customCategoryText}
                 @input=${this._onCustomCategoryInput}
                 @keydown=${this._onCustomCategoryKeydown}
                 autofocus
               />
-              <button class="custom-category-ok" @click=${this._commitCustomCategory}>Add</button>
+              <button class="custom-category-ok" @click=${this._commitCustomCategory}>Use aisle</button>
               <button class="custom-category-cancel" @click=${() => {
       this._showCustomCategoryInput = false;
       this._customCategoryText = "";
     }}>Cancel</button>
             </div>
           ` : A}
-
-      <!-- Presets -->
-      <div class="presets-section">
-        ${this.presets.length > 0 ? Array.from(this._groupedPresets.entries()).map(
-      ([category, presets]) => b`
-                <div class="presets-category">${category}</div>
-                <div class="presets-grid">
-                  ${presets.map(
-        (p2) => b`
-                      <div class="preset-chip-wrapper">
-                        <button
-                          class="preset-chip"
-                          @click=${() => this._onPresetClick(p2)}
-                          title="Add ${p2.title}"
-                        >
-                          ${p2.icon ? p2.icon.startsWith("mdi:") ? b`<ha-icon .icon=${p2.icon}></ha-icon>` : b`<span>${p2.icon}</span>` : A}
-                          ${p2.title}
-                        </button>
-                        <button
-                          class="preset-delete-btn"
-                          @click=${(e2) => {
-          e2.stopPropagation();
-          this._requestDeletePreset(p2.id);
-        }}
-                          title="Remove preset"
-                        >
-                          \u2715
-                        </button>
-                      </div>
-                    `
-      )}
-                  <button
-                    class="preset-add-chip"
-                    @click=${() => this._openPresetForm(category)}
-                    title="Add a preset to ${category}"
-                  >
-                    + Add
-                  </button>
-                </div>
-              `
-    ) : A}
-        ${this.presets.length === 0 ? b`
-              <div class="presets-grid">
-                <button
-                  class="preset-add-chip"
-                  @click=${() => this._openPresetForm("groceries")}
-                  title="Add a preset"
-                >
-                  + Add preset
-                </button>
-              </div>
-            ` : A}
-      </div>
 
       <!-- Preset add form -->
       ${this._showPresetForm ? this._renderPresetForm() : A}
@@ -4980,13 +5115,11 @@ let CaleeShoppingView = class extends i {
             </button>
           ` : A}
 
-      <!-- Budget / totals -->
-      ${this._renderTotals()}
-
       <!-- Completed section -->
       ${completed.length > 0 ? b`
             <button
               class="completed-header"
+              aria-expanded=${this._completedOpen}
               @click=${() => this._completedOpen = !this._completedOpen}
             >
               <svg
@@ -4995,13 +5128,13 @@ let CaleeShoppingView = class extends i {
               >
                 <path d="M8.59 16.59L13.17 12 8.59 7.41 10 6l6 6-6 6z" />
               </svg>
-              Completed
+              Bought
               <span class="completed-count">(${completed.length})</span>
             </button>
 
             ${this._completedOpen ? b`
                   <ul class="item-list completed-items">
-                    ${completed.slice(0, this._pendingRenderLimit).map((t2) => this._renderItem(t2, true))}
+                    ${c(completed.slice(0, this._pendingRenderLimit), (task) => task.id, (task) => this._renderItem(task, true))}
                   </ul>
                   ${completed.length > this._pendingRenderLimit ? b`
                         <button
@@ -5014,9 +5147,71 @@ let CaleeShoppingView = class extends i {
                 ` : A}
           ` : A}
 
+      <details class="shopping-options">
+        <summary>Manage favourites and budget</summary>
+        ${this._renderTotals()}
+      <!-- Presets -->
+      <div class="presets-section">
+        ${this.presets.length > 0 ? Array.from(this._groupedPresets.entries()).map(
+      ([category, presets]) => b`
+                <div class="presets-category">${category}</div>
+                <div class="presets-grid">
+                  ${presets.map(
+        (p2) => b`
+                      <div class="preset-chip-wrapper">
+                        <button
+                          class="preset-chip"
+                          @click=${() => this._onPresetClick(p2)}
+                          title="Add ${p2.title}"
+                        >
+                          ${this._presetIcon(p2)}
+                          ${p2.title}
+                        </button>
+                        <button
+                          class="preset-delete-btn"
+                          @click=${(e2) => {
+          e2.stopPropagation();
+          this._requestDeletePreset(p2.id);
+        }}
+                          title="Remove preset"
+                        >
+                          \u2715
+                        </button>
+                      </div>
+                    `
+      )}
+                  <button
+                    class="preset-add-chip"
+                    @click=${() => this._openPresetForm(category)}
+                    title="Add a preset to ${category}"
+                  >
+                    + Add
+                  </button>
+                </div>
+              `
+    ) : A}
+        ${this.presets.length === 0 ? b`
+              <div class="presets-grid">
+                <button
+                  class="preset-add-chip"
+                  @click=${() => this._openPresetForm("groceries")}
+                  title="Add a preset"
+                >
+                  + Add preset
+                </button>
+              </div>
+            ` : A}
+      </div>
+
+      </details>
+
       <!-- Toast -->
-      ${this._toastMessage ? b`<div class="toast">${this._toastMessage}</div>` : A}
+      ${this._toastMessage ? b`<div class="toast" role="alert">${this._toastMessage}</div>` : A}
     `;
+  }
+  _presetIcon(preset) {
+    if (!preset.icon) return A;
+    return preset.icon.startsWith("mdi:") ? b`<ha-icon aria-hidden="true" .icon=${preset.icon}></ha-icon>` : b`<span aria-hidden="true">${preset.icon}</span>`;
   }
   _renderPresetForm() {
     const COMMON_EMOJI = [
@@ -5142,7 +5337,7 @@ let CaleeShoppingView = class extends i {
         </button>
         ${collapsed ? A : b`
               <ul class="item-list">
-                ${items.map((t2) => this._renderItem(t2, false))}
+                ${c(items, (task) => task.id, (task) => this._renderItem(task, false))}
               </ul>
             `}
       </div>
@@ -5170,7 +5365,7 @@ let CaleeShoppingView = class extends i {
         >
           <button
             class="checkbox ${done ? "checked" : ""}"
-            aria-label="${done ? "Undo" : "Complete"} item"
+            aria-label=${done ? `Restore ${task.title}` : `Check off ${task.title}`}
             @click=${() => done ? this._uncompleteItem(task) : this._completeItem(task)}
           >
             <svg viewBox="0 0 16 16">
@@ -5180,6 +5375,18 @@ let CaleeShoppingView = class extends i {
           ${task.is_recurring && !done ? b`<span class="recurring-badge" title="Recurring item">\uD83D\uDD04</span>` : A}
           <span class="item-title">${qtyLabel ? b`<span class="item-qty-info">${qtyLabel}</span>` : A}${task.title}${unitLabel ? b`<span class="item-qty-info">${unitLabel}</span>` : A}</span>
           ${!done ? b`
+            <button class="item-action" aria-label=${`Details for ${task.title}`}
+              aria-expanded=${this._openItemId === task.id}
+              @click=${() => this._openItemId = this._openItemId === task.id ? "" : task.id}>Details</button>
+          ` : A}
+        </div>
+        ${!done && this._openItemId === task.id ? b`
+          <div class="item-edit">
+                <label>Aisle <select aria-label="Item aisle" class="unit-select" .value=${task.category}
+                  @change=${(event) => this._changeItemAisle(task, event.target.value)}>
+                  <option value="">No aisle</option>
+                  ${this._categoryOptions.map((cat) => b`<option value=${cat} ?selected=${task.category === cat}>${categoryLabel(cat)}</option>`)}
+                </select></label>
                 <span class="qty-controls">
                   <button class="qty-btn" @click=${() => this._onQuantityChange(task, -1)} title="Decrease" aria-label="Decrease quantity">-</button>
                   <span class="qty-value">${qty % 1 === 0 ? qty.toFixed(0) : qty}</span>
@@ -5206,10 +5413,17 @@ let CaleeShoppingView = class extends i {
                     aria-label="Price"
                   />
                 </span>
-              ` : A}
-        </div>
+          </div>
+        ` : A}
       </li>
     `;
+  }
+  _changeItemAisle(task, category) {
+    this.dispatchEvent(new CustomEvent("task-update", {
+      detail: { taskId: task.id, version: task.version, category },
+      bubbles: true,
+      composed: true
+    }));
   }
   _renderTotals() {
     const total = this._totalPrice;
@@ -5241,9 +5455,11 @@ let CaleeShoppingView = class extends i {
     `;
   }
 };
-CaleeShoppingView.styles = [swipeStyles, i$3`
+CaleeShoppingView.styles = [swipeStyles, i$5`
     :host {
       display: block;
+      max-width: 860px;
+      margin: 0 auto;
       padding: 16px;
       --shop-bg: var(--card-background-color, #fff);
       --shop-text: var(--primary-text-color, #212121);
@@ -5293,6 +5509,125 @@ CaleeShoppingView.styles = [swipeStyles, i$3`
     }
     .quick-add select:focus {
       border-color: var(--shop-accent);
+    }
+
+    .quick-add {
+      flex-wrap: wrap;
+      align-items: stretch;
+      margin-bottom: 8px;
+    }
+    .quick-add input {
+      min-width: 112px;
+      min-height: 44px;
+      box-sizing: border-box;
+      font-size: 16px;
+    }
+    .quick-add select {
+      min-height: 44px;
+      max-width: 124px;
+    }
+    .add-button {
+      border: 0;
+      min-height: 44px;
+      padding: 0 14px;
+      border-radius: 8px;
+      background: var(--shop-accent);
+      color: var(--text-primary-color, #fff);
+      font: inherit;
+      font-weight: 600;
+      cursor: pointer;
+    }
+    .add-button:disabled { opacity: .55; cursor: default; }
+    .add-icon { display: inline-block; }
+    .add-icon.saved { animation: cart-nudge 220ms ease-out; }
+    @keyframes cart-nudge {
+      45% { transform: translateX(4px) rotate(-7deg); }
+    }
+    @media (prefers-reduced-motion: reduce) {
+      .add-icon.saved { animation: none; }
+    }
+    .shopping-feedback {
+      display: flex;
+      align-items: center;
+      flex-wrap: wrap;
+      gap: 8px;
+      color: var(--shop-secondary);
+      margin: 8px 0;
+    }
+    .shopping-feedback:empty { display: none; }
+    .secondary-action {
+      background: var(--shop-bg);
+      color: var(--shop-text);
+      min-height: 44px;
+      padding: 0 12px;
+      border: 1px solid var(--shop-border);
+      border-radius: 8px;
+      cursor: pointer;
+      font: inherit;
+    }
+    .favourites {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 6px;
+      margin: 8px 0 18px;
+    }
+    .favourites .preset-chip { min-height: 44px; }
+    .favourites-toggle { display: none; }
+    .shopping-options {
+      margin-top: 18px;
+    }
+    .shopping-options > summary {
+      cursor: pointer;
+      padding: 12px 0;
+    }
+    .staples-panel {
+      display: grid;
+      gap: 8px;
+      margin: 0 0 16px;
+      padding: 12px;
+      border: 1px solid var(--shop-border);
+      border-radius: 8px;
+    }
+    .staples-list {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(118px, 1fr));
+    }
+    .staples-list label {
+      display: flex;
+      align-items: center;
+      gap: 6px;
+      min-height: 44px;
+    }
+    .staples-list input { accent-color: var(--shop-accent); }
+    .item .checkbox {
+      min-width: 44px;
+      min-height: 44px;
+      width: 44px;
+      height: 44px;
+    }
+    .item-action {
+      border: 0;
+      background: transparent;
+      color: var(--shop-secondary);
+      min-width: 44px;
+      min-height: 44px;
+      padding: 0 6px;
+      font: inherit;
+      cursor: pointer;
+    }
+    .item-edit {
+      display: flex;
+      align-items: center;
+      flex-wrap: wrap;
+      gap: 8px;
+      padding: 4px 10px 10px 54px;
+      background: var(--shop-bg);
+    }
+    .item-edit label { color: var(--shop-secondary); }
+    @media (max-width: 480px) {
+      :host { padding: 12px; }
+      .favourites-toggle { display: inline-block; }
+      .favourites:not(.expanded) .preset-chip { display: none; }
     }
 
     /* ── Custom category input ──────────────────────────────── */
@@ -6124,6 +6459,30 @@ __decorateClass$m([
 ], CaleeShoppingView.prototype, "_quickAddText", 2);
 __decorateClass$m([
   r()
+], CaleeShoppingView.prototype, "_adding", 2);
+__decorateClass$m([
+  r()
+], CaleeShoppingView.prototype, "_added", 2);
+__decorateClass$m([
+  r()
+], CaleeShoppingView.prototype, "_feedback", 2);
+__decorateClass$m([
+  r()
+], CaleeShoppingView.prototype, "_duplicate", 2);
+__decorateClass$m([
+  r()
+], CaleeShoppingView.prototype, "_staplesOpen", 2);
+__decorateClass$m([
+  r()
+], CaleeShoppingView.prototype, "_favouritesOpen", 2);
+__decorateClass$m([
+  r()
+], CaleeShoppingView.prototype, "_selectedStaples", 2);
+__decorateClass$m([
+  r()
+], CaleeShoppingView.prototype, "_openItemId", 2);
+__decorateClass$m([
+  r()
 ], CaleeShoppingView.prototype, "_selectedCategory", 2);
 __decorateClass$m([
   r()
@@ -6162,22 +6521,22 @@ __decorateClass$m([
   r()
 ], CaleeShoppingView.prototype, "_confirmSwipeDeleteId", 2);
 __decorateClass$m([
-  e("#quick-add-input")
+  e$1("#quick-add-input")
 ], CaleeShoppingView.prototype, "_inputEl", 2);
 CaleeShoppingView = __decorateClass$m([
-  t("calee-shopping-view")
+  t$2("calee-shopping-view")
 ], CaleeShoppingView);
 var __defProp$l = Object.defineProperty;
 var __getOwnPropDesc$l = Object.getOwnPropertyDescriptor;
 var __decorateClass$l = (decorators, target, key, kind) => {
   var result = kind > 1 ? void 0 : kind ? __getOwnPropDesc$l(target, key) : target;
-  for (var i2 = decorators.length - 1, decorator; i2 >= 0; i2--)
-    if (decorator = decorators[i2])
+  for (var i4 = decorators.length - 1, decorator; i4 >= 0; i4--)
+    if (decorator = decorators[i4])
       result = (kind ? decorator(target, key, result) : decorator(result)) || result;
   if (kind && result) __defProp$l(target, key, result);
   return result;
 };
-let CaleeSmartViews = class extends i {
+let CaleeSmartViews = class extends i$2 {
   constructor() {
     super(...arguments);
     this.events = [];
@@ -6503,7 +6862,7 @@ let CaleeSmartViews = class extends i {
     );
   }
 };
-CaleeSmartViews.styles = i$3`
+CaleeSmartViews.styles = i$5`
     :host {
       display: flex;
       flex-direction: column;
@@ -6782,14 +7141,14 @@ __decorateClass$l([
   n2({ type: Boolean, reflect: true })
 ], CaleeSmartViews.prototype, "narrow", 2);
 CaleeSmartViews = __decorateClass$l([
-  t("calee-smart-views")
+  t$2("calee-smart-views")
 ], CaleeSmartViews);
 var __defProp$k = Object.defineProperty;
 var __getOwnPropDesc$k = Object.getOwnPropertyDescriptor;
 var __decorateClass$k = (decorators, target, key, kind) => {
   var result = kind > 1 ? void 0 : kind ? __getOwnPropDesc$k(target, key) : target;
-  for (var i2 = decorators.length - 1, decorator; i2 >= 0; i2--)
-    if (decorator = decorators[i2])
+  for (var i4 = decorators.length - 1, decorator; i4 >= 0; i4--)
+    if (decorator = decorators[i4])
       result = (kind ? decorator(target, key, result) : decorator(result)) || result;
   if (kind && result) __defProp$k(target, key, result);
   return result;
@@ -6821,7 +7180,7 @@ function formatCountdown(ms) {
   if (m2 > 0 || parts.length === 0) parts.push(`${m2}m`);
   return `in ${parts.join(" ")}`;
 }
-let CaleeNextShift = class extends i {
+let CaleeNextShift = class extends i$2 {
   constructor() {
     super(...arguments);
     this.nextShift = null;
@@ -6865,7 +7224,7 @@ let CaleeNextShift = class extends i {
     `;
   }
 };
-CaleeNextShift.styles = i$3`
+CaleeNextShift.styles = i$5`
     :host {
       display: block;
       padding: 10px 12px;
@@ -6920,14 +7279,14 @@ __decorateClass$k([
   r()
 ], CaleeNextShift.prototype, "_countdown", 2);
 CaleeNextShift = __decorateClass$k([
-  t("calee-next-shift")
+  t$2("calee-next-shift")
 ], CaleeNextShift);
 var __defProp$j = Object.defineProperty;
 var __getOwnPropDesc$j = Object.getOwnPropertyDescriptor;
 var __decorateClass$j = (decorators, target, key, kind) => {
   var result = kind > 1 ? void 0 : kind ? __getOwnPropDesc$j(target, key) : target;
-  for (var i2 = decorators.length - 1, decorator; i2 >= 0; i2--)
-    if (decorator = decorators[i2])
+  for (var i4 = decorators.length - 1, decorator; i4 >= 0; i4--)
+    if (decorator = decorators[i4])
       result = (kind ? decorator(target, key, result) : decorator(result)) || result;
   if (kind && result) __defProp$j(target, key, result);
   return result;
@@ -6944,7 +7303,7 @@ function toDateTimeLocal(iso) {
   const pad = (n3) => String(n3).padStart(2, "0");
   return `${d2.getFullYear()}-${pad(d2.getMonth() + 1)}-${pad(d2.getDate())}T${pad(d2.getHours())}:${pad(d2.getMinutes())}`;
 }
-let CaleeEventDialog = class extends i {
+let CaleeEventDialog = class extends i$2 {
   constructor() {
     super(...arguments);
     this.event = null;
@@ -7264,7 +7623,7 @@ let CaleeEventDialog = class extends i {
     `;
   }
 };
-CaleeEventDialog.styles = i$3`
+CaleeEventDialog.styles = i$5`
     :host {
       display: none;
     }
@@ -7571,14 +7930,14 @@ __decorateClass$j([
   r()
 ], CaleeEventDialog.prototype, "_notificationIncludeActions", 2);
 CaleeEventDialog = __decorateClass$j([
-  t("calee-event-dialog")
+  t$2("calee-event-dialog")
 ], CaleeEventDialog);
 var __defProp$i = Object.defineProperty;
 var __getOwnPropDesc$i = Object.getOwnPropertyDescriptor;
 var __decorateClass$i = (decorators, target, key, kind) => {
   var result = kind > 1 ? void 0 : kind ? __getOwnPropDesc$i(target, key) : target;
-  for (var i2 = decorators.length - 1, decorator; i2 >= 0; i2--)
-    if (decorator = decorators[i2])
+  for (var i4 = decorators.length - 1, decorator; i4 >= 0; i4--)
+    if (decorator = decorators[i4])
       result = (kind ? decorator(target, key, result) : decorator(result)) || result;
   if (kind && result) __defProp$i(target, key, result);
   return result;
@@ -7608,7 +7967,7 @@ function formatDateSubtitle(dateStr) {
     month: "short"
   })}`;
 }
-let CaleeTemplatePicker = class extends i {
+let CaleeTemplatePicker = class extends i$2 {
   constructor() {
     super(...arguments);
     this.templates = [];
@@ -7855,7 +8214,7 @@ let CaleeTemplatePicker = class extends i {
     `;
   }
 };
-CaleeTemplatePicker.styles = i$3`
+CaleeTemplatePicker.styles = i$5`
     :host {
       display: none;
     }
@@ -8345,14 +8704,14 @@ __decorateClass$i([
   r()
 ], CaleeTemplatePicker.prototype, "_datePill", 2);
 CaleeTemplatePicker = __decorateClass$i([
-  t("calee-template-picker")
+  t$2("calee-template-picker")
 ], CaleeTemplatePicker);
 var __defProp$h = Object.defineProperty;
 var __getOwnPropDesc$h = Object.getOwnPropertyDescriptor;
 var __decorateClass$h = (decorators, target, key, kind) => {
   var result = kind > 1 ? void 0 : kind ? __getOwnPropDesc$h(target, key) : target;
-  for (var i2 = decorators.length - 1, decorator; i2 >= 0; i2--)
-    if (decorator = decorators[i2])
+  for (var i4 = decorators.length - 1, decorator; i4 >= 0; i4--)
+    if (decorator = decorators[i4])
       result = (kind ? decorator(target, key, result) : decorator(result)) || result;
   if (kind && result) __defProp$h(target, key, result);
   return result;
@@ -8379,7 +8738,7 @@ const PRESET_COLORS = [
   "#1565c0",
   "#ff9800"
 ];
-let CaleeTemplateManager = class extends i {
+let CaleeTemplateManager = class extends i$2 {
   constructor() {
     super(...arguments);
     this.templates = [];
@@ -8697,7 +9056,7 @@ let CaleeTemplateManager = class extends i {
     `;
   }
 };
-CaleeTemplateManager.styles = i$3`
+CaleeTemplateManager.styles = i$5`
     :host {
       display: none;
     }
@@ -9114,19 +9473,19 @@ __decorateClass$h([
   r()
 ], CaleeTemplateManager.prototype, "_saving", 2);
 CaleeTemplateManager = __decorateClass$h([
-  t("calee-template-manager")
+  t$2("calee-template-manager")
 ], CaleeTemplateManager);
 var __defProp$g = Object.defineProperty;
 var __getOwnPropDesc$g = Object.getOwnPropertyDescriptor;
 var __decorateClass$g = (decorators, target, key, kind) => {
   var result = kind > 1 ? void 0 : kind ? __getOwnPropDesc$g(target, key) : target;
-  for (var i2 = decorators.length - 1, decorator; i2 >= 0; i2--)
-    if (decorator = decorators[i2])
+  for (var i4 = decorators.length - 1, decorator; i4 >= 0; i4--)
+    if (decorator = decorators[i4])
       result = (kind ? decorator(target, key, result) : decorator(result)) || result;
   if (kind && result) __defProp$g(target, key, result);
   return result;
 };
-let CaleeSettingsDialog = class extends i {
+let CaleeSettingsDialog = class extends i$2 {
   constructor() {
     super(...arguments);
     this.open = false;
@@ -9595,7 +9954,7 @@ let CaleeSettingsDialog = class extends i {
     `;
   }
 };
-CaleeSettingsDialog.styles = i$3`
+CaleeSettingsDialog.styles = i$5`
     :host {
       display: none;
     }
@@ -9965,14 +10324,14 @@ __decorateClass$g([
   r()
 ], CaleeSettingsDialog.prototype, "_loadingSettings", 2);
 CaleeSettingsDialog = __decorateClass$g([
-  t("calee-settings-dialog")
+  t$2("calee-settings-dialog")
 ], CaleeSettingsDialog);
 var __defProp$f = Object.defineProperty;
 var __getOwnPropDesc$f = Object.getOwnPropertyDescriptor;
 var __decorateClass$f = (decorators, target, key, kind) => {
   var result = kind > 1 ? void 0 : kind ? __getOwnPropDesc$f(target, key) : target;
-  for (var i2 = decorators.length - 1, decorator; i2 >= 0; i2--)
-    if (decorator = decorators[i2])
+  for (var i4 = decorators.length - 1, decorator; i4 >= 0; i4--)
+    if (decorator = decorators[i4])
       result = (kind ? decorator(target, key, result) : decorator(result)) || result;
   if (kind && result) __defProp$f(target, key, result);
   return result;
@@ -9993,7 +10352,7 @@ function relativeTime$1(isoStr) {
   const d2 = new Date(isoStr);
   return d2.toLocaleDateString(void 0, { month: "short", day: "numeric" });
 }
-let CaleeDeletedItems = class extends i {
+let CaleeDeletedItems = class extends i$2 {
   constructor() {
     super(...arguments);
     this.open = false;
@@ -10030,7 +10389,7 @@ let CaleeDeletedItems = class extends i {
     const idKey = item.item_type === "task" ? "task_id" : "event_id";
     try {
       await this.hass.callWS({ type: wsType, [idKey]: item.id });
-      this._items = this._items.filter((i2) => i2.id !== item.id);
+      this._items = this._items.filter((i4) => i4.id !== item.id);
       this._showToast("Restored");
     } catch (err) {
       console.error("Failed to restore item:", err);
@@ -10104,7 +10463,7 @@ let CaleeDeletedItems = class extends i {
     `;
   }
 };
-CaleeDeletedItems.styles = i$3`
+CaleeDeletedItems.styles = i$5`
     :host {
       display: none;
     }
@@ -10324,14 +10683,14 @@ __decorateClass$f([
   r()
 ], CaleeDeletedItems.prototype, "_toastMessage", 2);
 CaleeDeletedItems = __decorateClass$f([
-  t("calee-deleted-items")
+  t$2("calee-deleted-items")
 ], CaleeDeletedItems);
 var __defProp$e = Object.defineProperty;
 var __getOwnPropDesc$e = Object.getOwnPropertyDescriptor;
 var __decorateClass$e = (decorators, target, key, kind) => {
   var result = kind > 1 ? void 0 : kind ? __getOwnPropDesc$e(target, key) : target;
-  for (var i2 = decorators.length - 1, decorator; i2 >= 0; i2--)
-    if (decorator = decorators[i2])
+  for (var i4 = decorators.length - 1, decorator; i4 >= 0; i4--)
+    if (decorator = decorators[i4])
       result = (kind ? decorator(target, key, result) : decorator(result)) || result;
   if (kind && result) __defProp$e(target, key, result);
   return result;
@@ -10372,7 +10731,7 @@ function getActionInfo(action) {
       return { icon: "•", label: action, color: "var(--secondary-text-color, #727272)" };
   }
 }
-let CaleeActivityFeed = class extends i {
+let CaleeActivityFeed = class extends i$2 {
   constructor() {
     super(...arguments);
     this.open = false;
@@ -10452,7 +10811,7 @@ let CaleeActivityFeed = class extends i {
     `;
   }
 };
-CaleeActivityFeed.styles = i$3`
+CaleeActivityFeed.styles = i$5`
     :host {
       display: none;
     }
@@ -10608,19 +10967,19 @@ __decorateClass$e([
   r()
 ], CaleeActivityFeed.prototype, "_loading", 2);
 CaleeActivityFeed = __decorateClass$e([
-  t("calee-activity-feed")
+  t$2("calee-activity-feed")
 ], CaleeActivityFeed);
 var __defProp$d = Object.defineProperty;
 var __getOwnPropDesc$d = Object.getOwnPropertyDescriptor;
 var __decorateClass$d = (decorators, target, key, kind) => {
   var result = kind > 1 ? void 0 : kind ? __getOwnPropDesc$d(target, key) : target;
-  for (var i2 = decorators.length - 1, decorator; i2 >= 0; i2--)
-    if (decorator = decorators[i2])
+  for (var i4 = decorators.length - 1, decorator; i4 >= 0; i4--)
+    if (decorator = decorators[i4])
       result = (kind ? decorator(target, key, result) : decorator(result)) || result;
   if (kind && result) __defProp$d(target, key, result);
   return result;
 };
-let CaleeRoutineManager = class extends i {
+let CaleeRoutineManager = class extends i$2 {
   constructor() {
     super(...arguments);
     this.routines = [];
@@ -10784,7 +11143,7 @@ let CaleeRoutineManager = class extends i {
               title="Due offset (days)"
             />
             <button class="inline-remove-btn" @click=${() => {
-      const newTasks = tasks.filter((_2, i2) => i2 !== idx);
+      const newTasks = tasks.filter((_2, i4) => i4 !== idx);
       this._editingRoutine = { ...r2, tasks: newTasks };
     }}>\u2715</button>
           </div>
@@ -10848,7 +11207,7 @@ let CaleeRoutineManager = class extends i {
               title="Unit (L, kg, pcs...)"
             />
             <button class="inline-remove-btn" @click=${() => {
-      const newItems = items.filter((_2, i2) => i2 !== idx);
+      const newItems = items.filter((_2, i4) => i4 !== idx);
       this._editingRoutine = { ...r2, shopping_items: newItems };
     }}>\u2715</button>
           </div>
@@ -10947,7 +11306,7 @@ let CaleeRoutineManager = class extends i {
     }
   }
 };
-CaleeRoutineManager.styles = i$3`
+CaleeRoutineManager.styles = i$5`
     :host {
       display: none;
     }
@@ -11365,14 +11724,14 @@ __decorateClass$d([
   r()
 ], CaleeRoutineManager.prototype, "_confirmDeleteId", 2);
 CaleeRoutineManager = __decorateClass$d([
-  t("calee-routine-manager")
+  t$2("calee-routine-manager")
 ], CaleeRoutineManager);
 var __defProp$c = Object.defineProperty;
 var __getOwnPropDesc$c = Object.getOwnPropertyDescriptor;
 var __decorateClass$c = (decorators, target, key, kind) => {
   var result = kind > 1 ? void 0 : kind ? __getOwnPropDesc$c(target, key) : target;
-  for (var i2 = decorators.length - 1, decorator; i2 >= 0; i2--)
-    if (decorator = decorators[i2])
+  for (var i4 = decorators.length - 1, decorator; i4 >= 0; i4--)
+    if (decorator = decorators[i4])
       result = (kind ? decorator(target, key, result) : decorator(result)) || result;
   if (kind && result) __defProp$c(target, key, result);
   return result;
@@ -11397,7 +11756,7 @@ const COLOUR_OPTIONS = [
   "#a1887f",
   "#90a4ae"
 ];
-let CaleeCalendarManager = class extends i {
+let CaleeCalendarManager = class extends i$2 {
   constructor() {
     super(...arguments);
     this.calendars = [];
@@ -11734,7 +12093,7 @@ let CaleeCalendarManager = class extends i {
     }
   }
 };
-CaleeCalendarManager.styles = i$3`
+CaleeCalendarManager.styles = i$5`
     :host { display: none; }
     :host([open]) { display: block; }
 
@@ -11909,19 +12268,19 @@ __decorateClass$c([
   r()
 ], CaleeCalendarManager.prototype, "_confirmDeleteType", 2);
 CaleeCalendarManager = __decorateClass$c([
-  t("calee-calendar-manager")
+  t$2("calee-calendar-manager")
 ], CaleeCalendarManager);
 var __defProp$b = Object.defineProperty;
 var __getOwnPropDesc$b = Object.getOwnPropertyDescriptor;
 var __decorateClass$b = (decorators, target, key, kind) => {
   var result = kind > 1 ? void 0 : kind ? __getOwnPropDesc$b(target, key) : target;
-  for (var i2 = decorators.length - 1, decorator; i2 >= 0; i2--)
-    if (decorator = decorators[i2])
+  for (var i4 = decorators.length - 1, decorator; i4 >= 0; i4--)
+    if (decorator = decorators[i4])
       result = (kind ? decorator(target, key, result) : decorator(result)) || result;
   if (kind && result) __defProp$b(target, key, result);
   return result;
 };
-let CaleeDataCenter = class extends i {
+let CaleeDataCenter = class extends i$2 {
   constructor() {
     super(...arguments);
     this.open = false;
@@ -12197,7 +12556,7 @@ let CaleeDataCenter = class extends i {
     }
   }
 };
-CaleeDataCenter.styles = i$3`
+CaleeDataCenter.styles = i$5`
     :host { display: none; }
     :host([open]) { display: block; }
 
@@ -12378,19 +12737,19 @@ __decorateClass$b([
   r()
 ], CaleeDataCenter.prototype, "_loadingAudit", 2);
 CaleeDataCenter = __decorateClass$b([
-  t("calee-data-center")
+  t$2("calee-data-center")
 ], CaleeDataCenter);
 var __defProp$a = Object.defineProperty;
 var __getOwnPropDesc$a = Object.getOwnPropertyDescriptor;
 var __decorateClass$a = (decorators, target, key, kind) => {
   var result = kind > 1 ? void 0 : kind ? __getOwnPropDesc$a(target, key) : target;
-  for (var i2 = decorators.length - 1, decorator; i2 >= 0; i2--)
-    if (decorator = decorators[i2])
+  for (var i4 = decorators.length - 1, decorator; i4 >= 0; i4--)
+    if (decorator = decorators[i4])
       result = (kind ? decorator(target, key, result) : decorator(result)) || result;
   if (kind && result) __defProp$a(target, key, result);
   return result;
 };
-let CaleeBottomNav = class extends i {
+let CaleeBottomNav = class extends i$2 {
   constructor() {
     super(...arguments);
     this.activeView = "home";
@@ -12459,7 +12818,7 @@ let CaleeBottomNav = class extends i {
     `;
   }
 };
-CaleeBottomNav.styles = i$3`
+CaleeBottomNav.styles = i$5`
     :host {
       display: flex;
       align-items: center;
@@ -12514,19 +12873,19 @@ __decorateClass$a([
   n2()
 ], CaleeBottomNav.prototype, "activeView", 2);
 CaleeBottomNav = __decorateClass$a([
-  t("calee-bottom-nav")
+  t$2("calee-bottom-nav")
 ], CaleeBottomNav);
 var __defProp$9 = Object.defineProperty;
 var __getOwnPropDesc$9 = Object.getOwnPropertyDescriptor;
 var __decorateClass$9 = (decorators, target, key, kind) => {
   var result = kind > 1 ? void 0 : kind ? __getOwnPropDesc$9(target, key) : target;
-  for (var i2 = decorators.length - 1, decorator; i2 >= 0; i2--)
-    if (decorator = decorators[i2])
+  for (var i4 = decorators.length - 1, decorator; i4 >= 0; i4--)
+    if (decorator = decorators[i4])
       result = (kind ? decorator(target, key, result) : decorator(result)) || result;
   if (kind && result) __defProp$9(target, key, result);
   return result;
 };
-let CaleeLeftRail = class extends i {
+let CaleeLeftRail = class extends i$2 {
   constructor() {
     super(...arguments);
     this.activeView = "home";
@@ -12804,7 +13163,7 @@ let CaleeLeftRail = class extends i {
     this.removeEventListener("mouseleave", this._onMouseLeave);
   }
 };
-CaleeLeftRail.styles = i$3`
+CaleeLeftRail.styles = i$5`
     :host {
       display: flex;
       flex-direction: column;
@@ -12993,19 +13352,19 @@ __decorateClass$9([
   r()
 ], CaleeLeftRail.prototype, "_moreOpen", 2);
 CaleeLeftRail = __decorateClass$9([
-  t("calee-left-rail")
+  t$2("calee-left-rail")
 ], CaleeLeftRail);
 var __defProp$8 = Object.defineProperty;
 var __getOwnPropDesc$8 = Object.getOwnPropertyDescriptor;
 var __decorateClass$8 = (decorators, target, key, kind) => {
   var result = kind > 1 ? void 0 : kind ? __getOwnPropDesc$8(target, key) : target;
-  for (var i2 = decorators.length - 1, decorator; i2 >= 0; i2--)
-    if (decorator = decorators[i2])
+  for (var i4 = decorators.length - 1, decorator; i4 >= 0; i4--)
+    if (decorator = decorators[i4])
       result = (kind ? decorator(target, key, result) : decorator(result)) || result;
   if (kind && result) __defProp$8(target, key, result);
   return result;
 };
-let CaleeDetailDrawer = class extends i {
+let CaleeDetailDrawer = class extends i$2 {
   constructor() {
     super(...arguments);
     this.item = null;
@@ -13218,7 +13577,7 @@ let CaleeDetailDrawer = class extends i {
     `;
   }
 };
-CaleeDetailDrawer.styles = i$3`
+CaleeDetailDrawer.styles = i$5`
     :host {
       display: block;
       width: 360px;
@@ -13392,14 +13751,14 @@ __decorateClass$8([
   n2({ attribute: false })
 ], CaleeDetailDrawer.prototype, "conflicts", 2);
 CaleeDetailDrawer = __decorateClass$8([
-  t("calee-detail-drawer")
+  t$2("calee-detail-drawer")
 ], CaleeDetailDrawer);
 var __defProp$7 = Object.defineProperty;
 var __getOwnPropDesc$7 = Object.getOwnPropertyDescriptor;
 var __decorateClass$7 = (decorators, target, key, kind) => {
   var result = kind > 1 ? void 0 : kind ? __getOwnPropDesc$7(target, key) : target;
-  for (var i2 = decorators.length - 1, decorator; i2 >= 0; i2--)
-    if (decorator = decorators[i2])
+  for (var i4 = decorators.length - 1, decorator; i4 >= 0; i4--)
+    if (decorator = decorators[i4])
       result = (kind ? decorator(target, key, result) : decorator(result)) || result;
   if (kind && result) __defProp$7(target, key, result);
   return result;
@@ -13448,12 +13807,6 @@ function formatMinutesLabel(totalMinutes) {
   const hours = Math.floor(totalMinutes / 60);
   const minutes = totalMinutes % 60;
   return minutes > 0 ? `${hours}h ${minutes}m left` : `${hours}h left`;
-}
-function formatAmount(value, currency) {
-  const amount = Math.max(0, value);
-  const rounded = Math.round(amount * 100) / 100;
-  const text = Number.isInteger(rounded) ? rounded.toString() : rounded.toFixed(2).replace(/0+$/, "").replace(/\.$/, "");
-  return `${currency}${text}`;
 }
 function calendarColor(calendars, calendarId) {
   const color = calendars.get(calendarId)?.color?.trim() ?? "";
@@ -13513,17 +13866,7 @@ function weatherSurface(hass) {
     subtitle: `${condition} · Live from Home Assistant`
   };
 }
-function renderPresetIcon(icon) {
-  const trimmed = icon.trim();
-  if (!trimmed) {
-    return "🛒";
-  }
-  if (trimmed.startsWith("mdi:")) {
-    return b`<ha-icon .icon=${trimmed}></ha-icon>`;
-  }
-  return trimmed;
-}
-let CaleeHomePage = class extends i {
+let CaleeHomePage = class extends i$2 {
   constructor() {
     super(...arguments);
     this.hass = null;
@@ -13532,10 +13875,7 @@ let CaleeHomePage = class extends i {
     this.calendars = /* @__PURE__ */ new Map();
     this.lists = [];
     this.routines = [];
-    this.presets = [];
     this.enabledCalendarIds = /* @__PURE__ */ new Set();
-    this.currency = "$";
-    this.budget = 0;
     this.currentDate = todayISO$2();
     this.narrow = false;
     this.weekStart = "monday";
@@ -13646,20 +13986,13 @@ let CaleeHomePage = class extends i {
     return this._standardTasks.slice().sort((a2, b2) => taskPriorityScore(a2) - taskPriorityScore(b2) || (a2.due ?? "").localeCompare(b2.due ?? "") || a2.title.localeCompare(b2.title)).slice(0, 6);
   }
   get _shoppingSummary() {
-    const spent = this._shoppingTasks.reduce((sum, task) => sum + (task.price ?? 0), 0);
-    const remaining = Math.max(0, this.budget - spent);
-    return {
-      spent,
-      remaining,
-      count: this._shoppingTasks.filter((task) => !task.completed).length
-    };
+    return { count: this._shoppingTasks.filter((task) => !task.completed).length };
   }
-  get _shoppingShortcuts() {
-    if (this.presets.length > 0) {
-      const shoppingIds = this._shoppingListIds;
-      return this.presets.filter((preset) => shoppingIds.has(preset.list_id));
-    }
-    return this._shoppingTasks.filter((task) => !task.completed).sort((a2, b2) => (a2.category || "").localeCompare(b2.category || "") || a2.title.localeCompare(b2.title)).slice(0, 5);
+  get _shoppingPreview() {
+    return this._shoppingTasks.filter((task) => !task.completed).sort((a2, b2) => a2.title.localeCompare(b2.title)).slice(0, 4);
+  }
+  _openGroceryEntry() {
+    this.dispatchEvent(new CustomEvent("add-groceries", { bubbles: true, composed: true }));
   }
   get _routineCount() {
     return this.routines.length;
@@ -13692,15 +14025,6 @@ let CaleeHomePage = class extends i {
     this.dispatchEvent(
       new CustomEvent("routine-execute", {
         detail: { routineId: routine.id, routine },
-        bubbles: true,
-        composed: true
-      })
-    );
-  }
-  _dispatchPresetAdd(preset) {
-    this.dispatchEvent(
-      new CustomEvent("preset-add", {
-        detail: { presetId: preset.id },
         bubbles: true,
         composed: true
       })
@@ -13882,57 +14206,25 @@ let CaleeHomePage = class extends i {
 
           <article class="panel-card">
             <div class="panel-head">
-              <h2 class="panel-title">Shopping Shortcuts</h2>
+              <h2 class="panel-title">Shopping</h2>
               <div class="panel-meta">
                 <button class="section-chip-link" @click=${() => this._dispatchNavigate("shopping")}>
-                  <span class="section-chip-icon" aria-hidden="true">🛒</span>
                   <span><strong>${shopping.count}</strong></span>
-                  <span class="section-chip-label">items</span>
+                  <span class="section-chip-label">to buy</span>
                 </button>
               </div>
             </div>
-            ${this._shoppingShortcuts.length > 0 ? b`
-                  <div class="shopping-meta">
-                    <span class="badge">Budget ${formatAmount(this.budget, this.currency)}</span>
-                    <span class="badge">Remaining ${formatAmount(shopping.remaining, this.currency)}</span>
-                  </div>
-                  <div class="stack" style="margin-top: 12px;">
-                    ${this._shoppingShortcuts.map((item) => {
-      if ("icon" in item) {
-        const preset = item;
-        return b`
-                          <button class="shopping-item" @click=${() => this._dispatchPresetAdd(preset)}>
-                            <span class="row-icon" aria-hidden="true">${renderPresetIcon(preset.icon)}</span>
-                            <div class="shopping-main">
-                              <div class="shopping-main-row">
-                                <div class="shopping-title">${preset.title}</div>
-                                <span class="badge">${preset.category || "preset"}</span>
-                              </div>
-                              <div class="shopping-sub">${preset.note || "Tap to add"}</div>
-                            </div>
-                            <span class="badge">Add</span>
-                          </button>
-                        `;
-      }
-      const task = item;
-      return b`
-                        <button class="shopping-item" @click=${() => this._dispatchTaskClick(task)}>
-                          <span class="row-icon" aria-hidden="true">🛍</span>
-                          <div class="shopping-main">
-                            <div class="shopping-main-row">
-                              <div class="shopping-title">${task.title}</div>
-                              <span class="badge">${task.category || "shopping"}</span>
-                            </div>
-                            <div class="shopping-sub">
-                              ${task.quantity ? `${task.quantity} ${task.unit || "items"}` : "Tap to edit"}
-                            </div>
-                          </div>
-                          <span class="badge">${task.price != null ? formatAmount(task.price, this.currency) : "Open"}</span>
-                        </button>
-                      `;
-    })}
-                  </div>
-                ` : b`<div class="section-empty">No shopping shortcuts yet.</div>`}
+            <button class="section-chip-link" style="min-height:44px" @click=${this._openGroceryEntry}>
+              <span aria-hidden="true">🛒</span> Add groceries
+            </button>
+            ${this._shoppingPreview.length ? b`<div class="stack" style="margin-top: 12px">
+                  ${this._shoppingPreview.map((task) => b`
+                    <button class="shopping-item" @click=${() => this._dispatchNavigate("shopping")}>
+                      <span class="shopping-title">${task.title}</span>
+                      <span class="shopping-sub">${task.quantity ?? 1} ${task.unit ?? ""}</span>
+                    </button>
+                  `)}
+                </div>` : b`<div class="section-empty">Nothing to buy yet.</div>`}
           </article>
 
           <article class="panel-card">
@@ -13974,7 +14266,7 @@ let CaleeHomePage = class extends i {
     `;
   }
 };
-CaleeHomePage.styles = i$3`
+CaleeHomePage.styles = i$5`
     :host {
       display: flex;
       flex-direction: column;
@@ -14730,16 +15022,7 @@ __decorateClass$7([
 ], CaleeHomePage.prototype, "routines", 2);
 __decorateClass$7([
   n2({ attribute: false })
-], CaleeHomePage.prototype, "presets", 2);
-__decorateClass$7([
-  n2({ attribute: false })
 ], CaleeHomePage.prototype, "enabledCalendarIds", 2);
-__decorateClass$7([
-  n2({ type: String })
-], CaleeHomePage.prototype, "currency", 2);
-__decorateClass$7([
-  n2({ type: Number })
-], CaleeHomePage.prototype, "budget", 2);
 __decorateClass$7([
   n2({ type: String })
 ], CaleeHomePage.prototype, "currentDate", 2);
@@ -14753,14 +15036,14 @@ __decorateClass$7([
   n2({ type: Boolean })
 ], CaleeHomePage.prototype, "timelineExpanded", 2);
 CaleeHomePage = __decorateClass$7([
-  t("calee-home-page")
+  t$2("calee-home-page")
 ], CaleeHomePage);
 var __defProp$6 = Object.defineProperty;
 var __getOwnPropDesc$6 = Object.getOwnPropertyDescriptor;
 var __decorateClass$6 = (decorators, target, key, kind) => {
   var result = kind > 1 ? void 0 : kind ? __getOwnPropDesc$6(target, key) : target;
-  for (var i2 = decorators.length - 1, decorator; i2 >= 0; i2--)
-    if (decorator = decorators[i2])
+  for (var i4 = decorators.length - 1, decorator; i4 >= 0; i4--)
+    if (decorator = decorators[i4])
       result = (kind ? decorator(target, key, result) : decorator(result)) || result;
   if (kind && result) __defProp$6(target, key, result);
   return result;
@@ -14808,7 +15091,7 @@ function formatDateLabel(view, dateStr, weekStartsMonday = true) {
   }
   return d2.toLocaleDateString(void 0, { year: "numeric", month: "long" });
 }
-let CaleeCalendarPage = class extends i {
+let CaleeCalendarPage = class extends i$2 {
   constructor() {
     super(...arguments);
     this.events = [];
@@ -14985,7 +15268,7 @@ let CaleeCalendarPage = class extends i {
     `;
   }
 };
-CaleeCalendarPage.styles = i$3`
+CaleeCalendarPage.styles = i$5`
     :host {
       display: flex;
       flex-direction: column;
@@ -15185,19 +15468,19 @@ __decorateClass$6([
   n2()
 ], CaleeCalendarPage.prototype, "currentDate", 2);
 CaleeCalendarPage = __decorateClass$6([
-  t("calee-calendar-page")
+  t$2("calee-calendar-page")
 ], CaleeCalendarPage);
 var __defProp$5 = Object.defineProperty;
 var __getOwnPropDesc$5 = Object.getOwnPropertyDescriptor;
 var __decorateClass$5 = (decorators, target, key, kind) => {
   var result = kind > 1 ? void 0 : kind ? __getOwnPropDesc$5(target, key) : target;
-  for (var i2 = decorators.length - 1, decorator; i2 >= 0; i2--)
-    if (decorator = decorators[i2])
+  for (var i4 = decorators.length - 1, decorator; i4 >= 0; i4--)
+    if (decorator = decorators[i4])
       result = (kind ? decorator(target, key, result) : decorator(result)) || result;
   if (kind && result) __defProp$5(target, key, result);
   return result;
 };
-let CaleeTasksPage = class extends i {
+let CaleeTasksPage = class extends i$2 {
   constructor() {
     super(...arguments);
     this.tasks = [];
@@ -15268,7 +15551,7 @@ let CaleeTasksPage = class extends i {
     `;
   }
 };
-CaleeTasksPage.styles = i$3`
+CaleeTasksPage.styles = i$5`
     :host {
       display: flex;
       flex-direction: column;
@@ -15393,19 +15676,19 @@ __decorateClass$5([
   r()
 ], CaleeTasksPage.prototype, "_showToolbar", 2);
 CaleeTasksPage = __decorateClass$5([
-  t("calee-tasks-page")
+  t$2("calee-tasks-page")
 ], CaleeTasksPage);
 var __defProp$4 = Object.defineProperty;
 var __getOwnPropDesc$4 = Object.getOwnPropertyDescriptor;
 var __decorateClass$4 = (decorators, target, key, kind) => {
   var result = kind > 1 ? void 0 : kind ? __getOwnPropDesc$4(target, key) : target;
-  for (var i2 = decorators.length - 1, decorator; i2 >= 0; i2--)
-    if (decorator = decorators[i2])
+  for (var i4 = decorators.length - 1, decorator; i4 >= 0; i4--)
+    if (decorator = decorators[i4])
       result = (kind ? decorator(target, key, result) : decorator(result)) || result;
   if (kind && result) __defProp$4(target, key, result);
   return result;
 };
-let CaleeShoppingPage = class extends i {
+let CaleeShoppingPage = class extends i$2 {
   constructor() {
     super(...arguments);
     this.tasks = [];
@@ -15414,6 +15697,12 @@ let CaleeShoppingPage = class extends i {
     this.currency = "$";
     this.budget = 0;
     this.toastMessage = "";
+  }
+  async focusQuickAdd() {
+    await this.updateComplete;
+    const view = this.shadowRoot?.querySelector("calee-shopping-view");
+    await view?.updateComplete;
+    view?.focusQuickAdd();
   }
   render() {
     const shoppingList = this.lists.find((l2) => l2.list_type === "shopping");
@@ -15444,7 +15733,7 @@ let CaleeShoppingPage = class extends i {
     );
   }
 };
-CaleeShoppingPage.styles = i$3`
+CaleeShoppingPage.styles = i$5`
     :host {
       display: flex;
       flex-direction: column;
@@ -15471,7 +15760,8 @@ CaleeShoppingPage.styles = i$3`
 
     .content {
       flex: 1;
-      overflow: hidden;
+      min-height: 0;
+      overflow: auto;
     }
   `;
 __decorateClass$4([
@@ -15493,19 +15783,19 @@ __decorateClass$4([
   n2()
 ], CaleeShoppingPage.prototype, "toastMessage", 2);
 CaleeShoppingPage = __decorateClass$4([
-  t("calee-shopping-page")
+  t$2("calee-shopping-page")
 ], CaleeShoppingPage);
 var __defProp$3 = Object.defineProperty;
 var __getOwnPropDesc$3 = Object.getOwnPropertyDescriptor;
 var __decorateClass$3 = (decorators, target, key, kind) => {
   var result = kind > 1 ? void 0 : kind ? __getOwnPropDesc$3(target, key) : target;
-  for (var i2 = decorators.length - 1, decorator; i2 >= 0; i2--)
-    if (decorator = decorators[i2])
+  for (var i4 = decorators.length - 1, decorator; i4 >= 0; i4--)
+    if (decorator = decorators[i4])
       result = (kind ? decorator(target, key, result) : decorator(result)) || result;
   if (kind && result) __defProp$3(target, key, result);
   return result;
 };
-let CaleeMorePage = class extends i {
+let CaleeMorePage = class extends i$2 {
   constructor() {
     super(...arguments);
     this.events = [];
@@ -15663,7 +15953,7 @@ let CaleeMorePage = class extends i {
     `;
   }
 };
-CaleeMorePage.styles = i$3`
+CaleeMorePage.styles = i$5`
     :host {
       display: flex;
       flex-direction: column;
@@ -15870,19 +16160,19 @@ __decorateClass$3([
   r()
 ], CaleeMorePage.prototype, "_activeSubView", 2);
 CaleeMorePage = __decorateClass$3([
-  t("calee-more-page")
+  t$2("calee-more-page")
 ], CaleeMorePage);
 var __defProp$2 = Object.defineProperty;
 var __getOwnPropDesc$2 = Object.getOwnPropertyDescriptor;
 var __decorateClass$2 = (decorators, target, key, kind) => {
   var result = kind > 1 ? void 0 : kind ? __getOwnPropDesc$2(target, key) : target;
-  for (var i2 = decorators.length - 1, decorator; i2 >= 0; i2--)
-    if (decorator = decorators[i2])
+  for (var i4 = decorators.length - 1, decorator; i4 >= 0; i4--)
+    if (decorator = decorators[i4])
       result = (kind ? decorator(target, key, result) : decorator(result)) || result;
   if (kind && result) __defProp$2(target, key, result);
   return result;
 };
-let CaleeTaskEditSheet = class extends i {
+let CaleeTaskEditSheet = class extends i$2 {
   constructor() {
     super(...arguments);
     this.task = null;
@@ -16084,7 +16374,7 @@ let CaleeTaskEditSheet = class extends i {
     `;
   }
 };
-CaleeTaskEditSheet.styles = i$3`
+CaleeTaskEditSheet.styles = i$5`
     :host {
       display: block;
     }
@@ -16357,19 +16647,19 @@ __decorateClass$2([
   r()
 ], CaleeTaskEditSheet.prototype, "_category", 2);
 CaleeTaskEditSheet = __decorateClass$2([
-  t("calee-task-edit-sheet")
+  t$2("calee-task-edit-sheet")
 ], CaleeTaskEditSheet);
 var __defProp$1 = Object.defineProperty;
 var __getOwnPropDesc$1 = Object.getOwnPropertyDescriptor;
 var __decorateClass$1 = (decorators, target, key, kind) => {
   var result = kind > 1 ? void 0 : kind ? __getOwnPropDesc$1(target, key) : target;
-  for (var i2 = decorators.length - 1, decorator; i2 >= 0; i2--)
-    if (decorator = decorators[i2])
+  for (var i4 = decorators.length - 1, decorator; i4 >= 0; i4--)
+    if (decorator = decorators[i4])
       result = (kind ? decorator(target, key, result) : decorator(result)) || result;
   if (kind && result) __defProp$1(target, key, result);
   return result;
 };
-let CaleeUndoSnackbar = class extends i {
+let CaleeUndoSnackbar = class extends i$2 {
   constructor() {
     super(...arguments);
     this.message = "";
@@ -16411,7 +16701,7 @@ let CaleeUndoSnackbar = class extends i {
     `;
   }
 };
-CaleeUndoSnackbar.styles = i$3`
+CaleeUndoSnackbar.styles = i$5`
     :host {
       display: block;
       position: fixed;
@@ -16474,14 +16764,14 @@ __decorateClass$1([
   n2({ type: Boolean, reflect: true })
 ], CaleeUndoSnackbar.prototype, "open", 2);
 CaleeUndoSnackbar = __decorateClass$1([
-  t("calee-undo-snackbar")
+  t$2("calee-undo-snackbar")
 ], CaleeUndoSnackbar);
 var __defProp = Object.defineProperty;
 var __getOwnPropDesc = Object.getOwnPropertyDescriptor;
 var __decorateClass = (decorators, target, key, kind) => {
   var result = kind > 1 ? void 0 : kind ? __getOwnPropDesc(target, key) : target;
-  for (var i2 = decorators.length - 1, decorator; i2 >= 0; i2--)
-    if (decorator = decorators[i2])
+  for (var i4 = decorators.length - 1, decorator; i4 >= 0; i4--)
+    if (decorator = decorators[i4])
       result = (kind ? decorator(target, key, result) : decorator(result)) || result;
   if (kind && result) __defProp(target, key, result);
   return result;
@@ -16516,7 +16806,7 @@ function parseHash() {
 function buildHash(view, _date) {
   return `#/${view}`;
 }
-let CaleePanel = class extends i {
+let CaleePanel = class extends i$2 {
   constructor() {
     super(...arguments);
     this.narrow = false;
@@ -16571,6 +16861,15 @@ let CaleePanel = class extends i {
     this._editSheetOpen = false;
     this._undoAction = null;
     this._moreSubView = "year";
+    this._subscriptionEpoch = 0;
+    this._taskLoad = 0;
+    this._refreshWhileVisible = () => {
+      if (!document.hidden && !this._loading) {
+        void this._loadTasks();
+        void this._reloadLists();
+        void this._reloadPresets();
+      }
+    };
     this._hashHandler = this._onHashChange.bind(this);
     this._keyHandler = this._handleKeydown.bind(this);
     this._tasksLoaded = false;
@@ -16607,39 +16906,32 @@ let CaleePanel = class extends i {
     super.connectedCallback();
     window.addEventListener("hashchange", this._hashHandler);
     window.addEventListener("keydown", this._keyHandler);
+    document.addEventListener("visibilitychange", this._refreshWhileVisible);
+    window.addEventListener("pageshow", this._refreshWhileVisible);
     this._applyHash();
+    if (this.hasUpdated) this._bindChangeConnection();
   }
   disconnectedCallback() {
     super.disconnectedCallback();
     window.removeEventListener("hashchange", this._hashHandler);
     window.removeEventListener("keydown", this._keyHandler);
-    if (this._unsubscribe) {
-      this._unsubscribe();
-      this._unsubscribe = void 0;
-    }
+    document.removeEventListener("visibilitychange", this._refreshWhileVisible);
+    window.removeEventListener("pageshow", this._refreshWhileVisible);
+    this._disconnectChanges();
+    for (const timer of this._refreshTimers.values()) clearTimeout(timer);
+    this._refreshTimers.clear();
   }
   async firstUpdated(_changedProps) {
+    this._bindChangeConnection();
     try {
-      await this._loadSettings();
-      try {
-        const mod = await Promise.resolve().then(() => plannerStore);
-        this._store = new mod.PlannerStore(this.hass);
-        await this._store.load();
-        this._syncFromStore();
-      } catch {
-        await this._loadViaWebSocket();
-        this._subscribeToChanges();
-      }
-    } catch (err) {
-      console.error("[Calee] Failed to initialise panel:", err);
+      await Promise.all([this._loadSettings(), this._loadViaWebSocket()]);
     } finally {
       this._loading = false;
+      this._refreshWhileVisible();
     }
   }
   updated(changedProps) {
-    if (changedProps.has("hass") && this._store) {
-      this._store.hass = this.hass;
-    }
+    if (changedProps.has("hass")) this._bindChangeConnection();
     if (changedProps.has("_currentView") || changedProps.has("_currentDate")) {
       if (!this._loading) {
         this._loadEvents();
@@ -16670,24 +16962,6 @@ let CaleePanel = class extends i {
     window.location.hash = buildHash(view);
   }
   // ── Data Loading ─────────────────────────────────────────────────
-  _syncFromStore() {
-    if (!this._store) return;
-    const store = this._store;
-    this._rawCalendars = store.calendars ?? [];
-    this._calendars = this._rawCalendars.map((c2) => ({
-      id: c2.id,
-      name: c2.name,
-      color: c2.color,
-      visible: true
-    }));
-    this._lists = store.lists ?? [];
-    this._events = store.events ?? [];
-    this._tasks = store.tasks ?? [];
-    this._templates = store.templates ?? [];
-    this._presets = store.presets ?? [];
-    this._routines = store.routines ?? [];
-    this._tasksLoaded = true;
-  }
   async _loadViaWebSocket() {
     if (!this.hass) return;
     try {
@@ -16745,10 +17019,10 @@ let CaleePanel = class extends i {
   _detectConflicts(events) {
     const timed = events.filter((e2) => !e2.deleted_at && !e2.all_day && e2.start && e2.end).sort((a2, b2) => a2.start.localeCompare(b2.start));
     const conflicts = [];
-    for (let i2 = 0; i2 < timed.length; i2++) {
-      for (let j = i2 + 1; j < timed.length; j++) {
-        const a2 = timed[i2];
-        const b2 = timed[j];
+    for (let i4 = 0; i4 < timed.length; i4++) {
+      for (let j2 = i4 + 1; j2 < timed.length; j2++) {
+        const a2 = timed[i4];
+        const b2 = timed[j2];
         if (b2.start >= a2.end) break;
         if (a2.calendar_id !== b2.calendar_id) {
           conflicts.push({ eventA: a2, eventB: b2 });
@@ -16762,11 +17036,23 @@ let CaleePanel = class extends i {
   }
   async _loadTasks() {
     if (!this.hass) return;
+    const request = ++this._taskLoad;
     try {
-      this._tasks = await this.hass.callWS({ type: "calee/tasks" }) ?? [];
-      this._tasksLoaded = true;
+      const tasks = await this.hass.callWS({ type: "calee/tasks" });
+      if (request === this._taskLoad) {
+        this._tasks = tasks ?? [];
+        this._tasksLoaded = true;
+      }
     } catch {
     }
+  }
+  _applyTask(task, refresh = true) {
+    const current = this._tasks.find((item) => item.id === task.id);
+    if (!current || current.version <= task.version) {
+      this._tasks = current ? this._tasks.map((item) => item.id === task.id ? task : item) : [...this._tasks, task];
+    }
+    if (refresh) void this._loadTasks();
+    else this._taskLoad++;
   }
   _getViewRange() {
     const d2 = /* @__PURE__ */ new Date(this._currentDate + "T00:00:00");
@@ -16799,17 +17085,34 @@ let CaleePanel = class extends i {
       end: end.toISOString().slice(0, 10)
     };
   }
-  async _subscribeToChanges() {
-    if (!this.hass?.connection) return;
-    try {
-      this._unsubscribe = await this.hass.connection.subscribeMessage(
-        (event) => {
-          this._onSubscriptionEvent(event);
-        },
-        { type: "calee/subscribe" }
-      );
-    } catch {
-    }
+  _disconnectChanges() {
+    this._subscriptionEpoch++;
+    this._unsubscribe?.();
+    this._unsubscribe = void 0;
+    this._changeConnection?.removeEventListener?.("ready", this._refreshWhileVisible);
+    this._changeConnection = void 0;
+  }
+  _bindChangeConnection() {
+    const connection = this.hass?.connection;
+    if (!this.isConnected || connection === this._changeConnection) return;
+    this._disconnectChanges();
+    if (!connection) return;
+    this._changeConnection = connection;
+    connection.addEventListener?.("ready", this._refreshWhileVisible);
+    const epoch = this._subscriptionEpoch;
+    void connection.subscribeMessage(
+      (event) => {
+        if (epoch === this._subscriptionEpoch) this._onSubscriptionEvent(event);
+      },
+      { type: "calee/subscribe" }
+    ).then((unsubscribe) => {
+      if (epoch === this._subscriptionEpoch) {
+        this._unsubscribe = unsubscribe;
+        this._refreshWhileVisible();
+      } else {
+        unsubscribe();
+      }
+    }).catch((error) => console.warn("Calee could not subscribe to planner changes", error));
   }
   /**
    * Handle a subscription event by refreshing only the affected resource type.
@@ -17078,7 +17381,7 @@ let CaleePanel = class extends i {
         <div class="spacer"></div>
       </div>
 
-      <div class="body">
+      <div class="body ${this._currentView === "shopping" ? "shopping-body" : ""}">
         <calee-left-rail
           .activeView=${this._currentView}
           .calendars=${this._calendars}
@@ -17109,6 +17412,8 @@ let CaleePanel = class extends i {
           @task-uncomplete=${this._onTaskUncomplete}
           @task-delete=${this._onTaskDelete}
           @task-quick-add=${this._onTaskQuickAdd}
+          @shopping-add=${this._onShoppingAdd}
+          @add-groceries=${this._onQuickAddShopping}
           @task-update=${this._onTaskUpdate}
           @task-edit-open=${this._onTaskEditOpen}
           @task-reorder=${this._onTaskReorder}
@@ -17265,12 +17570,9 @@ let CaleePanel = class extends i {
           .calendars=${this._calendarMap}
           .lists=${this._lists}
           .routines=${this._routines}
-          .presets=${this._presets}
           .enabledCalendarIds=${this._enabledIds}
           .currentDate=${this._currentDate}
           ?narrow=${this.narrow}
-          .currency=${this._settingsCurrency}
-          .budget=${this._settingsBudget}
           .weekStart=${this._settingsWeekStart}
         ></calee-home-page>`;
       case "calendar":
@@ -17476,22 +17778,32 @@ let CaleePanel = class extends i {
     this._showTemplatePicker = true;
   }
   async _onTaskComplete(e2) {
+    const task = this._tasks.find((item) => item.id === e2.detail.taskId);
     try {
-      await this.hass.callWS({ type: "calee/complete_task", task_id: e2.detail.taskId });
-      this._tasks = this._tasks.map(
-        (t2) => t2.id === e2.detail.taskId ? { ...t2, completed: true } : t2
-      );
+      const updated = await this.hass.callWS({ type: "calee/complete_task", task_id: e2.detail.taskId });
+      this._applyTask(updated);
+      if (task && this._currentView === "shopping") {
+        this._undoAction = { type: "complete", taskId: task.id, version: updated.version };
+        this.shadowRoot?.querySelector("calee-undo-snackbar")?.show(`Bought ${task.title}`);
+      }
     } catch (err) {
+      if (this._currentView === "shopping") this._shoppingToast = "Couldn't check off this item. Try again.";
       console.error("Failed to complete task:", err);
     }
   }
+  async _setTaskUncomplete(taskId, version) {
+    const updated = await this.hass.callWS({
+      type: "calee/uncomplete_task",
+      task_id: taskId,
+      ...version === void 0 ? {} : { version }
+    });
+    this._applyTask(updated);
+  }
   async _onTaskUncomplete(e2) {
     try {
-      await this.hass.callWS({ type: "calee/uncomplete_task", task_id: e2.detail.taskId });
-      this._tasks = this._tasks.map(
-        (t2) => t2.id === e2.detail.taskId ? { ...t2, completed: false } : t2
-      );
+      await this._setTaskUncomplete(e2.detail.taskId);
     } catch (err) {
+      if (this._currentView === "shopping") this._shoppingToast = "Couldn't restore this item. Try again.";
       console.error("Failed to uncomplete task:", err);
     }
   }
@@ -17500,7 +17812,8 @@ let CaleePanel = class extends i {
     try {
       await this.hass.callWS({ type: "calee/delete_task", task_id: taskId });
       this._tasks = this._tasks.filter((t2) => t2.id !== taskId);
-      this._undoAction = { type: "delete", taskId, title: title ?? "Task" };
+      void this._loadTasks();
+      this._undoAction = { type: "delete", taskId };
       const snackbar = this.shadowRoot?.querySelector("calee-undo-snackbar");
       snackbar?.show(`"${title ?? "Task"}" deleted`);
     } catch (err) {
@@ -17517,7 +17830,7 @@ let CaleePanel = class extends i {
     const insertIdx = reorderedList.findIndex((t2) => t2.id === beforeTaskId);
     if (insertIdx < 0) return;
     reorderedList.splice(insertIdx, 0, { ...task, position: insertIdx });
-    const renumberedList = reorderedList.map((t2, i2) => ({ ...t2, position: i2 }));
+    const renumberedList = reorderedList.map((t2, i4) => ({ ...t2, position: i4 }));
     const renumberedById = new Map(renumberedList.map((t2) => [t2.id, t2]));
     this._tasks = this._tasks.map(
       (t2) => t2.list_id === task.list_id ? renumberedById.get(t2.id) ?? t2 : t2
@@ -17535,27 +17848,29 @@ let CaleePanel = class extends i {
     }
   }
   async _onUndoAction() {
-    if (!this._undoAction) return;
-    if (this._undoAction.type === "delete") {
-      try {
+    const action = this._undoAction;
+    this._undoAction = null;
+    if (!action) return;
+    try {
+      if (action.type === "complete") {
+        await this._setTaskUncomplete(action.taskId, action.version);
+      } else {
         const restored = await this.hass.callWS({
           type: "calee/restore_task",
-          task_id: this._undoAction.taskId
+          task_id: action.taskId
         });
-        if (restored) {
-          this._tasks = [...this._tasks, restored];
-        }
-      } catch (err) {
-        console.error("Failed to undo delete:", err);
+        this._applyTask(restored);
       }
+    } catch (err) {
+      if (this._currentView === "shopping") this._shoppingToast = "Couldn't undo this change. Try again.";
+      console.error("Failed to undo task change:", err);
     }
-    this._undoAction = null;
   }
   async _onTaskPriceUpdate(e2) {
     const { taskId, price, version } = e2.detail;
     try {
       const updated = await this.hass.callWS({ type: "calee/update_task", task_id: taskId, version, price });
-      if (updated) this._tasks = this._tasks.map((t2) => t2.id === taskId ? updated : t2);
+      if (updated) this._applyTask(updated);
     } catch (err) {
       console.error("Failed to update task price:", err);
     }
@@ -17564,7 +17879,7 @@ let CaleePanel = class extends i {
     const { taskId, quantity, version } = e2.detail;
     try {
       const updated = await this.hass.callWS({ type: "calee/update_task", task_id: taskId, version, quantity });
-      if (updated) this._tasks = this._tasks.map((t2) => t2.id === taskId ? updated : t2);
+      if (updated) this._applyTask(updated);
     } catch (err) {
       console.error("Failed to update task quantity:", err);
     }
@@ -17573,10 +17888,33 @@ let CaleePanel = class extends i {
     const { taskId, unit, version } = e2.detail;
     try {
       const updated = await this.hass.callWS({ type: "calee/update_task", task_id: taskId, version, unit });
-      if (updated) this._tasks = this._tasks.map((t2) => t2.id === taskId ? updated : t2);
+      if (updated) this._applyTask(updated);
     } catch (err) {
       console.error("Failed to update task unit:", err);
     }
+  }
+  async _onShoppingAdd(e2) {
+    const listId = this._lists.find((list) => list.list_type === "shopping")?.id ?? "shopping";
+    const result = { tasks: [], failed: [] };
+    for (const item of e2.detail.items) {
+      try {
+        const task = await this.hass.callWS({
+          type: "calee/create_task",
+          list_id: listId,
+          title: item.title,
+          ...item.category ? { category: item.category } : {},
+          ...item.note ? { note: item.note } : {},
+          merge_existing: item.addOneMore ?? false,
+          use_previous: !item.addOneMore
+        });
+        result.tasks.push(task);
+        this._applyTask(task, false);
+      } catch {
+        result.failed.push(item.title);
+      }
+    }
+    if (result.tasks.length) void this._loadTasks();
+    e2.detail.done(result);
   }
   async _onTaskQuickAdd(e2) {
     const listId = this._currentView === "shopping" ? this._lists.find((l2) => l2.list_type === "shopping")?.id ?? "shopping" : this._lists.find((l2) => l2.list_type === "standard")?.id ?? "inbox";
@@ -17592,13 +17930,7 @@ let CaleePanel = class extends i {
     try {
       const newTask = await this.hass.callWS(wsMsg);
       if (newTask) {
-        if (newTask.merged) {
-          this._tasks = this._tasks.map((t2) => t2.id === newTask.id ? newTask : t2);
-          const qty = newTask.quantity ?? 1;
-          this._shoppingToast = `${newTask.title} — quantity updated to ${qty % 1 === 0 ? qty.toFixed(0) : qty}`;
-        } else {
-          this._tasks = [...this._tasks, newTask];
-        }
+        this._applyTask(newTask);
       }
     } catch (err) {
       console.error("Failed to create task:", err);
@@ -17618,7 +17950,7 @@ let CaleePanel = class extends i {
     if (e2.detail.category !== void 0) wsMsg.category = e2.detail.category;
     try {
       const updated = await this.hass.callWS(wsMsg);
-      if (updated) this._tasks = this._tasks.map((t2) => t2.id === e2.detail.taskId ? updated : t2);
+      if (updated) this._applyTask(updated);
     } catch (err) {
       console.error("Failed to update task:", err);
     }
@@ -17630,13 +17962,7 @@ let CaleePanel = class extends i {
         preset_id: e2.detail.presetId
       });
       if (result) {
-        if (result.merged) {
-          this._tasks = this._tasks.map((t2) => t2.id === result.id ? result : t2);
-          const qty = result.quantity ?? 1;
-          this._shoppingToast = `${result.title} — quantity updated to ${qty % 1 === 0 ? qty.toFixed(0) : qty}`;
-        } else {
-          this._tasks = [...this._tasks, result];
-        }
+        this._applyTask(result);
       }
     } catch (err) {
       console.error("Failed to add from preset:", err);
@@ -17671,7 +17997,7 @@ let CaleePanel = class extends i {
     try {
       const newTask = await this.hass.callWS({ type: "calee/create_task", list_id: listId, title: "New task", due: e2.detail.date });
       if (newTask) {
-        this._tasks = [...this._tasks, newTask];
+        this._applyTask(newTask);
         window.location.hash = `#/tasks/${newTask.id}`;
       } else {
         this._navigate("tasks");
@@ -17680,17 +18006,11 @@ let CaleePanel = class extends i {
       console.error("Failed to create task:", err);
     }
   }
-  async _onQuickAddShopping(_e) {
-    if (!this._tasksLoaded) await this._loadTasks();
-    const shoppingList = this._lists.find((l2) => l2.list_type === "shopping");
-    const listId = shoppingList?.id ?? "shopping";
-    try {
-      const newTask = await this.hass.callWS({ type: "calee/create_task", list_id: listId, title: "New item" });
-      if (newTask) this._tasks = [...this._tasks, newTask];
-      this._navigate("shopping");
-    } catch (err) {
-      console.error("Failed to create shopping item:", err);
-    }
+  async _onQuickAddShopping() {
+    this._showTemplatePicker = false;
+    this._navigate("shopping");
+    await this.updateComplete;
+    await this.shadowRoot?.querySelector("calee-shopping-page")?.focusQuickAdd();
   }
   async _onTemplateSelect(e2) {
     try {
@@ -18058,7 +18378,7 @@ let CaleePanel = class extends i {
     }
   }
 };
-CaleePanel.styles = i$3`
+CaleePanel.styles = i$5`
     :host {
       display: flex;
       flex-direction: column;
@@ -18101,6 +18421,17 @@ CaleePanel.styles = i$3`
       min-height: 0;
       overflow: hidden;
       position: relative;
+    }
+
+    .shopping-body {
+      height: calc(100vh - 45px);
+      height: calc(100dvh - 45px);
+      flex: 0 1 auto;
+    }
+
+    :host([narrow]) .shopping-body {
+      height: calc(100vh - 97px - env(safe-area-inset-bottom, 0px));
+      height: calc(100dvh - 97px - env(safe-area-inset-bottom, 0px));
     }
 
     .main {
@@ -18378,370 +18709,8 @@ __decorateClass([
   r()
 ], CaleePanel.prototype, "_moreSubView", 2);
 CaleePanel = __decorateClass([
-  t("calee-panel")
+  t$2("calee-panel")
 ], CaleePanel);
-class PlannerConnection {
-  constructor(hass) {
-    this._hass = hass;
-  }
-  /** Replace the hass reference (called when HA reconnects). */
-  updateHass(hass) {
-    this._hass = hass;
-  }
-  // ── Read queries ──────────────────────────────────────────────────
-  getCalendars() {
-    return this._hass.callWS({
-      type: "calee/calendars"
-    });
-  }
-  getEvents(calendarId, start, end) {
-    const msg = {
-      type: "calee/events"
-    };
-    if (calendarId) msg.calendar_id = calendarId;
-    if (start) msg.start = start;
-    if (end) msg.end = end;
-    return this._hass.callWS(msg);
-  }
-  getTasks(opts) {
-    const msg = {
-      type: "calee/tasks"
-    };
-    if (opts?.listId) msg.list_id = opts.listId;
-    if (opts?.view) msg.view = opts.view;
-    if (opts?.completed !== void 0) msg.completed = opts.completed;
-    if (opts?.limit !== void 0) msg.limit = opts.limit;
-    return this._hass.callWS(msg);
-  }
-  getLists() {
-    return this._hass.callWS({
-      type: "calee/lists"
-    });
-  }
-  getTemplates() {
-    return this._hass.callWS({
-      type: "calee/templates"
-    });
-  }
-  // ── Event mutations ───────────────────────────────────────────────
-  createEvent(params) {
-    return this._hass.callWS({
-      type: "calee/create_event",
-      ...params
-    });
-  }
-  updateEvent(params) {
-    return this._hass.callWS({
-      type: "calee/update_event",
-      ...params
-    });
-  }
-  deleteEvent(eventId) {
-    return this._hass.callWS({
-      type: "calee/delete_event",
-      event_id: eventId
-    });
-  }
-  // ── Task mutations ────────────────────────────────────────────────
-  createTask(params) {
-    return this._hass.callWS({
-      type: "calee/create_task",
-      ...params
-    });
-  }
-  updateTask(params) {
-    return this._hass.callWS({
-      type: "calee/update_task",
-      ...params
-    });
-  }
-  deleteTask(taskId) {
-    return this._hass.callWS({
-      type: "calee/delete_task",
-      task_id: taskId
-    });
-  }
-  completeTask(taskId) {
-    return this._hass.callWS({
-      type: "calee/complete_task",
-      task_id: taskId
-    });
-  }
-  // ── Template mutations ────────────────────────────────────────────
-  createTemplate(params) {
-    return this._hass.callWS({
-      type: "calee/create_template",
-      ...params
-    });
-  }
-  updateTemplate(params) {
-    return this._hass.callWS({
-      type: "calee/update_template",
-      ...params
-    });
-  }
-  deleteTemplate(templateId) {
-    return this._hass.callWS({
-      type: "calee/delete_template",
-      template_id: templateId
-    });
-  }
-  addShiftFromTemplate(templateId, date) {
-    return this._hass.callWS({
-      type: "calee/add_shift_from_template",
-      template_id: templateId,
-      date
-    });
-  }
-  // ── Preset queries & mutations ─────────────────────────────────────
-  getPresets() {
-    return this._hass.callWS({
-      type: "calee/presets"
-    });
-  }
-  addFromPreset(presetId) {
-    return this._hass.callWS({
-      type: "calee/add_from_preset",
-      preset_id: presetId
-    });
-  }
-  // ── Routine queries ────────────────────────────────────────────────
-  getRoutines() {
-    return this._hass.callWS({
-      type: "calee/routines"
-    });
-  }
-  // ── Subscription ──────────────────────────────────────────────────
-  /**
-   * Subscribe to real-time planner change notifications.
-   *
-   * Returns an unsubscribe function. The callback fires whenever
-   * a calendar, event, task, list, or template is created / updated /
-   * deleted by any user or automation.
-   */
-  subscribe(callback) {
-    return this._hass.connection.subscribeMessage(callback, {
-      type: "calee/subscribe"
-    });
-  }
-}
-class PlannerStore {
-  constructor(hass) {
-    this.calendars = [];
-    this.events = [];
-    this.tasks = [];
-    this.lists = [];
-    this.templates = [];
-    this.presets = [];
-    this.routines = [];
-    this.selectedDate = (/* @__PURE__ */ new Date()).toISOString().slice(0, 10);
-    this.currentView = "month";
-    this.enabledCalendarIds = /* @__PURE__ */ new Set();
-    this.loading = false;
-    this.error = null;
-    this._unsub = null;
-    this._listeners = /* @__PURE__ */ new Set();
-    this._refreshDebounce = null;
-    this._conn = new PlannerConnection(hass);
-  }
-  /** The underlying connection (for one-off mutations from views). */
-  get connection() {
-    return this._conn;
-  }
-  // ── Hass lifecycle ────────────────────────────────────────────────
-  /** Call when the `hass` object changes (HA reconnect). */
-  updateHass(hass) {
-    this._conn.updateHass(hass);
-  }
-  /** Property-style setter so callers can write `store.hass = newHass`. */
-  set hass(hass) {
-    this.updateHass(hass);
-  }
-  // ── Subscription helpers ──────────────────────────────────────────
-  /**
-   * Register a listener that is called whenever the store data changes.
-   * Returns an unsubscribe function.
-   */
-  addListener(listener) {
-    this._listeners.add(listener);
-    return () => {
-      this._listeners.delete(listener);
-    };
-  }
-  _notify() {
-    for (const fn of this._listeners) {
-      try {
-        fn();
-      } catch {
-      }
-    }
-  }
-  // ── Data loading ──────────────────────────────────────────────────
-  /**
-   * Initial load — fetch all data and start the real-time subscription.
-   */
-  async load() {
-    this.loading = true;
-    this.error = null;
-    this._notify();
-    try {
-      await this._fetchAll();
-      await this._subscribe();
-    } catch (err) {
-      this.error = err instanceof Error ? err.message : "Failed to load planner data";
-    } finally {
-      this.loading = false;
-      this._notify();
-    }
-  }
-  /**
-   * Re-fetch all data from the backend (e.g. after receiving a change
-   * notification or on user-initiated refresh).
-   */
-  async refresh() {
-    try {
-      await this._fetchAll();
-    } catch (err) {
-      this.error = err instanceof Error ? err.message : "Failed to refresh planner data";
-    }
-    this._notify();
-  }
-  /** Tear down the subscription when the panel is disconnected. */
-  async dispose() {
-    if (this._unsub) {
-      this._unsub();
-      this._unsub = null;
-    }
-    if (this._refreshDebounce) {
-      clearTimeout(this._refreshDebounce);
-      this._refreshDebounce = null;
-    }
-  }
-  // ── Filtered accessors ────────────────────────────────────────────
-  /**
-   * Return events whose date range overlaps [start, end].
-   * Both parameters are ISO 8601 date strings (YYYY-MM-DD).
-   */
-  getEventsForDateRange(start, end) {
-    const rangeStart = start.slice(0, 10);
-    const rangeEnd = end.slice(0, 10);
-    return this.events.filter((ev) => {
-      if (this.enabledCalendarIds.size > 0 && !this.enabledCalendarIds.has(ev.calendar_id)) {
-        return false;
-      }
-      const evStart = ev.start.slice(0, 10);
-      const evEnd = ev.end ? ev.end.slice(0, 10) : evStart;
-      return evEnd >= rangeStart && evStart <= rangeEnd;
-    });
-  }
-  /**
-   * Return tasks filtered for a virtual view.
-   *
-   * - "today"    — tasks due today (or overdue)
-   * - "upcoming" — tasks due after today
-   * - undefined  — all active tasks
-   */
-  getTasksForView(view) {
-    if (!view) return this.tasks;
-    const today = (/* @__PURE__ */ new Date()).toISOString().slice(0, 10);
-    if (view === "today") {
-      return this.tasks.filter(
-        (t2) => t2.due !== null && t2.due.slice(0, 10) <= today
-      );
-    }
-    if (view === "upcoming") {
-      return this.tasks.filter(
-        (t2) => t2.due !== null && t2.due.slice(0, 10) > today
-      );
-    }
-    return this.tasks;
-  }
-  /**
-   * Return tasks belonging to a specific list.
-   */
-  getTasksForList(listId) {
-    return this.tasks.filter((t2) => t2.list_id === listId);
-  }
-  // ── View state helpers ────────────────────────────────────────────
-  setView(view) {
-    this.currentView = view;
-    this._notify();
-  }
-  setSelectedDate(date) {
-    this.selectedDate = date;
-    this._notify();
-  }
-  toggleCalendar(calendarId) {
-    if (this.enabledCalendarIds.has(calendarId)) {
-      this.enabledCalendarIds.delete(calendarId);
-    } else {
-      this.enabledCalendarIds.add(calendarId);
-    }
-    this._notify();
-  }
-  // ── Private helpers ───────────────────────────────────────────────
-  /**
-   * Return presets loaded by the store.
-   */
-  getPresets() {
-    return this.presets;
-  }
-  /**
-   * Return routines loaded by the store.
-   */
-  getRoutines() {
-    return this.routines;
-  }
-  async _fetchAll() {
-    const [calendars, events, tasks, lists, templates, presets, routines] = await Promise.all([
-      this._conn.getCalendars(),
-      this._conn.getEvents(),
-      this._conn.getTasks({}),
-      this._conn.getLists(),
-      this._conn.getTemplates(),
-      this._conn.getPresets(),
-      this._conn.getRoutines()
-    ]);
-    this.calendars = calendars;
-    this.events = events;
-    this.tasks = tasks;
-    this.lists = lists;
-    this.templates = templates;
-    this.presets = presets;
-    this.routines = routines;
-    if (this.enabledCalendarIds.size === 0 && calendars.length > 0) {
-      this.enabledCalendarIds = new Set(calendars.map((c2) => c2.id));
-    }
-  }
-  async _subscribe() {
-    if (this._unsub) return;
-    this._unsub = await this._conn.subscribe(
-      (_event) => {
-        if (this._refreshDebounce) {
-          clearTimeout(this._refreshDebounce);
-        }
-        this._refreshDebounce = setTimeout(() => {
-          this._refreshDebounce = null;
-          void this.refresh();
-        }, 250);
-      }
-    );
-  }
-}
-let _instance = null;
-function getStore(hass) {
-  if (!_instance) {
-    _instance = new PlannerStore(hass);
-  } else {
-    _instance.updateHass(hass);
-  }
-  return _instance;
-}
-const plannerStore = /* @__PURE__ */ Object.freeze(/* @__PURE__ */ Object.defineProperty({
-  __proto__: null,
-  PlannerStore,
-  getStore
-}, Symbol.toStringTag, { value: "Module" }));
 export {
   CaleePanel
 };

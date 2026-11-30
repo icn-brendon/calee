@@ -495,3 +495,33 @@ class TestSnoozeReminder:
             await api.async_snooze_reminder(
                 event_id=ev.id, minutes=15, user_id="viewer_user"
             )
+
+@pytest.mark.asyncio
+async def test_shopping_ensure_only_increases_quantity_when_requested(api, fake_store) -> None:
+    """Two shoppers can add the same pending item without doubling it by default."""
+    first = await api.async_add_task("shopping", "Milk", category="fridge", quantity=2, unit="L")
+    version = first.version
+
+    existing = await api.async_add_task("shopping", " milk ", merge_existing=False)
+    assert getattr(existing, "_already_on_list", False)
+    assert existing.id == first.id
+    assert fake_store.get_task(first.id).quantity == 2
+    assert fake_store.get_task(first.id).version == version
+
+    merged = await api.async_add_task("shopping", "Milk")
+    assert getattr(merged, "_merged", False)
+    assert merged.quantity == 3
+    assert not getattr(fake_store.get_task(first.id), "_merged", False)
+
+
+@pytest.mark.asyncio
+async def test_shopping_can_reuse_last_bought_quantity_and_aisle(api) -> None:
+    first = await api.async_add_task("shopping", "Oats", category="pantry", quantity=2, unit="pack")
+    await api.async_complete_task(first.id)
+
+    new = await api.async_add_task("shopping", "oats", merge_existing=False, use_previous=True)
+    assert new.id != first.id
+    assert new.title == "Oats"
+    assert new.category == "pantry"
+    assert new.quantity == 2
+    assert new.unit == "pack"

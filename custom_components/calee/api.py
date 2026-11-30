@@ -519,13 +519,17 @@ class PlannerAPI:
         unit: str = "",
         price: float | None = None,
         user_id: str | None = None,
+        *,
+        merge_existing: bool = True,
+        use_previous: bool = False,
     ) -> PlannerTask:
         """Create a new task in a to-do list.
 
         For shopping lists, if an active task with the same title already
         exists the quantity is incremented instead of creating a duplicate.
         The returned task carries ``_merged = True`` so the caller can
-        distinguish a merge from a fresh creation.
+        distinguish a merge from a fresh creation. The shopping panel can
+        keep an existing item as-is and reuse details from the last purchase.
         """
         planner_list = self._store.get_list(list_id)
         if planner_list is None:
@@ -538,13 +542,19 @@ class PlannerAPI:
         # ── Duplicate merge (shopping lists only) ───────────────────
         if planner_list.list_type == "shopping":
             existing_tasks = self._store.get_active_tasks(list_id=list_id)
-            title_lower = title.strip().lower()
+            title_lower = title.strip().casefold()
+            previous = None
             for existing in existing_tasks:
-                if (
-                    existing.title.strip().lower() == title_lower
-                    and not existing.completed
-                    and existing.deleted_at is None
-                ):
+                if existing.deleted_at is not None or existing.title.strip().casefold() != title_lower:
+                    continue
+                if existing.completed:
+                    if previous is None or existing.updated_at > previous.updated_at:
+                        previous = existing
+                elif not merge_existing:
+                    result = replace(existing)
+                    result._already_on_list = True  # type: ignore[attr-defined]
+                    return result
+                else:
                     existing.quantity += quantity
                     existing.updated_at = datetime.now(UTC).isoformat()
                     existing.version += 1
@@ -566,8 +576,15 @@ class PlannerAPI:
                     self._fire_change("update", "task", existing.id)
                     await self._store.async_save()
                     # Tag the task so callers know this was a merge.
-                    existing._merged = True  # type: ignore[attr-defined]
-                    return existing
+                    result = replace(existing)
+                    result._merged = True  # type: ignore[attr-defined]
+                    return result
+
+            if use_previous and previous is not None:
+                title = previous.title
+                category = category or previous.category
+                unit = unit or previous.unit
+                quantity = previous.quantity
 
         task = PlannerTask(
             list_id=list_id,
@@ -629,6 +646,8 @@ class PlannerAPI:
         self,
         task_id: str,
         user_id: str | None = None,
+        *,
+        version: int | None = None,
     ) -> PlannerTask:
         """Mark a completed task as not completed."""
         task = self._store.get_task(task_id)
@@ -638,6 +657,9 @@ class PlannerAPI:
         await async_require_write(
             self._hass, self._store, user_id, "list", task.list_id
         )
+
+        if version is not None and task.version != version:
+            raise HomeAssistantError(f"Task '{task_id}' changed since it was checked off")
 
         task.completed = False
         task.updated_at = datetime.now(UTC).isoformat()

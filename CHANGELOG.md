@@ -2,6 +2,18 @@
 
 All notable changes to Calee are documented here.
 
+## 2026.11.1
+
+### Added
+
+- Add groceries from Home, tap up to six favourites, or choose which staples to put on the shared list.
+- See aisle groups and large check-off controls on phones. Undo a check-off or find it later under Bought.
+- Confirm when you want one more of an item that is already on the list. Adding a previously bought item can reuse its aisle, unit, and quantity.
+
+### Fixed
+
+- The open panel now refreshes when another device changes planner data and when the panel wakes or reconnects.
+
 ## 2026.4.17
 
 ### Fixed
