@@ -9622,6 +9622,13 @@ __decorateClass$j([
 CaleeTemplateManager = __decorateClass$j([
   t$2("calee-template-manager")
 ], CaleeTemplateManager);
+function presencePeople(states) {
+  return Object.entries(states).filter(([id]) => id.startsWith("person.")).map(([id, entity]) => ({
+    id,
+    name: String(entity.attributes.friendly_name || id.slice("person.".length).replaceAll("_", " ")),
+    state: entity.state
+  })).sort((a2, b2) => a2.name.localeCompare(b2.name));
+}
 var __defProp$i = Object.defineProperty;
 var __getOwnPropDesc$i = Object.getOwnPropertyDescriptor;
 var __decorateClass$i = (decorators, target, key, kind) => {
@@ -9644,6 +9651,10 @@ let CaleeSettingsDialog = class extends i$3 {
     this._customCategories = [];
     this._newCategoryText = "";
     this._strictPrivacy = false;
+    this._showPresence = true;
+    this._hiddenPeople = [];
+    this._settingsError = "";
+    this._settingsLoaded = false;
     this._notificationsEnabled = true;
     this._morningSummaryEnabled = true;
     this._morningSummaryHour = 7;
@@ -9661,6 +9672,8 @@ let CaleeSettingsDialog = class extends i$3 {
   }
   async _loadCurrent() {
     this._newCategoryText = "";
+    this._settingsError = "";
+    this._settingsLoaded = false;
     try {
       const raw = localStorage.getItem("calee-custom-categories");
       this._customCategories = raw ? JSON.parse(raw) : [];
@@ -9681,6 +9694,9 @@ let CaleeSettingsDialog = class extends i$3 {
         this._currencySymbol = result.currency ?? "$";
         this._budgetAmount = result.budget > 0 ? result.budget : null;
         this._strictPrivacy = result.strict_privacy ?? false;
+        this._showPresence = result.show_presence ?? true;
+        this._hiddenPeople = result.hidden_people ?? [];
+        this._settingsLoaded = true;
         this._notificationsEnabled = result.notifications_enabled ?? true;
         this._morningSummaryEnabled = result.morning_summary_enabled ?? true;
         this._morningSummaryHour = result.morning_summary_hour ?? 7;
@@ -9689,6 +9705,7 @@ let CaleeSettingsDialog = class extends i$3 {
         this._notifyServices = Array.isArray(services) ? services : [];
         this._calendarOptions = Array.isArray(calendars) ? calendars : [];
       } catch {
+        this._settingsError = "Could not load settings. Reopen Settings to try again.";
         this._timeFormat = "12h";
         this._weekStartsOn = "monday";
         this._maxEventAgeDays = 365;
@@ -9738,7 +9755,9 @@ let CaleeSettingsDialog = class extends i$3 {
     }
   }
   async _save() {
+    if (this._saving || !this._settingsLoaded) return;
     this._saving = true;
+    this._settingsError = "";
     try {
       localStorage.setItem("calee-custom-categories", JSON.stringify(this._customCategories));
     } catch {
@@ -9753,6 +9772,8 @@ let CaleeSettingsDialog = class extends i$3 {
           week_start: this._weekStartsOn,
           time_format: this._timeFormat,
           strict_privacy: this._strictPrivacy,
+          show_presence: this._showPresence,
+          hidden_people: this._hiddenPeople,
           notifications_enabled: this._notificationsEnabled,
           morning_summary_enabled: this._morningSummaryEnabled,
           morning_summary_hour: this._morningSummaryHour,
@@ -9761,6 +9782,9 @@ let CaleeSettingsDialog = class extends i$3 {
         });
       } catch (err) {
         console.error("[Calee] Failed to save settings:", err);
+        this._settingsError = "Could not save settings. Try again.";
+        this._saving = false;
+        return;
       }
     }
     const settings = {
@@ -9788,6 +9812,7 @@ let CaleeSettingsDialog = class extends i$3 {
   }
   render() {
     if (!this.open) return A;
+    const people = presencePeople(this.hass?.states ?? {});
     return b`
       <div data-motion-backdrop class="backdrop" @click=${this._close}>
         <div data-motion-surface class="card" @click=${(e2) => e2.stopPropagation()}>
@@ -9847,6 +9872,29 @@ let CaleeSettingsDialog = class extends i$3 {
               </div>
             </div>
           </div>
+
+          <section class="section" aria-labelledby="presence-settings-title">
+            <div class="section-title" id="presence-settings-title">Who’s home?</div>
+            <label class="presence-person">
+              <input type="checkbox" .checked=${this._showPresence}
+                @change=${(event) => {
+      this._showPresence = event.target.checked;
+    }} />
+              Show the card on Home
+            </label>
+            ${this._showPresence ? b`
+              ${people.length ? people.map(({ id, name }) => b`
+                <label class="presence-person">
+                  <input type="checkbox" .checked=${!this._hiddenPeople.includes(id)}
+                    @change=${(event) => {
+      const show = event.target.checked;
+      this._hiddenPeople = show ? this._hiddenPeople.filter((hidden) => hidden !== id) : [...this._hiddenPeople, id];
+    }} />
+                  ${name}
+                </label>
+              `) : b`<p class="setting-desc">Add people in Home Assistant to choose who appears here.</p>`}
+            ` : A}
+          </section>
 
           <!-- Data -->
           <div class="section">
@@ -10092,9 +10140,10 @@ let CaleeSettingsDialog = class extends i$3 {
             </div>
           </div>
 
+          ${this._settingsError ? b`<p class="settings-error" role="alert">${this._settingsError}</p>` : A}
           <div class="actions">
             <button class="btn btn-cancel" @click=${this._close}>Cancel</button>
-            <button class="btn btn-save" ?disabled=${this._saving} @click=${this._save}>Save</button>
+            <button class="btn btn-save" ?disabled=${this._saving || this._loadingSettings || !this._settingsLoaded} @click=${this._save}>Save</button>
           </div>
         </div>
       </div>
@@ -10183,6 +10232,21 @@ CaleeSettingsDialog.styles = [iconMotionStyles, i$6`
       color: var(--secondary-text-color, #999);
       margin-top: 2px;
     }
+
+    .presence-person {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      min-height: 44px;
+      cursor: pointer;
+    }
+    .presence-person input {
+      margin: 0;
+      width: 18px;
+      height: 18px;
+      accent-color: var(--primary-color, #03a9f4);
+    }
+    .settings-error { color: var(--error-color, #b42332); }
 
     /* Toggle switch */
     .toggle-group {
@@ -10435,6 +10499,18 @@ __decorateClass$i([
 __decorateClass$i([
   r()
 ], CaleeSettingsDialog.prototype, "_strictPrivacy", 2);
+__decorateClass$i([
+  r()
+], CaleeSettingsDialog.prototype, "_showPresence", 2);
+__decorateClass$i([
+  r()
+], CaleeSettingsDialog.prototype, "_hiddenPeople", 2);
+__decorateClass$i([
+  r()
+], CaleeSettingsDialog.prototype, "_settingsError", 2);
+__decorateClass$i([
+  r()
+], CaleeSettingsDialog.prototype, "_settingsLoaded", 2);
 __decorateClass$i([
   r()
 ], CaleeSettingsDialog.prototype, "_notificationsEnabled", 2);
@@ -13907,20 +13983,20 @@ let CaleePresenceCard = class extends i$3 {
   constructor() {
     super(...arguments);
     this.states = {};
+    this.hiddenPeople = [];
   }
   render() {
-    const people = Object.entries(this.states).filter(([id]) => id.startsWith("person.")).map(([id, entity]) => {
-      const name = String(entity.attributes.friendly_name || id.slice(7).replaceAll("_", " "));
-      const state = entity.state;
-      const status = state === "home" ? "home" : !state || state === "unknown" || state === "unavailable" ? "unknown" : "away";
-      return { name, status };
-    }).sort((a2, b2) => a2.name.localeCompare(b2.name));
+    const available = presencePeople(this.states);
+    const people = available.filter(({ id }) => !this.hiddenPeople.includes(id));
     return b`
       <section class="card" aria-labelledby="presence-title">
         <h2 id="presence-title">Who’s home?</h2>
         ${people.length ? b`
           <ul>
-            ${people.map(({ name, status }) => b`
+            ${people.map(({ name, state }) => {
+      const unavailable = !state || state === "unknown" || state === "unavailable";
+      const status = state === "home" ? "home" : unavailable ? "unknown" : "away";
+      return b`
               <li class=${status}>
                 <span class="avatar" aria-hidden="true">${name.split(/\s+/).slice(0, 2).map((part) => Array.from(part)[0]).join("").toUpperCase()}</span>
                 <div>
@@ -13930,9 +14006,10 @@ let CaleePresenceCard = class extends i$3 {
                   </div>
                 </div>
               </li>
-            `)}
+              `;
+    })}
           </ul>
-        ` : b`<p class="empty">Add people with device trackers in Home Assistant to see who’s home.</p>`}
+        ` : b`<p class="empty">${available.length ? "No people selected. Choose who to show in Calee Settings." : "Add people with device trackers in Home Assistant to see who’s home."}</p>`}
       </section>
     `;
   }
@@ -14003,6 +14080,9 @@ CaleePresenceCard.styles = i$6`
 __decorateClass$9([
   n2({ attribute: false })
 ], CaleePresenceCard.prototype, "states", 2);
+__decorateClass$9([
+  n2({ attribute: false })
+], CaleePresenceCard.prototype, "hiddenPeople", 2);
 CaleePresenceCard = __decorateClass$9([
   t$2("calee-presence-card")
 ], CaleePresenceCard);
@@ -14132,6 +14212,8 @@ let CaleeHomePage = class extends i$3 {
     this.currentDate = todayISO$2();
     this.narrow = false;
     this.weekStart = "monday";
+    this.showPresence = true;
+    this.hiddenPeople = [];
     this.timelineExpanded = false;
     this._clockTimer = null;
   }
@@ -14308,7 +14390,9 @@ let CaleeHomePage = class extends i$3 {
             <div class="hero-top">
               <div class="hero-kicker">Home</div>
               <h1 class="hero-title">${formatShortDate(this.currentDate)}</h1>
-              <calee-presence-card .states=${this.hass?.states ?? {}}></calee-presence-card>
+              ${this.showPresence ? b`
+                <calee-presence-card .states=${this.hass?.states ?? {}} .hiddenPeople=${this.hiddenPeople}></calee-presence-card>
+              ` : A}
               <div class="weather-card">
                 <div data-motion-icon data-motion-enter class="weather-icon" aria-hidden="true">${weather.icon}</div>
                 <div class="weather-main">
@@ -15305,6 +15389,12 @@ __decorateClass$8([
 ], CaleeHomePage.prototype, "weekStart", 2);
 __decorateClass$8([
   n2({ type: Boolean })
+], CaleeHomePage.prototype, "showPresence", 2);
+__decorateClass$8([
+  n2({ attribute: false })
+], CaleeHomePage.prototype, "hiddenPeople", 2);
+__decorateClass$8([
+  n2({ type: Boolean })
 ], CaleeHomePage.prototype, "timelineExpanded", 2);
 CaleeHomePage = __decorateClass$8([
   t$2("calee-home-page")
@@ -16115,6 +16205,22 @@ __decorateClass$5([
 CaleeShoppingPage = __decorateClass$5([
   t$2("calee-shopping-page")
 ], CaleeShoppingPage);
+/**
+ * @license
+ * Copyright 2021 Google LLC
+ * SPDX-License-Identifier: BSD-3-Clause
+ */
+const i3 = e(class extends i$2 {
+  constructor() {
+    super(...arguments), this.key = A;
+  }
+  render(r2, t2) {
+    return this.key = r2, t2;
+  }
+  update(r2, [t2, e2]) {
+    return t2 !== this.key && (p(r2), this.key = t2), e2;
+  }
+});
 var __defProp$4 = Object.defineProperty;
 var __getOwnPropDesc$4 = Object.getOwnPropertyDescriptor;
 var __decorateClass$4 = (decorators, target, key, kind) => {
@@ -16144,6 +16250,7 @@ let CaleeRecipesPage = class extends i$3 {
     this.favouritesVersion = 0;
     this._tab = "browse";
     this._query = "";
+    this._showingImageBrowse = true;
     this._results = [];
     this._favourites = [];
     this._selected = /* @__PURE__ */ new Set();
@@ -16172,8 +16279,10 @@ let CaleeRecipesPage = class extends i$3 {
     if (this._searching) return;
     this._searching = true;
     this._searchError = "";
+    const query = this._query.trim();
     try {
-      this._results = await this.hass.callWS({ type: "calee/recipes/search", query: this._query.trim() });
+      this._results = await this.hass.callWS({ type: "calee/recipes/search", query });
+      this._showingImageBrowse = !query;
     } catch (error) {
       this._searchError = message(error, "Recipe search is unavailable.");
       this._results = [];
@@ -16255,6 +16364,15 @@ let CaleeRecipesPage = class extends i$3 {
       this._transferring = false;
     }
   }
+  _renderThumbnail(recipe) {
+    return recipe.photo.url ? i3(recipe.photo.url, b`
+      <img class="thumbnail" src=${recipe.photo.url} alt="" loading="lazy" decoding="async"
+        referrerpolicy="no-referrer"
+        @error=${(event) => {
+      event.currentTarget.hidden = true;
+    }} />
+    `) : A;
+  }
   _renderDetail(recipe) {
     const favourite = this._favourites.some((item) => item.id === recipe.id);
     const { photo, attribution } = recipe;
@@ -16273,7 +16391,7 @@ let CaleeRecipesPage = class extends i$3 {
         ${recipe.summary ? b`<p class="summary">${recipe.summary}</p>` : A}
         ${photo.url ? b`
           <figure>
-            <img src=${photo.url} alt="" loading="lazy" referrerpolicy="no-referrer" />
+            <img src=${photo.url} alt=${recipe.name} loading="lazy" decoding="async" referrerpolicy="no-referrer" />
             <figcaption class="meta">${[photo.illustration ? "AI illustration" : "", photo.credit, photo.license].filter(Boolean).join(" · ")}</figcaption>
           </figure>` : A}
         <h3>Ingredients</h3>
@@ -16350,13 +16468,16 @@ let CaleeRecipesPage = class extends i$3 {
             ${error ? b`<p class="error" role="alert">${error}</p>` : A}
             ${this._detailError && !this._mobileDetail ? b`<p class="error" role="alert">${this._detailError}</p>` : A}
             ${this._searching && !showingFavourites ? b`<p class="muted" role="status">Finding recipes…</p>` : list.length ? b`
+                ${!showingFavourites && this._showingImageBrowse ? b`<p class="muted">Recipes with images</p>` : A}
                 <ul class="recipe-list">
                   ${list.map((recipe) => b`
                     <li><button class="recipe-tile ${this._recipe?.id === recipe.id ? "current" : ""}"
                       ?disabled=${this._opening === recipe.id}
                       @click=${() => this._selectRecipe(recipe.id)}>
+                      ${this._renderThumbnail(recipe)}
                       <span class="tile-text">${recipe.name}
                         ${recipeMeta(recipe) ? b`<span class="meta">${recipeMeta(recipe)}</span>` : A}
+                        ${recipe.photo.url && recipe.photo.illustration ? b`<span class="meta">AI illustration</span>` : A}
                       </span>
                       <span class="tile-arrow" aria-hidden="true">›</span>
                     </button></li>
@@ -16440,6 +16561,15 @@ CaleeRecipesPage.styles = [iconMotionStyles, i$6`
     ul { list-style: none; padding: 0; margin: 0; }
     .recipe-list { display: grid; gap: 7px; margin-top: 10px; }
     .recipe-tile { width: 100%; min-height: 55px; justify-content: flex-start; text-align: left; gap: 10px; }
+    .thumbnail {
+      flex: 0 0 clamp(52px, 10vw, 72px);
+      width: clamp(52px, 10vw, 72px);
+      aspect-ratio: 1;
+      object-fit: cover;
+      border-radius: 8px;
+      background: var(--primary-background-color, #f7f8f6);
+    }
+    .thumbnail[hidden] { display: none; }
     .tile-text { min-width: 0; flex: 1; display: grid; gap: 3px; overflow-wrap: anywhere; }
     .tile-arrow { color: var(--recipe-accent); }
     .meta, .muted, .attribution { color: var(--recipe-muted); font-size: 13px; font-weight: normal; }
@@ -16450,7 +16580,7 @@ CaleeRecipesPage.styles = [iconMotionStyles, i$6`
     .heart { font-size: 1.1em; }
     .summary { margin: 10px 0 14px; }
     figure { margin: 0 0 16px; }
-    img { display: block; width: 100%; max-height: 245px; object-fit: cover; border-radius: 12px; }
+    figure img { display: block; width: 100%; max-height: 245px; object-fit: cover; border-radius: 12px; }
     figcaption { margin-top: 4px; }
     .ingredients { border-top: 1px solid var(--recipe-border); margin: 12px 0; }
     .ingredients label {
@@ -16489,6 +16619,9 @@ __decorateClass$4([
 __decorateClass$4([
   r()
 ], CaleeRecipesPage.prototype, "_query", 2);
+__decorateClass$4([
+  r()
+], CaleeRecipesPage.prototype, "_showingImageBrowse", 2);
 __decorateClass$4([
   r()
 ], CaleeRecipesPage.prototype, "_results", 2);
@@ -17395,22 +17528,6 @@ __decorateClass$2([
 CaleeTaskEditSheet = __decorateClass$2([
   t$2("calee-task-edit-sheet")
 ], CaleeTaskEditSheet);
-/**
- * @license
- * Copyright 2021 Google LLC
- * SPDX-License-Identifier: BSD-3-Clause
- */
-const i3 = e(class extends i$2 {
-  constructor() {
-    super(...arguments), this.key = A;
-  }
-  render(r2, t2) {
-    return this.key = r2, t2;
-  }
-  update(r2, [t2, e2]) {
-    return t2 !== this.key && (p(r2), this.key = t2), e2;
-  }
-});
 var __defProp$1 = Object.defineProperty;
 var __getOwnPropDesc$1 = Object.getOwnPropertyDescriptor;
 var __decorateClass$1 = (decorators, target, key, kind) => {
@@ -17613,6 +17730,8 @@ let CaleePanel = class extends i$3 {
     this._settingsBudget = 0;
     this._settingsReminderCalendars = ["work_shifts"];
     this._settingsStrictPrivacy = false;
+    this._showPresence = true;
+    this._hiddenPeople = [];
     this._detailDrawerOpen = false;
     this._detailItem = null;
     this._detailItemType = null;
@@ -17655,6 +17774,7 @@ let CaleePanel = class extends i$3 {
         void this._loadTasks();
         void this._reloadLists();
         void this._reloadPresets();
+        void this._loadSettings();
         if (this._currentView === "recipes") this._favouritesVersion++;
       }
     };
@@ -17923,6 +18043,7 @@ let CaleePanel = class extends i$3 {
         await this._reloadLists();
         await this._loadTasks();
       },
+      settings: () => this._loadSettings(),
       template: () => this._reloadTemplates(),
       preset: () => this._reloadPresets(),
       routine: () => this._reloadRoutines(),
@@ -18367,6 +18488,8 @@ let CaleePanel = class extends i$3 {
           .currentDate=${this._currentDate}
           ?narrow=${this.narrow}
           .weekStart=${this._settingsWeekStart}
+          .showPresence=${this._showPresence}
+          .hiddenPeople=${this._hiddenPeople}
         ></calee-home-page>`;
       case "calendar":
         return b`<calee-calendar-page
@@ -18943,6 +19066,8 @@ let CaleePanel = class extends i$3 {
       this._settingsBudget = result.budget ?? 0;
       this._settingsReminderCalendars = result.reminder_calendars ?? ["work_shifts"];
       this._settingsStrictPrivacy = result.strict_privacy ?? false;
+      this._showPresence = result.show_presence ?? true;
+      this._hiddenPeople = result.hidden_people ?? [];
     } catch {
     }
   }
@@ -19430,6 +19555,12 @@ __decorateClass([
 __decorateClass([
   r()
 ], CaleePanel.prototype, "_settingsStrictPrivacy", 2);
+__decorateClass([
+  r()
+], CaleePanel.prototype, "_showPresence", 2);
+__decorateClass([
+  r()
+], CaleePanel.prototype, "_hiddenPeople", 2);
 __decorateClass([
   r()
 ], CaleePanel.prototype, "_detailDrawerOpen", 2);

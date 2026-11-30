@@ -205,6 +205,8 @@ export class CaleeHomePage extends LitElement {
   @property({ type: String }) currentDate = todayISO();
   @property({ type: Boolean, reflect: true }) narrow = false;
   @property() weekStart: "monday" | "sunday" = "monday";
+  @property({ type: Boolean }) showPresence = true;
+  @property({ attribute: false }) hiddenPeople: string[] = [];
   @property({ type: Boolean }) timelineExpanded = false;
   private _clockTimer: number | null = null;
 
@@ -1189,7 +1191,9 @@ export class CaleeHomePage extends LitElement {
             <div class="hero-top">
               <div class="hero-kicker">Home</div>
               <h1 class="hero-title">${formatShortDate(this.currentDate)}</h1>
-              <calee-presence-card .states=${this.hass?.states ?? {}}></calee-presence-card>
+              ${this.showPresence ? html`
+                <calee-presence-card .states=${this.hass?.states ?? {}} .hiddenPeople=${this.hiddenPeople}></calee-presence-card>
+              ` : nothing}
               <div class="weather-card">
                 <div data-motion-icon data-motion-enter class="weather-icon" aria-hidden="true">${weather.icon}</div>
                 <div class="weather-main">

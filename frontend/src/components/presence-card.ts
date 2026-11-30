@@ -1,10 +1,13 @@
 import { LitElement, css, html } from "lit";
 import { customElement, property } from "lit/decorators.js";
+import { presencePeople } from "../helpers/people.js";
 import type { HassEntity } from "../store/types.js";
 
 @customElement("calee-presence-card")
 export class CaleePresenceCard extends LitElement {
   @property({ attribute: false }) states: Record<string, HassEntity> = {};
+
+  @property({ attribute: false }) hiddenPeople: string[] = [];
 
   static styles = css`
     :host {
@@ -71,22 +74,18 @@ export class CaleePresenceCard extends LitElement {
   `;
 
   render() {
-    const people = Object.entries(this.states)
-      .filter(([id]) => id.startsWith("person."))
-      .map(([id, entity]) => {
-        const name = String(entity.attributes.friendly_name || id.slice(7).replaceAll("_", " "));
-        const state = entity.state;
-        const status = state === "home" ? "home" : !state || state === "unknown" || state === "unavailable" ? "unknown" : "away";
-        return { name, status };
-      })
-      .sort((a, b) => a.name.localeCompare(b.name));
+    const available = presencePeople(this.states);
+    const people = available.filter(({ id }) => !this.hiddenPeople.includes(id));
 
     return html`
       <section class="card" aria-labelledby="presence-title">
         <h2 id="presence-title">Who’s home?</h2>
         ${people.length ? html`
           <ul>
-            ${people.map(({ name, status }) => html`
+            ${people.map(({ name, state }) => {
+              const unavailable = !state || state === "unknown" || state === "unavailable";
+              const status = state === "home" ? "home" : unavailable ? "unknown" : "away";
+              return html`
               <li class=${status}>
                 <span class="avatar" aria-hidden="true">${name.split(/\s+/).slice(0, 2).map((part) => Array.from(part)[0]).join("").toUpperCase()}</span>
                 <div>
@@ -96,9 +95,10 @@ export class CaleePresenceCard extends LitElement {
                   </div>
                 </div>
               </li>
-            `)}
+              `;
+            })}
           </ul>
-        ` : html`<p class="empty">Add people with device trackers in Home Assistant to see who’s home.</p>`}
+        ` : html`<p class="empty">${available.length ? "No people selected. Choose who to show in Calee Settings." : "Add people with device trackers in Home Assistant to see who’s home."}</p>`}
       </section>
     `;
   }

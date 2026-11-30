@@ -1,5 +1,6 @@
 import { LitElement, css, html, nothing, type PropertyValues } from "lit";
 import { customElement, property, state } from "lit/decorators.js";
+import { keyed } from "lit/directives/keyed.js";
 import { iconMotionStyles } from "../styles/icon-motion.js";
 import type { HomeAssistant } from "../store/types.js";
 
@@ -50,6 +51,7 @@ export class CaleeRecipesPage extends LitElement {
 
   @state() private _tab: "browse" | "favourites" = "browse";
   @state() private _query = "";
+  @state() private _showingImageBrowse = true;
   @state() private _results: Recipe[] = [];
   @state() private _favourites: Recipe[] = [];
   @state() private _recipe?: Recipe;
@@ -137,6 +139,15 @@ export class CaleeRecipesPage extends LitElement {
     ul { list-style: none; padding: 0; margin: 0; }
     .recipe-list { display: grid; gap: 7px; margin-top: 10px; }
     .recipe-tile { width: 100%; min-height: 55px; justify-content: flex-start; text-align: left; gap: 10px; }
+    .thumbnail {
+      flex: 0 0 clamp(52px, 10vw, 72px);
+      width: clamp(52px, 10vw, 72px);
+      aspect-ratio: 1;
+      object-fit: cover;
+      border-radius: 8px;
+      background: var(--primary-background-color, #f7f8f6);
+    }
+    .thumbnail[hidden] { display: none; }
     .tile-text { min-width: 0; flex: 1; display: grid; gap: 3px; overflow-wrap: anywhere; }
     .tile-arrow { color: var(--recipe-accent); }
     .meta, .muted, .attribution { color: var(--recipe-muted); font-size: 13px; font-weight: normal; }
@@ -147,7 +158,7 @@ export class CaleeRecipesPage extends LitElement {
     .heart { font-size: 1.1em; }
     .summary { margin: 10px 0 14px; }
     figure { margin: 0 0 16px; }
-    img { display: block; width: 100%; max-height: 245px; object-fit: cover; border-radius: 12px; }
+    figure img { display: block; width: 100%; max-height: 245px; object-fit: cover; border-radius: 12px; }
     figcaption { margin-top: 4px; }
     .ingredients { border-top: 1px solid var(--recipe-border); margin: 12px 0; }
     .ingredients label {
@@ -191,8 +202,10 @@ export class CaleeRecipesPage extends LitElement {
     if (this._searching) return;
     this._searching = true;
     this._searchError = "";
+    const query = this._query.trim();
     try {
-      this._results = await this.hass.callWS({ type: "calee/recipes/search", query: this._query.trim() });
+      this._results = await this.hass.callWS({ type: "calee/recipes/search", query });
+      this._showingImageBrowse = !query;
     } catch (error) {
       this._searchError = message(error, "Recipe search is unavailable.");
       this._results = [];
@@ -279,6 +292,14 @@ export class CaleeRecipesPage extends LitElement {
     }
   }
 
+  private _renderThumbnail(recipe: Recipe) {
+    return recipe.photo.url ? keyed(recipe.photo.url, html`
+      <img class="thumbnail" src=${recipe.photo.url} alt="" loading="lazy" decoding="async"
+        referrerpolicy="no-referrer"
+        @error=${(event: Event) => { (event.currentTarget as HTMLImageElement).hidden = true; }} />
+    `) : nothing;
+  }
+
   private _renderDetail(recipe: Recipe) {
     const favourite = this._favourites.some((item) => item.id === recipe.id);
     const { photo, attribution } = recipe;
@@ -297,7 +318,7 @@ export class CaleeRecipesPage extends LitElement {
         ${recipe.summary ? html`<p class="summary">${recipe.summary}</p>` : nothing}
         ${photo.url ? html`
           <figure>
-            <img src=${photo.url} alt="" loading="lazy" referrerpolicy="no-referrer" />
+            <img src=${photo.url} alt=${recipe.name} loading="lazy" decoding="async" referrerpolicy="no-referrer" />
             <figcaption class="meta">${[photo.illustration ? "AI illustration" : "", photo.credit, photo.license].filter(Boolean).join(" · ")}</figcaption>
           </figure>` : nothing}
         <h3>Ingredients</h3>
@@ -368,13 +389,16 @@ export class CaleeRecipesPage extends LitElement {
             ${this._detailError && !this._mobileDetail ? html`<p class="error" role="alert">${this._detailError}</p>` : nothing}
             ${this._searching && !showingFavourites ? html`<p class="muted" role="status">Finding recipes…</p>`
               : list.length ? html`
+                ${!showingFavourites && this._showingImageBrowse ? html`<p class="muted">Recipes with images</p>` : nothing}
                 <ul class="recipe-list">
                   ${list.map((recipe) => html`
                     <li><button class="recipe-tile ${this._recipe?.id === recipe.id ? "current" : ""}"
                       ?disabled=${this._opening === recipe.id}
                       @click=${() => this._selectRecipe(recipe.id)}>
+                      ${this._renderThumbnail(recipe)}
                       <span class="tile-text">${recipe.name}
                         ${recipeMeta(recipe) ? html`<span class="meta">${recipeMeta(recipe)}</span>` : nothing}
+                        ${recipe.photo.url && recipe.photo.illustration ? html`<span class="meta">AI illustration</span>` : nothing}
                       </span>
                       <span class="tile-arrow" aria-hidden="true">›</span>
                     </button></li>

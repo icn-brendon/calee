@@ -60,3 +60,24 @@ async def test_favourites_survive_catalog_outage(monkeypatch):
     offline.assert_not_awaited()
     await reloaded.set_favourite(SOURCE["id"], False)
     storage.async_save.assert_awaited_with({})
+
+
+@pytest.mark.asyncio
+async def test_browse_requests_images_and_text_search_includes_all_recipes(hass, monkeypatch):
+    library = RecipeLibrary(hass, "test")
+    photo = {
+        "url": "https://recipes.airon.app/photos/pancakes.webp",
+        "ai_generated": True,
+        "license": "CC0-1.0",
+    }
+    request = AsyncMock(return_value={"results": [{**SOURCE, "photo": photo}]})
+    monkeypatch.setattr(library, "_request", request)
+
+    browse = await library.search("")
+    assert request.await_args.args[1] == {"limit": "12", "has_photo": "true"}
+    assert browse[0]["photo"] == {
+        "url": photo["url"], "illustration": True, "license": "CC0-1.0", "credit": "",
+    }
+
+    await library.search("  Pancakes  ")
+    assert request.await_args.args[1] == {"limit": "12", "q": "Pancakes"}
