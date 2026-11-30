@@ -27,11 +27,22 @@ export class CaleeShoppingPage extends LitElement {
       display: flex;
       align-items: center;
       gap: 8px;
+      justify-content: space-between;
       padding: 8px 16px;
       height: 36px;
       min-height: 36px;
       border-bottom: 1px solid var(--divider-color, #e0e0e0);
       background: var(--card-background-color, #fff);
+    }
+
+    .recipes-button {
+      background: none;
+      border: 0;
+      color: var(--primary-color, #007a65);
+      font: inherit;
+      font-weight: 600;
+      min-height: 44px;
+      cursor: pointer;
     }
 
     .page-title {
@@ -67,6 +78,9 @@ export class CaleeShoppingPage extends LitElement {
     return html`
       <div class="page-header">
         <span class="page-title">Shopping</span>
+        <button class="recipes-button" @click=${() => this.dispatchEvent(new CustomEvent("nav-change", {
+          detail: { view: "recipes" }, bubbles: true, composed: true,
+        }))}>Recipes</button>
       </div>
       <div class="content">
         <calee-shopping-view

@@ -278,6 +278,7 @@ export class CaleeShoppingView extends LitElement {
       background: var(--shop-bg);
     }
     .item-edit label { color: var(--shop-secondary); }
+    .item-note { flex-basis: 100%; margin: 0; color: var(--shop-secondary); }
     @media (max-width: 480px) {
       :host { padding: 12px; }
       .favourites-toggle { display: inline-block; }
@@ -1923,11 +1924,10 @@ export class CaleeShoppingView extends LitElement {
     const isSwiping = this._swipe.swipingId === task.id;
     const qty = task.quantity ?? 1;
     const unit = task.unit ?? "";
-    const UNIT_OPTIONS = ["", "pcs", "L", "kg", "pack", "box", "bag", "can", "bottle", "dozen"];
+    const UNIT_OPTIONS = [...new Set(["", "pcs", "L", "mL", "kg", "g", "tsp", "tbsp", "pinch", "clove", "slice", "bunch", "pack", "box", "bag", "can", "bottle", "dozen", unit])];
 
-    // Build display label: "2x Milk 1L"
-    const qtyLabel = qty > 1 ? `${qty % 1 === 0 ? qty.toFixed(0) : qty}x` : "";
-    const unitLabel = unit ? ` ${unit}` : "";
+    const qtyLabel = !unit && qty !== 1 ? `${qty}x` : "";
+    const unitLabel = unit ? ` ${qty} ${unit}` : "";
 
     return html`
       <li class="swipe-row-wrapper ${isSwiping ? "swiping" : ""}">
@@ -1962,6 +1962,7 @@ export class CaleeShoppingView extends LitElement {
         </div>
         ${!done && this._openItemId === task.id ? html`
           <div class="item-edit">
+                ${task.note ? html`<p class="item-note">${task.note}</p>` : nothing}
                 <label>Aisle <select aria-label="Item aisle" class="unit-select" .value=${task.category}
                   @change=${(event: Event) => this._changeItemAisle(task, (event.target as HTMLSelectElement).value)}>
                   <option value="">No aisle</option>

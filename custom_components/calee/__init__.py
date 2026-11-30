@@ -30,6 +30,7 @@ from .const import (
 )
 from .notify import async_setup_shift_reminders
 from .panel import async_register_panel, async_unregister_panel
+from .recipes import RecipeLibrary
 from .websocket_api import async_register_websocket_commands
 
 _LOGGER = logging.getLogger(__name__)
@@ -183,6 +184,7 @@ async def async_setup_entry(hass: HomeAssistant, entry: CaleeConfigEntry) -> boo
     hass.data[DOMAIN][entry.entry_id] = {
         "store": store,
         "api": api,
+        "recipes": RecipeLibrary(hass, entry.entry_id),
     }
 
     # Process recurring tasks on startup (non-fatal if it fails).

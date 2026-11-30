@@ -8,6 +8,7 @@
 
 import { LitElement, html, css, nothing } from "lit";
 import { customElement, property } from "lit/decorators.js";
+import "../components/presence-card.js";
 import type {
   HomeAssistant,
   PlannerCalendar,
@@ -18,7 +19,7 @@ import type {
 } from "../store/types.js";
 
 type TaskBucket = "overdue" | "today" | "upcoming" | "later";
-type HomeDestination = "calendar" | "tasks" | "shopping" | "more";
+type HomeDestination = "calendar" | "tasks" | "shopping" | "recipes" | "more";
 
 interface DatedItem {
   date: string;
@@ -650,6 +651,21 @@ export class CaleeHomePage extends LitElement {
       color: var(--secondary-text-color, #757575);
     }
 
+    calee-presence-card { margin-top: 12px; }
+    .home-actions, .due-task-row { display: flex; align-items: center; gap: 8px; flex-wrap: wrap; }
+    .home-actions button, .done-button { min-height: 44px; }
+    .due-task-row { flex-wrap: nowrap; }
+    .due-task-row .task-item { flex: 1; min-width: 0; }
+    .done-button {
+      border: 1px solid var(--divider-color, #ddd);
+      border-radius: 10px;
+      padding: 0 13px;
+      font: inherit;
+      cursor: pointer;
+      color: var(--primary-text-color, #212121);
+      background: var(--card-background-color, #fff);
+    }
+
     .section-chip,
     .section-chip-link {
       display: inline-flex;
@@ -1172,9 +1188,7 @@ export class CaleeHomePage extends LitElement {
             <div class="hero-top">
               <div class="hero-kicker">Home</div>
               <h1 class="hero-title">${formatShortDate(this.currentDate)}</h1>
-              <div class="hero-subtitle">
-                Today at a glance, with the next things worth opening.
-              </div>
+              <calee-presence-card .states=${this.hass?.states ?? {}}></calee-presence-card>
               <div class="weather-card">
                 <div class="weather-icon" aria-hidden="true">${weather.icon}</div>
                 <div class="weather-main">
@@ -1309,16 +1323,23 @@ export class CaleeHomePage extends LitElement {
                         const bucket = taskDueBucket(task);
                         const listName = this.lists.find((list) => list.id === task.list_id)?.name ?? task.list_id;
                         return html`
-                          <button class="task-item" @click=${() => this._dispatchTaskClick(task)}>
-                            <span class="task-dot" style="background:${bucket === "overdue" ? "var(--error-color, #f44336)" : bucket === "today" ? "var(--warning-color, #ff9800)" : "var(--primary-color, #03a9f4)"}"></span>
-                            <div class="task-main">
-                              <div class="task-main-row">
-                                <div class="task-title">${task.title}</div>
-                                <span class="badge">${bucket === "overdue" ? "Overdue" : bucket === "today" ? "Today" : bucket === "upcoming" ? "Soon" : "Later"}</span>
+                          <div class="due-task-row">
+                            <button class="task-item" @click=${() => this._dispatchTaskClick(task)}>
+                              <span class="task-dot" style="background:${bucket === "overdue" ? "var(--error-color, #f44336)" : bucket === "today" ? "var(--warning-color, #ff9800)" : "var(--primary-color, #03a9f4)"}"></span>
+                              <div class="task-main">
+                                <div class="task-main-row">
+                                  <div class="task-title">${task.title}</div>
+                                  <span class="badge">${bucket === "overdue" ? "Overdue" : bucket === "today" ? "Today" : bucket === "upcoming" ? "Soon" : "Later"}</span>
+                                </div>
+                                <div class="task-sub">${listName}${task.due ? html` · ${task.due.slice(0, 10) === todayISO() ? "Today" : formatShortDate(task.due)}` : nothing}</div>
                               </div>
-                              <div class="task-sub">${listName}${task.due ? html` · ${task.due.slice(0, 10) === todayISO() ? "Today" : formatShortDate(task.due)}` : nothing}</div>
-                            </div>
-                          </button>
+                            </button>
+                            <button class="done-button" aria-label=${`Mark ${task.title} done`} @click=${() =>
+                              this.dispatchEvent(new CustomEvent("task-complete", {
+                                detail: { taskId: task.id }, bubbles: true, composed: true,
+                              }))
+                            }>Done</button>
+                          </div>
                         `;
                       },
                     )}
@@ -1337,9 +1358,10 @@ export class CaleeHomePage extends LitElement {
                 </button>
               </div>
             </div>
-            <button class="section-chip-link" style="min-height:44px" @click=${this._openGroceryEntry}>
-              <span aria-hidden="true">🛒</span> Add groceries
-            </button>
+            <div class="home-actions">
+              <button class="section-chip-link" @click=${this._openGroceryEntry}>Add groceries</button>
+              <button class="section-chip-link" @click=${() => this._dispatchNavigate("recipes")}>Recipes</button>
+            </div>
             ${this._shoppingPreview.length
               ? html`<div class="stack" style="margin-top: 12px">
                   ${this._shoppingPreview.map((task) => html`
@@ -1386,9 +1408,6 @@ export class CaleeHomePage extends LitElement {
           </article>
         </section>
 
-        <div class="footer-note">
-          Week starts ${this.weekStart}. Interactions stay shallow: tap an event, task, routine, or count chip and let the shell decide what opens next.
-        </div>
       </div>
     `;
   }

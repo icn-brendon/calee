@@ -61,6 +61,7 @@ import "../pages/home-page.js";
 import "../pages/calendar-page.js";
 import "../pages/tasks-page.js";
 import "../pages/shopping-page.js";
+import "../pages/recipes-page.js";
 import "../pages/more-page.js";
 import "../components/task-edit-sheet.js";
 import "../components/undo-snackbar.js";
@@ -75,7 +76,7 @@ interface CalendarToggle {
 }
 
 // All top-level views for routing
-const ALL_VIEWS: ViewType[] = ["home", "calendar", "tasks", "shopping", "more"];
+const ALL_VIEWS: ViewType[] = ["home", "calendar", "tasks", "shopping", "recipes", "more"];
 
 // ── Helpers ────────────────────────────────────────────────────────
 
@@ -193,6 +194,7 @@ export class CaleePanel extends LitElement {
 
   // ── Shopping toast ─────────────────────────────────────────────────
   @state() private _shoppingToast = "";
+  @state() private _favouritesVersion = 0;
 
   // ── Task edit sheet ───────────────────────────────────────────────
   @state() private _editSheetTask: PlannerTask | null = null;
@@ -212,6 +214,7 @@ export class CaleePanel extends LitElement {
       void this._loadTasks();
       void this._reloadLists();
       void this._reloadPresets();
+      if (this._currentView === "recipes") this._favouritesVersion++;
     }
   };
   private _hashHandler = this._onHashChange.bind(this);
@@ -481,6 +484,10 @@ export class CaleePanel extends LitElement {
    */
   private _onSubscriptionEvent(event: any): void {
     const resourceType: string = event?.resource_type ?? "";
+    if (resourceType === "recipe") {
+      this._favouritesVersion++;
+      return;
+    }
 
     // Map resource types to the minimal reload needed.
     // Calendar/list deletes also soft-delete child events/tasks,
@@ -820,13 +827,13 @@ export class CaleePanel extends LitElement {
       position: relative;
     }
 
-    .shopping-body {
+    .bounded-body {
       height: calc(100vh - 45px);
       height: calc(100dvh - 45px);
       flex: 0 1 auto;
     }
 
-    :host([narrow]) .shopping-body {
+    :host([narrow]) .bounded-body {
       height: calc(100vh - 97px - env(safe-area-inset-bottom, 0px));
       height: calc(100dvh - 97px - env(safe-area-inset-bottom, 0px));
     }
@@ -971,7 +978,7 @@ export class CaleePanel extends LitElement {
         <div class="spacer"></div>
       </div>
 
-      <div class="body ${this._currentView === "shopping" ? "shopping-body" : ""}">
+      <div class="body ${["shopping", "recipes", "home"].includes(this._currentView) ? "bounded-body" : ""}">
         <calee-left-rail
           .activeView=${this._currentView}
           .calendars=${this._calendars}
@@ -1196,6 +1203,9 @@ export class CaleePanel extends LitElement {
           @toast-shown=${() => { this._shoppingToast = ""; }}
         ></calee-shopping-page>`;
 
+      case "recipes":
+        return html`<calee-recipes-page .hass=${this.hass} .favouritesVersion=${this._favouritesVersion}></calee-recipes-page>`;
+
       case "more":
         return html`<calee-more-page
           .events=${this._events}
@@ -1388,9 +1398,9 @@ export class CaleePanel extends LitElement {
     try {
       const updated = await this.hass.callWS({ type: "calee/complete_task", task_id: e.detail.taskId }) as PlannerTask;
       this._applyTask(updated);
-      if (task && this._currentView === "shopping") {
+      if (task && (this._currentView === "shopping" || this._currentView === "home")) {
         this._undoAction = { type: "complete", taskId: task.id, version: updated.version };
-        this.shadowRoot?.querySelector("calee-undo-snackbar")?.show(`Bought ${task.title}`);
+        this.shadowRoot?.querySelector("calee-undo-snackbar")?.show(`${this._currentView === "shopping" ? "Bought" : "Done"} ${task.title}`);
       }
     } catch (err) {
       if (this._currentView === "shopping") this._shoppingToast = "Couldn't check off this item. Try again.";
