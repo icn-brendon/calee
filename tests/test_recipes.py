@@ -63,8 +63,8 @@ async def test_favourites_survive_catalog_outage(monkeypatch):
 
 
 @pytest.mark.asyncio
-async def test_browse_requests_images_and_text_search_includes_all_recipes(monkeypatch):
-    library = RecipeLibrary(Mock(), "test")
+async def test_browse_requests_images_and_text_search_includes_all_recipes(hass, monkeypatch):
+    library = RecipeLibrary(hass, "test")
     photo = {
         "url": "https://recipes.airon.app/photos/pancakes.webp",
         "ai_generated": True,
