@@ -62,6 +62,7 @@ from .ws_read import (
     ws_handle_tasks,
     ws_handle_templates,
 )
+from .ws_recipes import COMMANDS as RECIPE_COMMANDS
 from .ws_tasks import (
     ws_handle_add_from_preset,
     ws_handle_complete_task,
@@ -85,6 +86,9 @@ def async_register_websocket_commands(hass: HomeAssistant) -> None:
     """Register all Calee WebSocket commands (idempotent)."""
     if hass.data.get(_REGISTERED):
         return
+
+    for command in RECIPE_COMMANDS:
+        websocket_api.async_register_command(hass, command)
 
     websocket_api.async_register_command(hass, ws_handle_calendars)
     websocket_api.async_register_command(hass, ws_handle_events)

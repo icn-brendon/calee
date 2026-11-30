@@ -2,6 +2,14 @@
 
 All notable changes to Calee are documented here.
 
+## 2026.11.2
+
+### Added
+
+- See who's home on the Calee Home screen. Calee discovers people from your Home Assistant instance and updates the card as their linked trackers report state changes.
+- Mark a to-do as done directly from Home, then tap Undo if needed.
+- Search the Open Recipe Corpus, save household favourites, and add selected ingredients to the shared shopping list. Items already on the list keep their quantities.
+
 ## 2026.11.1
 
 ### Added
