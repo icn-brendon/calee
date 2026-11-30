@@ -67,6 +67,24 @@ export interface PlannerTask {
   updated_at: string;
   /** Set by the backend when a duplicate was merged instead of created. */
   merged?: boolean;
+  already_on_list?: boolean;
+}
+
+export interface ShoppingEntry {
+  title: string;
+  category?: string;
+  note?: string;
+  addOneMore?: boolean;
+}
+
+export interface ShoppingAddResult {
+  tasks: PlannerTask[];
+  failed: string[];
+}
+
+export interface ShoppingAddRequest {
+  items: ShoppingEntry[];
+  done: (result: ShoppingAddResult) => void;
 }
 
 // ── List ──────────────────────────────────────────────────────────────
@@ -224,6 +242,8 @@ export interface HassEntity {
 export interface HomeAssistant {
   callWS: <T>(msg: Record<string, unknown>) => Promise<T>;
   connection: {
+    addEventListener?: (event: "ready", callback: () => void) => void;
+    removeEventListener?: (event: "ready", callback: () => void) => void;
     subscribeMessage: (
       callback: (msg: PlannerChangeEvent) => void,
       params: Record<string, unknown>,

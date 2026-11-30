@@ -42,9 +42,17 @@ export class CaleeShoppingPage extends LitElement {
 
     .content {
       flex: 1;
-      overflow: hidden;
+      min-height: 0;
+      overflow: auto;
     }
   `;
+
+  async focusQuickAdd(): Promise<void> {
+    await this.updateComplete;
+    const view = this.shadowRoot?.querySelector("calee-shopping-view");
+    await view?.updateComplete;
+    view?.focusQuickAdd();
+  }
 
   render() {
     const shoppingList = this.lists.find((l) => l.list_type === "shopping");

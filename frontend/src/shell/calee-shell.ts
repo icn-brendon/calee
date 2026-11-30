@@ -16,9 +16,9 @@
 
 import { LitElement, html, css, nothing, PropertyValues } from "lit";
 import { customElement, property, state } from "lit/decorators.js";
-import type { PlannerStore } from "../store/planner-store.js";
 import type {
   EventNotificationDraft,
+  HomeAssistant,
   Conflict,
   NotificationRule,
   NotifyServiceOption,
@@ -28,6 +28,7 @@ import type {
   PlannerList,
   Routine,
   ShiftTemplate,
+  ShoppingAddRequest,
   TaskPreset,
   ViewType,
   CalendarSubView,
@@ -198,12 +199,21 @@ export class CaleePanel extends LitElement {
   @state() private _editSheetOpen = false;
 
   // ── Undo snackbar ─────────────────────────────────────────────────
-  @state() private _undoAction: { type: "delete"; taskId: string; title: string } | null = null;
+  @state() private _undoAction: { type: "delete" | "complete"; taskId: string; version?: number } | null = null;
 
   // ── More sub-view (year, smart, etc.) ──────────────────────────────
   @state() private _moreSubView: MoreSubView = "year";
 
-  private _store?: PlannerStore;
+  private _changeConnection?: HomeAssistant["connection"];
+  private _subscriptionEpoch = 0;
+  private _taskLoad = 0;
+  private _refreshWhileVisible = () => {
+    if (!document.hidden && !this._loading) {
+      void this._loadTasks();
+      void this._reloadLists();
+      void this._reloadPresets();
+    }
+  };
   private _hashHandler = this._onHashChange.bind(this);
   private _keyHandler = this._handleKeydown.bind(this);
   private _unsubscribe?: () => void;
@@ -235,45 +245,35 @@ export class CaleePanel extends LitElement {
     super.connectedCallback();
     window.addEventListener("hashchange", this._hashHandler);
     window.addEventListener("keydown", this._keyHandler);
+    document.addEventListener("visibilitychange", this._refreshWhileVisible);
+    window.addEventListener("pageshow", this._refreshWhileVisible);
     this._applyHash();
+    if (this.hasUpdated) this._bindChangeConnection();
   }
 
   disconnectedCallback(): void {
     super.disconnectedCallback();
     window.removeEventListener("hashchange", this._hashHandler);
     window.removeEventListener("keydown", this._keyHandler);
-    if (this._unsubscribe) {
-      this._unsubscribe();
-      this._unsubscribe = undefined;
-    }
+    document.removeEventListener("visibilitychange", this._refreshWhileVisible);
+    window.removeEventListener("pageshow", this._refreshWhileVisible);
+    this._disconnectChanges();
+    for (const timer of this._refreshTimers.values()) clearTimeout(timer);
+    this._refreshTimers.clear();
   }
 
   async firstUpdated(_changedProps: PropertyValues): Promise<void> {
+    this._bindChangeConnection();
     try {
-      await this._loadSettings();
-      try {
-        const mod = await import("../store/planner-store");
-        this._store = new mod.PlannerStore(this.hass);
-        await this._store.load();
-        this._syncFromStore();
-        // PlannerStore has its own subscription — no need for a second one.
-        // It calls refresh() internally on changes; we just re-sync on updates.
-      } catch {
-        await this._loadViaWebSocket();
-        // No PlannerStore — use our own per-entity subscription.
-        this._subscribeToChanges();
-      }
-    } catch (err) {
-      console.error("[Calee] Failed to initialise panel:", err);
+      await Promise.all([this._loadSettings(), this._loadViaWebSocket()]);
     } finally {
       this._loading = false;
+      this._refreshWhileVisible();
     }
   }
 
   updated(changedProps: PropertyValues): void {
-    if (changedProps.has("hass") && this._store) {
-      this._store.hass = this.hass;
-    }
+    if (changedProps.has("hass")) this._bindChangeConnection();
     if (changedProps.has("_currentView") || changedProps.has("_currentDate")) {
       if (!this._loading) {
         this._loadEvents();
@@ -309,22 +309,6 @@ export class CaleePanel extends LitElement {
   }
 
   // ── Data Loading ─────────────────────────────────────────────────
-
-  private _syncFromStore(): void {
-    if (!this._store) return;
-    const store = this._store as any;
-    this._rawCalendars = store.calendars ?? [];
-    this._calendars = this._rawCalendars.map((c: PlannerCalendar) => ({
-      id: c.id, name: c.name, color: c.color, visible: true,
-    }));
-    this._lists = store.lists ?? [];
-    this._events = store.events ?? [];
-    this._tasks = store.tasks ?? [];
-    this._templates = store.templates ?? [];
-    this._presets = store.presets ?? [];
-    this._routines = store.routines ?? [];
-    this._tasksLoaded = true;
-  }
 
   private async _loadViaWebSocket(): Promise<void> {
     if (!this.hass) return;
@@ -398,10 +382,26 @@ export class CaleePanel extends LitElement {
 
   private async _loadTasks(): Promise<void> {
     if (!this.hass) return;
+    const request = ++this._taskLoad;
     try {
-      this._tasks = (await this.hass.callWS({ type: "calee/tasks" })) ?? [];
-      this._tasksLoaded = true;
-    } catch { /* silently handle */ }
+      const tasks = await this.hass.callWS({ type: "calee/tasks" }) as PlannerTask[];
+      if (request === this._taskLoad) {
+        this._tasks = tasks ?? [];
+        this._tasksLoaded = true;
+      }
+    } catch { /* Keep the last good snapshot while disconnected. */ }
+  }
+
+  private _applyTask(task: PlannerTask, refresh = true): void {
+    const current = this._tasks.find((item) => item.id === task.id);
+    if (!current || current.version <= task.version) {
+      this._tasks = current
+        ? this._tasks.map((item) => item.id === task.id ? task : item)
+        : [...this._tasks, task];
+    }
+    // Supersede reads that started before this write and reconcile other edits.
+    if (refresh) void this._loadTasks();
+    else this._taskLoad++;
   }
 
   private _getViewRange(): { start: string; end: string } {
@@ -440,14 +440,36 @@ export class CaleePanel extends LitElement {
     };
   }
 
-  private async _subscribeToChanges(): Promise<void> {
-    if (!this.hass?.connection) return;
-    try {
-      this._unsubscribe = await this.hass.connection.subscribeMessage(
-        (event: any) => { this._onSubscriptionEvent(event); },
-        { type: "calee/subscribe" },
-      );
-    } catch { /* subscription may not be available */ }
+  private _disconnectChanges(): void {
+    this._subscriptionEpoch++;
+    this._unsubscribe?.();
+    this._unsubscribe = undefined;
+    this._changeConnection?.removeEventListener?.("ready", this._refreshWhileVisible);
+    this._changeConnection = undefined;
+  }
+
+  private _bindChangeConnection(): void {
+    const connection: HomeAssistant["connection"] | undefined = this.hass?.connection;
+    if (!this.isConnected || connection === this._changeConnection) return;
+    this._disconnectChanges();
+    if (!connection) return;
+
+    this._changeConnection = connection;
+    connection.addEventListener?.("ready", this._refreshWhileVisible);
+    const epoch = this._subscriptionEpoch;
+    void connection.subscribeMessage(
+      (event) => {
+        if (epoch === this._subscriptionEpoch) this._onSubscriptionEvent(event);
+      },
+      { type: "calee/subscribe" },
+    ).then((unsubscribe) => {
+      if (epoch === this._subscriptionEpoch) {
+        this._unsubscribe = unsubscribe;
+        this._refreshWhileVisible();
+      } else {
+        unsubscribe();
+      }
+    }).catch((error) => console.warn("Calee could not subscribe to planner changes", error));
   }
 
   /** Per-resource-type debounce timers to avoid redundant reloads. */
@@ -798,6 +820,17 @@ export class CaleePanel extends LitElement {
       position: relative;
     }
 
+    .shopping-body {
+      height: calc(100vh - 45px);
+      height: calc(100dvh - 45px);
+      flex: 0 1 auto;
+    }
+
+    :host([narrow]) .shopping-body {
+      height: calc(100vh - 97px - env(safe-area-inset-bottom, 0px));
+      height: calc(100dvh - 97px - env(safe-area-inset-bottom, 0px));
+    }
+
     .main {
       flex: 1;
       min-width: 0;
@@ -938,7 +971,7 @@ export class CaleePanel extends LitElement {
         <div class="spacer"></div>
       </div>
 
-      <div class="body">
+      <div class="body ${this._currentView === "shopping" ? "shopping-body" : ""}">
         <calee-left-rail
           .activeView=${this._currentView}
           .calendars=${this._calendars}
@@ -963,6 +996,8 @@ export class CaleePanel extends LitElement {
           @task-uncomplete=${this._onTaskUncomplete}
           @task-delete=${this._onTaskDelete}
           @task-quick-add=${this._onTaskQuickAdd}
+          @shopping-add=${this._onShoppingAdd}
+          @add-groceries=${this._onQuickAddShopping}
           @task-update=${this._onTaskUpdate}
           @task-edit-open=${this._onTaskEditOpen}
           @task-reorder=${this._onTaskReorder}
@@ -1123,12 +1158,9 @@ export class CaleePanel extends LitElement {
           .calendars=${this._calendarMap}
           .lists=${this._lists}
           .routines=${this._routines}
-          .presets=${this._presets}
           .enabledCalendarIds=${this._enabledIds}
           .currentDate=${this._currentDate}
           ?narrow=${this.narrow}
-          .currency=${this._settingsCurrency}
-          .budget=${this._settingsBudget}
           .weekStart=${this._settingsWeekStart}
         ></calee-home-page>`;
 
@@ -1352,21 +1384,35 @@ export class CaleePanel extends LitElement {
   }
 
   private async _onTaskComplete(e: CustomEvent<{ taskId: string }>): Promise<void> {
+    const task = this._tasks.find((item) => item.id === e.detail.taskId);
     try {
-      await this.hass.callWS({ type: "calee/complete_task", task_id: e.detail.taskId });
-      this._tasks = this._tasks.map((t) =>
-        t.id === e.detail.taskId ? { ...t, completed: true } : t,
-      );
-    } catch (err) { console.error("Failed to complete task:", err); }
+      const updated = await this.hass.callWS({ type: "calee/complete_task", task_id: e.detail.taskId }) as PlannerTask;
+      this._applyTask(updated);
+      if (task && this._currentView === "shopping") {
+        this._undoAction = { type: "complete", taskId: task.id, version: updated.version };
+        this.shadowRoot?.querySelector("calee-undo-snackbar")?.show(`Bought ${task.title}`);
+      }
+    } catch (err) {
+      if (this._currentView === "shopping") this._shoppingToast = "Couldn't check off this item. Try again.";
+      console.error("Failed to complete task:", err);
+    }
+  }
+
+  private async _setTaskUncomplete(taskId: string, version?: number): Promise<void> {
+    const updated = await this.hass.callWS({
+      type: "calee/uncomplete_task", task_id: taskId,
+      ...(version === undefined ? {} : { version }),
+    }) as PlannerTask;
+    this._applyTask(updated);
   }
 
   private async _onTaskUncomplete(e: CustomEvent<{ taskId: string }>): Promise<void> {
     try {
-      await this.hass.callWS({ type: "calee/uncomplete_task", task_id: e.detail.taskId });
-      this._tasks = this._tasks.map((t) =>
-        t.id === e.detail.taskId ? { ...t, completed: false } : t,
-      );
-    } catch (err) { console.error("Failed to uncomplete task:", err); }
+      await this._setTaskUncomplete(e.detail.taskId);
+    } catch (err) {
+      if (this._currentView === "shopping") this._shoppingToast = "Couldn't restore this item. Try again.";
+      console.error("Failed to uncomplete task:", err);
+    }
   }
 
   private async _onTaskDelete(e: CustomEvent<{ taskId: string; title?: string }>): Promise<void> {
@@ -1374,8 +1420,9 @@ export class CaleePanel extends LitElement {
     try {
       await this.hass.callWS({ type: "calee/delete_task", task_id: taskId });
       this._tasks = this._tasks.filter((t) => t.id !== taskId);
+      void this._loadTasks();
       // Show undo snackbar
-      this._undoAction = { type: "delete", taskId, title: title ?? "Task" };
+      this._undoAction = { type: "delete", taskId };
       const snackbar = this.shadowRoot?.querySelector("calee-undo-snackbar") as any;
       snackbar?.show(`"${title ?? "Task"}" deleted`);
     } catch (err) { console.error("Failed to delete task:", err); }
@@ -1416,21 +1463,22 @@ export class CaleePanel extends LitElement {
   }
 
   private async _onUndoAction(): Promise<void> {
-    if (!this._undoAction) return;
-    if (this._undoAction.type === "delete") {
-      try {
-        const restored = await this.hass.callWS({
-          type: "calee/restore_task",
-          task_id: this._undoAction.taskId,
-        });
-        if (restored) {
-          this._tasks = [...this._tasks, restored as PlannerTask];
-        }
-      } catch (err) {
-        console.error("Failed to undo delete:", err);
-      }
-    }
+    const action = this._undoAction;
     this._undoAction = null;
+    if (!action) return;
+    try {
+      if (action.type === "complete") {
+        await this._setTaskUncomplete(action.taskId, action.version);
+      } else {
+        const restored = await this.hass.callWS({
+          type: "calee/restore_task", task_id: action.taskId,
+        }) as PlannerTask;
+        this._applyTask(restored);
+      }
+    } catch (err) {
+      if (this._currentView === "shopping") this._shoppingToast = "Couldn't undo this change. Try again.";
+      console.error("Failed to undo task change:", err);
+    }
   }
 
   private async _onTaskPriceUpdate(
@@ -1439,7 +1487,7 @@ export class CaleePanel extends LitElement {
     const { taskId, price, version } = e.detail;
     try {
       const updated = await this.hass.callWS({ type: "calee/update_task", task_id: taskId, version, price });
-      if (updated) this._tasks = this._tasks.map((t) => t.id === taskId ? (updated as PlannerTask) : t);
+      if (updated) this._applyTask(updated as PlannerTask);
     } catch (err) { console.error("Failed to update task price:", err); }
   }
 
@@ -1449,7 +1497,7 @@ export class CaleePanel extends LitElement {
     const { taskId, quantity, version } = e.detail;
     try {
       const updated = await this.hass.callWS({ type: "calee/update_task", task_id: taskId, version, quantity });
-      if (updated) this._tasks = this._tasks.map((t) => t.id === taskId ? (updated as PlannerTask) : t);
+      if (updated) this._applyTask(updated as PlannerTask);
     } catch (err) { console.error("Failed to update task quantity:", err); }
   }
 
@@ -1459,8 +1507,32 @@ export class CaleePanel extends LitElement {
     const { taskId, unit, version } = e.detail;
     try {
       const updated = await this.hass.callWS({ type: "calee/update_task", task_id: taskId, version, unit });
-      if (updated) this._tasks = this._tasks.map((t) => t.id === taskId ? (updated as PlannerTask) : t);
+      if (updated) this._applyTask(updated as PlannerTask);
     } catch (err) { console.error("Failed to update task unit:", err); }
+  }
+
+  private async _onShoppingAdd(e: CustomEvent<ShoppingAddRequest>): Promise<void> {
+    const listId = this._lists.find((list) => list.list_type === "shopping")?.id ?? "shopping";
+    const result = { tasks: [] as PlannerTask[], failed: [] as string[] };
+    for (const item of e.detail.items) {
+      try {
+        const task = await this.hass.callWS({
+          type: "calee/create_task",
+          list_id: listId,
+          title: item.title,
+          ...(item.category ? { category: item.category } : {}),
+          ...(item.note ? { note: item.note } : {}),
+          merge_existing: item.addOneMore ?? false,
+          use_previous: !item.addOneMore,
+        }) as PlannerTask;
+        result.tasks.push(task);
+        this._applyTask(task, false);
+      } catch {
+        result.failed.push(item.title);
+      }
+    }
+    if (result.tasks.length) void this._loadTasks();
+    e.detail.done(result);
   }
 
   private async _onTaskQuickAdd(e: CustomEvent<{ title: string; category?: string; due?: string; recurrence_rule?: string; note?: string }>): Promise<void> {
@@ -1478,13 +1550,7 @@ export class CaleePanel extends LitElement {
     try {
       const newTask = (await this.hass.callWS(wsMsg)) as PlannerTask | null;
       if (newTask) {
-        if (newTask.merged) {
-          this._tasks = this._tasks.map((t) => t.id === newTask.id ? newTask : t);
-          const qty = newTask.quantity ?? 1;
-          this._shoppingToast = `${newTask.title} \u2014 quantity updated to ${qty % 1 === 0 ? qty.toFixed(0) : qty}`;
-        } else {
-          this._tasks = [...this._tasks, newTask];
-        }
+        this._applyTask(newTask);
       }
     } catch (err) { console.error("Failed to create task:", err); }
   }
@@ -1502,7 +1568,7 @@ export class CaleePanel extends LitElement {
 
     try {
       const updated = await this.hass.callWS(wsMsg);
-      if (updated) this._tasks = this._tasks.map((t) => t.id === e.detail.taskId ? (updated as PlannerTask) : t);
+      if (updated) this._applyTask(updated as PlannerTask);
     } catch (err) { console.error("Failed to update task:", err); }
   }
 
@@ -1512,13 +1578,7 @@ export class CaleePanel extends LitElement {
         type: "calee/add_from_preset", preset_id: e.detail.presetId,
       })) as PlannerTask | null;
       if (result) {
-        if (result.merged) {
-          this._tasks = this._tasks.map((t) => t.id === result.id ? result : t);
-          const qty = result.quantity ?? 1;
-          this._shoppingToast = `${result.title} \u2014 quantity updated to ${qty % 1 === 0 ? qty.toFixed(0) : qty}`;
-        } else {
-          this._tasks = [...this._tasks, result];
-        }
+        this._applyTask(result);
       }
     } catch (err) { console.error("Failed to add from preset:", err); }
   }
@@ -1550,7 +1610,7 @@ export class CaleePanel extends LitElement {
     try {
       const newTask = await this.hass.callWS({ type: "calee/create_task", list_id: listId, title: "New task", due: e.detail.date });
       if (newTask) {
-        this._tasks = [...this._tasks, newTask as PlannerTask];
+        this._applyTask(newTask as PlannerTask);
         window.location.hash = `#/tasks/${(newTask as PlannerTask).id}`;
       } else {
         this._navigate("tasks");
@@ -1558,15 +1618,11 @@ export class CaleePanel extends LitElement {
     } catch (err) { console.error("Failed to create task:", err); }
   }
 
-  private async _onQuickAddShopping(_e: CustomEvent<{ date: string }>): Promise<void> {
-    if (!this._tasksLoaded) await this._loadTasks();
-    const shoppingList = this._lists.find((l) => l.list_type === "shopping");
-    const listId = shoppingList?.id ?? "shopping";
-    try {
-      const newTask = await this.hass.callWS({ type: "calee/create_task", list_id: listId, title: "New item" });
-      if (newTask) this._tasks = [...this._tasks, newTask as PlannerTask];
-      this._navigate("shopping");
-    } catch (err) { console.error("Failed to create shopping item:", err); }
+  private async _onQuickAddShopping(): Promise<void> {
+    this._showTemplatePicker = false;
+    this._navigate("shopping");
+    await this.updateComplete;
+    await this.shadowRoot?.querySelector("calee-shopping-page")?.focusQuickAdd();
   }
 
   private async _onTemplateSelect(e: CustomEvent<{ templateId: string; date: string }>): Promise<void> {
