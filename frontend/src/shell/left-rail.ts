@@ -6,6 +6,7 @@
  */
 
 import { LitElement, html, css, nothing } from "lit";
+import { iconMotionStyles } from "../styles/icon-motion.js";
 import { customElement, property, state } from "lit/decorators.js";
 import type { ViewType, MoreSubView } from "../store/types.js";
 import type { PlannerCalendar, PlannerEvent, Routine, Conflict } from "../store/types.js";
@@ -88,7 +89,7 @@ export class CaleeLeftRail extends LitElement {
     );
   }
 
-  static styles = css`
+  static styles = [iconMotionStyles, css`
     :host {
       display: flex;
       flex-direction: column;
@@ -248,24 +249,24 @@ export class CaleeLeftRail extends LitElement {
     :host(:not([expanded])) .divider {
       margin: 8px 6px;
     }
-  `;
+  `];
 
   render() {
     return html`
       <!-- Main navigation -->
       <div class="section">
-        <button class="nav-item" ?active=${this.activeView === "home"}
+        <button class="nav-item" ?active=${this.activeView === "home"} aria-current=${this.activeView === "home" ? "page" : "false"} aria-label="Home"
           @click=${() => this._navigate("home")}>
-          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+          <svg data-motion-icon="home" aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
             <path d="M3 9l9-7 9 7v11a2 2 0 01-2 2H5a2 2 0 01-2-2z"></path>
             <polyline points="9 22 9 12 15 12 15 22"></polyline>
           </svg>
           <span class="nav-label">Home</span>
         </button>
 
-        <button class="nav-item" ?active=${this.activeView === "calendar"}
+        <button class="nav-item" ?active=${this.activeView === "calendar"} aria-current=${this.activeView === "calendar" ? "page" : "false"} aria-label="Calendar"
           @click=${() => this._navigate("calendar")}>
-          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+          <svg data-motion-icon="calendar" aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
             <rect x="3" y="4" width="18" height="18" rx="2" ry="2"></rect>
             <line x1="16" y1="2" x2="16" y2="6"></line>
             <line x1="8" y1="2" x2="8" y2="6"></line>
@@ -274,18 +275,18 @@ export class CaleeLeftRail extends LitElement {
           <span class="nav-label">Calendar</span>
         </button>
 
-        <button class="nav-item" ?active=${this.activeView === "tasks"}
+        <button class="nav-item" ?active=${this.activeView === "tasks"} aria-current=${this.activeView === "tasks" ? "page" : "false"} aria-label="Tasks"
           @click=${() => this._navigate("tasks")}>
-          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+          <svg data-motion-icon="check" aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
             <path d="M9 11l3 3L22 4"></path>
             <path d="M21 12v7a2 2 0 01-2 2H5a2 2 0 01-2-2V5a2 2 0 012-2h11"></path>
           </svg>
           <span class="nav-label">Tasks</span>
         </button>
 
-        <button class="nav-item" ?active=${this.activeView === "shopping"}
+        <button class="nav-item" ?active=${this.activeView === "shopping"} aria-current=${this.activeView === "shopping" ? "page" : "false"} aria-label="Shopping"
           @click=${() => this._navigate("shopping")}>
-          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+          <svg data-motion-icon="cart" aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
             <circle cx="9" cy="21" r="1"></circle>
             <circle cx="20" cy="21" r="1"></circle>
             <path d="M1 1h4l2.68 13.39a2 2 0 002 1.61h9.72a2 2 0 002-1.61L23 6H6"></path>
@@ -329,7 +330,7 @@ export class CaleeLeftRail extends LitElement {
         ${this._routinesOpen ? this.routines.map(
           (r) => html`
             <button class="nav-item nav-item-muted" @click=${() => this._executeRoutine(r.id)} title="${r.description || `Run ${r.name}`}">
-              <span style="font-size:16px;width:20px;text-align:center;flex-shrink:0;">${r.emoji || "\u26A1"}</span>
+              <span data-motion-icon="turn" aria-hidden="true" style="font-size:16px;width:20px;text-align:center;flex-shrink:0;">${r.emoji || "\u26A1"}</span>
               <span class="nav-label">${r.name}</span>
             </button>
           `,
@@ -346,8 +347,8 @@ export class CaleeLeftRail extends LitElement {
           More
         </div>
         ${this._moreOpen ? html`
-          <button class="nav-item nav-item-muted" @click=${() => this._openMore("year")}>
-            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+          <button aria-label="Year" class="nav-item nav-item-muted" @click=${() => this._openMore("year")}>
+            <svg data-motion-icon="calendar" aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
               <rect x="3" y="4" width="18" height="18" rx="2" ry="2"></rect>
               <line x1="3" y1="10" x2="21" y2="10"></line>
               <line x1="3" y1="16" x2="21" y2="16"></line>
@@ -356,29 +357,29 @@ export class CaleeLeftRail extends LitElement {
             </svg>
             <span class="nav-label">Year</span>
           </button>
-          <button class="nav-item nav-item-muted" @click=${() => this._openMore("smart")}>
-            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+          <button aria-label="Smart views" class="nav-item nav-item-muted" @click=${() => this._openMore("smart")}>
+            <svg data-motion-icon="turn" aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
               <circle cx="12" cy="12" r="10"></circle>
               <polyline points="12 6 12 12 16 14"></polyline>
             </svg>
             <span class="nav-label">Smart Views</span>
           </button>
-          <button class="nav-item nav-item-muted" @click=${() => this._openMore("data-center")}>
-            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+          <button aria-label="Data center" class="nav-item nav-item-muted" @click=${() => this._openMore("data-center")}>
+            <svg data-motion-icon="rise" aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
               <ellipse cx="12" cy="5" rx="9" ry="3"></ellipse>
               <path d="M21 12c0 1.66-4 3-9 3s-9-1.34-9-3"></path>
               <path d="M3 5v14c0 1.66 4 3 9 3s9-1.34 9-3V5"></path>
             </svg>
             <span class="nav-label">Data Center</span>
           </button>
-          <button class="nav-item nav-item-muted" @click=${() => this._openMore("activity")}>
-            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+          <button aria-label="Activity" class="nav-item nav-item-muted" @click=${() => this._openMore("activity")}>
+            <svg data-motion-icon="rise" aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
               <polyline points="22 12 18 12 15 21 9 3 6 12 2 12"></polyline>
             </svg>
             <span class="nav-label">Activity</span>
           </button>
-          <button class="nav-item nav-item-muted" @click=${() => this._openMore("deleted")}>
-            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+          <button aria-label="Recently deleted" class="nav-item nav-item-muted" @click=${() => this._openMore("deleted")}>
+            <svg data-motion-icon="back" aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
               <polyline points="3 6 5 6 21 6"></polyline>
               <path d="M19 6v14a2 2 0 01-2 2H7a2 2 0 01-2-2V6m3 0V4a2 2 0 012-2h4a2 2 0 012 2v2"></path>
             </svg>
@@ -386,7 +387,7 @@ export class CaleeLeftRail extends LitElement {
           </button>
           ${this.conflicts.length > 0 ? html`
             <div style="display:flex;align-items:center;gap:8px;padding:6px 8px;">
-              <svg viewBox="0 0 24 24" fill="none" stroke="var(--warning-color,#ff9800)" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" style="width:16px;height:16px;flex-shrink:0;">
+              <svg data-motion-icon="check" aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="var(--warning-color,#ff9800)" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" style="width:16px;height:16px;flex-shrink:0;">
                 <path d="M10.29 3.86L1.82 18a2 2 0 001.71 3h16.94a2 2 0 001.71-3L13.71 3.86a2 2 0 00-3.42 0z"></path>
                 <line x1="12" y1="9" x2="12" y2="13"></line>
                 <line x1="12" y1="17" x2="12.01" y2="17"></line>
@@ -396,8 +397,8 @@ export class CaleeLeftRail extends LitElement {
           ` : nothing}
         ` : nothing}
 
-        <button class="nav-item nav-item-muted" @click=${this._openSettings}>
-          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+        <button class="nav-item nav-item-muted" aria-label="Settings" @click=${this._openSettings}>
+          <svg data-motion-icon="turn" aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
             <circle cx="12" cy="12" r="3"></circle>
             <path d="M19.4 15a1.65 1.65 0 00.33 1.82l.06.06a2 2 0 010 2.83 2 2 0 01-2.83 0l-.06-.06a1.65 1.65 0 00-1.82-.33 1.65 1.65 0 00-1 1.51V21a2 2 0 01-2 2 2 2 0 01-2-2v-.09A1.65 1.65 0 009 19.4a1.65 1.65 0 00-1.82.33l-.06.06a2 2 0 01-2.83 0 2 2 0 010-2.83l.06-.06A1.65 1.65 0 004.68 15a1.65 1.65 0 00-1.51-1H3a2 2 0 01-2-2 2 2 0 012-2h.09A1.65 1.65 0 004.6 9a1.65 1.65 0 00-.33-1.82l-.06-.06a2 2 0 010-2.83 2 2 0 012.83 0l.06.06A1.65 1.65 0 009 4.68a1.65 1.65 0 001-1.51V3a2 2 0 012-2 2 2 0 012 2v.09a1.65 1.65 0 001 1.51 1.65 1.65 0 001.82-.33l.06-.06a2 2 0 012.83 0 2 2 0 010 2.83l-.06.06A1.65 1.65 0 0019.32 9a1.65 1.65 0 001.51 1H21a2 2 0 012 2 2 2 0 01-2 2h-.09a1.65 1.65 0 00-1.51 1z"></path>
           </svg>

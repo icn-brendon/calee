@@ -1,4 +1,5 @@
 import { LitElement, html, css, nothing, type PropertyValues } from "lit";
+import { iconMotionStyles } from "../styles/icon-motion.js";
 import { customElement, property, state } from "lit/decorators.js";
 import type { PlannerEvent, PlannerCalendar, PlannerTask, ShiftTemplate, Conflict } from "../store/types.js";
 
@@ -270,13 +271,13 @@ export class CaleeMonthView extends LitElement {
 
     return html`
       <div
-        class="event-chip"
+        data-motion-trigger class="event-chip"
         style="--chip-color: ${color}"
         title="${ev.title}"
         @click=${(e: MouseEvent) => this._onEventClick(e, ev.id)}
       >
-        ${tplEmoji ? html`<span class="chip-emoji">${tplEmoji}</span>` : nothing}
-        ${isRecurring ? html`<span class="chip-recur" title="Recurring">&#x1F501;</span>` : nothing}
+        ${tplEmoji ? html`<span data-motion-icon class="chip-emoji">${tplEmoji}</span>` : nothing}
+        ${isRecurring ? html`<span data-motion-icon class="chip-recur" title="Recurring">&#x1F501;</span>` : nothing}
         ${timeStr ? html`<span class="chip-time">${timeStr}</span>` : nothing}
         <span class="chip-title">${ev.title}</span>
       </div>
@@ -304,7 +305,7 @@ export class CaleeMonthView extends LitElement {
       <div class=${classes.join(" ")} @click=${() => this._onCellClick(day.key)}>
         <div style="display:flex;align-items:center;gap:4px;">
           <span class="date-number">${day.date.getDate()}</span>
-          ${dayHasConflict ? html`<span class="conflict-badge" title="Schedule conflict">!</span>` : nothing}
+          ${dayHasConflict ? html`<span class="conflict-badge" data-motion-icon data-motion-enter title="Schedule conflict">!</span>` : nothing}
         </div>
         <div class="events">
           ${dayEvents
@@ -333,7 +334,7 @@ export class CaleeMonthView extends LitElement {
 
   // ── Styles ───────────────────────────────────────────────────────────
 
-  static styles = css`
+  static styles = [iconMotionStyles, css`
     :host {
       display: block;
       min-width: 0;
@@ -613,7 +614,7 @@ export class CaleeMonthView extends LitElement {
         display: none;
       }
     }
-  `;
+  `];
 }
 
 declare global {

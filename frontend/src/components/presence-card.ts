@@ -57,6 +57,15 @@ export class CaleePresenceCard extends LitElement {
     .state { display: flex; align-items: center; gap: 6px; font-size: 12px; color: var(--secondary-text-color, #58645e); }
     .dot { width: 7px; height: 7px; border-radius: 50%; background: currentColor; }
     .home .dot { background: var(--success-color, #17835f); box-shadow: 0 0 7px color-mix(in srgb, var(--success-color, #17835f) 55%, transparent); }
+    @media (prefers-reduced-motion: no-preference) {
+      .home .dot { animation: presence-arrive 480ms ease-out; }
+      @keyframes presence-arrive {
+        45% {
+          scale: 1.45;
+          box-shadow: 0 0 12px var(--success-color, #17835f);
+        }
+      }
+    }
     .unknown .dot { background: var(--warning-color, #c9841a); }
     .empty { margin: 0; font-size: 13px; color: var(--secondary-text-color, #58645e); }
   `;

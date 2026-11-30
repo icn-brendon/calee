@@ -2,6 +2,18 @@
 
 All notable changes to Calee are documented here.
 
+## 2026.11.3
+
+### Added
+
+- Navigation, calendar, shopping, and to-do icons move and glow in response to taps, focus, and state changes. The animations respect the system Reduce Motion setting.
+- The Home presence dot pulses briefly when someone arrives. Recipe favourites and task completion have animated confirmation.
+
+### Fixed
+
+- Week view on iPhone-size screens uses a single vertical scroll area and keeps the bottom navigation reachable. Crowded all-day events leave room for the hourly timeline.
+- Week navigation uses the browser's local date so Today opens on the right day around midnight.
+
 ## 2026.11.2
 
 ### Added

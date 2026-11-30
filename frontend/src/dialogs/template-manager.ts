@@ -11,6 +11,7 @@
  */
 
 import { LitElement, html, css, nothing } from "lit";
+import { iconMotionStyles } from "../styles/icon-motion.js";
 import { customElement, property, state } from "lit/decorators.js";
 import type { ShiftTemplate } from "../store/types.js";
 import type { PlannerCalendar } from "../store/types.js";
@@ -40,7 +41,7 @@ export class CaleeTemplateManager extends LitElement {
   @state() private _confirmDeleteId: string | null = null;
   @state() private _saving = false;
 
-  static styles = css`
+  static styles = [iconMotionStyles, css`
     :host {
       display: none;
     }
@@ -59,10 +60,6 @@ export class CaleeTemplateManager extends LitElement {
       align-items: center;
       justify-content: center;
       padding: 16px;
-      animation: fadeIn 0.15s ease;
-    }
-    @keyframes fadeIn {
-      from { opacity: 0; }
     }
 
     /* ── Dialog card ─────────────────────────────────────────────── */
@@ -76,10 +73,6 @@ export class CaleeTemplateManager extends LitElement {
       max-height: 80vh;
       overflow-y: auto;
       box-shadow: 0 8px 32px rgba(0, 0, 0, 0.18);
-      animation: scaleIn 0.2s ease;
-    }
-    @keyframes scaleIn {
-      from { transform: scale(0.96); opacity: 0; }
     }
 
     .dialog-title {
@@ -431,7 +424,7 @@ export class CaleeTemplateManager extends LitElement {
         gap: 0;
       }
     }
-  `;
+  `];
 
   /* ── Actions ────────────────────────────────────────────────────── */
 
@@ -592,8 +585,8 @@ export class CaleeTemplateManager extends LitElement {
     if (!this.open) return nothing;
 
     return html`
-      <div class="backdrop" @click=${this._onBackdropClick}>
-        <div class="dialog" @click=${(e: Event) => e.stopPropagation()}>
+      <div data-motion-backdrop class="backdrop" @click=${this._onBackdropClick}>
+        <div data-motion-surface class="dialog" @click=${(e: Event) => e.stopPropagation()}>
           <h3 class="dialog-title">Manage Templates</h3>
           <p class="dialog-subtitle">Add, edit, or remove shift templates</p>
 
@@ -630,7 +623,7 @@ export class CaleeTemplateManager extends LitElement {
         <div class="template-row">
           <span class="tpl-color-dot" style="background:${t.color}"></span>
           <div class="tpl-info">
-            <div class="tpl-name">${t.emoji ? html`${t.emoji} ` : nothing}${t.name}</div>
+            <div class="tpl-name">${t.emoji ? html`<span data-motion-icon aria-hidden="true">${t.emoji}</span> ` : nothing}${t.name}</div>
             <div class="tpl-time">
               ${formatTimeRange(t.start_time, t.end_time)}
               ${overnight ? html`<span class="overnight-badge">Overnight</span>` : nothing}

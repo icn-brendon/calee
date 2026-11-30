@@ -4,6 +4,7 @@
  */
 
 import { LitElement, html, css, nothing } from "lit";
+import { iconMotionStyles } from "../styles/icon-motion.js";
 import { customElement, property, state } from "lit/decorators.js";
 import type { Routine, ShiftTemplate } from "../store/types.js";
 
@@ -20,7 +21,7 @@ export class CaleeRoutineManager extends LitElement {
   @state() private _isNew = false;
   @state() private _confirmDeleteId: string | null = null;
 
-  static styles = css`
+  static styles = [iconMotionStyles, css`
     :host {
       display: none;
     }
@@ -415,17 +416,17 @@ export class CaleeRoutineManager extends LitElement {
       color: var(--secondary-text-color, #757575);
       font-size: 14px;
     }
-  `;
+  `];
 
   render() {
     if (!this.open) return nothing;
 
     return html`
       <div class="overlay" @click=${this._onOverlayClick}>
-        <div class="dialog" @click=${(e: Event) => e.stopPropagation()}>
+        <div data-motion-surface class="dialog" @click=${(e: Event) => e.stopPropagation()}>
           <div class="dialog-header">
             <span class="dialog-title">Routines</span>
-            <button class="close-btn" @click=${this._close}>\u2715</button>
+            <button class="close-btn" aria-label="Close routines" @click=${this._close}><span data-motion-icon>\u2715</span></button>
           </div>
 
           ${this.routines.length === 0 && !this._editingRoutine
@@ -434,7 +435,7 @@ export class CaleeRoutineManager extends LitElement {
 
           ${this.routines.map((r) => html`
             <div class="routine-row">
-              <span class="routine-emoji">${r.emoji || "\u26A1"}</span>
+              <span data-motion-icon class="routine-emoji">${r.emoji || "\u26A1"}</span>
               <div class="routine-info">
                 <div class="routine-name">${r.name}</div>
                 ${r.description
@@ -442,8 +443,8 @@ export class CaleeRoutineManager extends LitElement {
                   : nothing}
               </div>
               <div class="routine-actions">
-                <button class="icon-btn" @click=${() => this._editRoutine(r)} title="Edit">\u270E</button>
-                <button class="icon-btn" @click=${() => { this._confirmDeleteId = r.id; }} title="Delete">\u2715</button>
+                <button class="icon-btn" @click=${() => this._editRoutine(r)} title="Edit"><span data-motion-icon>\u270E</span></button>
+                <button class="icon-btn" @click=${() => { this._confirmDeleteId = r.id; }} title="Delete"><span data-motion-icon>\u2715</span></button>
               </div>
             </div>
           `)}
@@ -568,7 +569,7 @@ export class CaleeRoutineManager extends LitElement {
             <button class="inline-remove-btn" @click=${() => {
               const newTasks = tasks.filter((_, i) => i !== idx);
               this._editingRoutine = { ...r, tasks: newTasks };
-            }}>\u2715</button>
+            }}><span data-motion-icon>\u2715</span></button>
           </div>
         `)}
         <button class="inline-add-btn" @click=${() => {
@@ -632,7 +633,7 @@ export class CaleeRoutineManager extends LitElement {
             <button class="inline-remove-btn" @click=${() => {
               const newItems = items.filter((_, i) => i !== idx);
               this._editingRoutine = { ...r, shopping_items: newItems };
-            }}>\u2715</button>
+            }}><span data-motion-icon>\u2715</span></button>
           </div>
         `)}
         <button class="inline-add-btn" @click=${() => {

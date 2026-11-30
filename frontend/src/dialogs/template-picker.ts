@@ -15,6 +15,7 @@
  */
 
 import { LitElement, html, css, nothing, type PropertyValues } from "lit";
+import { iconMotionStyles } from "../styles/icon-motion.js";
 import { customElement, property, state } from "lit/decorators.js";
 import type { ShiftTemplate } from "../store/types.js";
 
@@ -69,7 +70,7 @@ export class CaleeTemplatePicker extends LitElement {
   @state() private _step: "choose" | "shifts" = "choose";
   @state() private _datePill: "today" | "tomorrow" | "custom" = "today";
 
-  static styles = css`
+  static styles = [iconMotionStyles, css`
     :host {
       display: none;
     }
@@ -87,10 +88,6 @@ export class CaleeTemplatePicker extends LitElement {
       display: flex;
       align-items: flex-end;
       justify-content: center;
-      animation: fadeIn 0.15s ease;
-    }
-    @keyframes fadeIn {
-      from { opacity: 0; }
     }
 
     /* ── Sheet — bottom-sheet on mobile, centered card on desktop ── */
@@ -104,10 +101,6 @@ export class CaleeTemplatePicker extends LitElement {
       max-height: 75vh;
       overflow-y: auto;
       box-shadow: 0 -4px 24px rgba(0, 0, 0, 0.15);
-      animation: slideUp 0.25s ease;
-    }
-    @keyframes slideUp {
-      from { transform: translateY(40px); opacity: 0; }
     }
 
     /* Handle indicator at top of sheet */
@@ -539,7 +532,7 @@ export class CaleeTemplatePicker extends LitElement {
         display: none;
       }
     }
-  `;
+  `];
 
   /* ── Lifecycle ──────────────────────────────────────────────────── */
 
@@ -655,8 +648,8 @@ export class CaleeTemplatePicker extends LitElement {
     if (!this.open) return nothing;
 
     return html`
-      <div class="backdrop" @click=${this._onBackdropClick}>
-        <div class="sheet" role="dialog" aria-label="Pick a shift template">
+      <div data-motion-backdrop class="backdrop" @click=${this._onBackdropClick}>
+        <div data-motion-surface class="sheet" role="dialog" aria-label="Pick a shift template">
           <div class="sheet-handle"></div>
           ${this._step === "choose" ? this._renderChooseStep() : this._renderShiftsStep()}
         </div>
@@ -703,7 +696,7 @@ export class CaleeTemplatePicker extends LitElement {
           class="date-pill"
           ?active=${this._datePill === "custom"}
           @click=${() => this._onPillClick("custom")}
-        >Custom &#x25BE;</button>
+        >Custom <span data-motion-icon="turn" aria-hidden="true">&#x25BE;</span></button>
       </div>
 
       ${this._datePill === "custom" ? html`
@@ -720,19 +713,19 @@ export class CaleeTemplatePicker extends LitElement {
 
       <div class="choose-grid">
         <div class="choose-card" @click=${this._goToShifts}>
-          <span class="choose-emoji">\u{1F3E5}</span>
+          <span data-motion-icon class="choose-emoji">\u{1F3E5}</span>
           <span class="choose-label">Shift</span>
         </div>
         <div class="choose-card" @click=${this._customEvent}>
-          <span class="choose-emoji">\u{1F4C5}</span>
+          <span data-motion-icon class="choose-emoji">\u{1F4C5}</span>
           <span class="choose-label">Event</span>
         </div>
         <div class="choose-card" @click=${this._quickAddTask}>
-          <span class="choose-emoji">\u{2705}</span>
+          <span data-motion-icon class="choose-emoji">\u{2705}</span>
           <span class="choose-label">Task</span>
         </div>
         <div class="choose-card" @click=${this._quickAddShopping}>
-          <span class="choose-emoji">\u{1F6D2}</span>
+          <span data-motion-icon class="choose-emoji">\u{1F6D2}</span>
           <span class="choose-label">Shop</span>
         </div>
       </div>
@@ -752,7 +745,7 @@ export class CaleeTemplatePicker extends LitElement {
   private _renderShiftsStep() {
     return html`
       <div class="back-row">
-        <button class="back-btn" @click=${this._goBack} aria-label="Back">&lsaquo;</button>
+        <button class="back-btn" @click=${this._goBack} aria-label="Back"><span data-motion-icon="back">&lsaquo;</span></button>
         <h3 class="sheet-title" style="margin:0">Shift Templates</h3>
       </div>
       <p class="sheet-subtitle">${formatDateSubtitle(this.selectedDate)}</p>
@@ -784,7 +777,7 @@ export class CaleeTemplatePicker extends LitElement {
       <div class="card" @click=${() => this._select(t)}>
         <!-- Desktop layout -->
         <div class="card-header">
-          ${t.emoji ? html`<span class="card-emoji">${t.emoji}</span>` : nothing}
+          ${t.emoji ? html`<span data-motion-icon class="card-emoji">${t.emoji}</span>` : nothing}
           <span class="card-name">${t.name}</span>
           <span class="card-dot" style="background:${t.color}"></span>
         </div>
@@ -796,7 +789,7 @@ export class CaleeTemplatePicker extends LitElement {
         <!-- Mobile layout -->
         <div class="card-mobile-icon" style="background:${t.color}">
           ${t.emoji
-            ? html`<span class="card-mobile-emoji">${t.emoji}</span>`
+            ? html`<span data-motion-icon class="card-mobile-emoji">${t.emoji}</span>`
             : html`<span class="inner-dot"></span>`}
         </div>
         <div class="card-mobile-body">

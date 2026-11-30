@@ -7,6 +7,7 @@
  */
 
 import { LitElement, html, css, nothing } from "lit";
+import { iconMotionStyles } from "../styles/icon-motion.js";
 import { customElement, property, state } from "lit/decorators.js";
 import type { PlannerTask } from "../store/types.js";
 import { isPast, isToday, formatDue, formatRecurrence } from "../helpers/task-helpers.js";
@@ -28,7 +29,7 @@ export class CaleeTaskItem extends LitElement {
 
   @state() private _swipe: SwipeState = createSwipeState();
 
-  static styles = [swipeStyles, css`
+  static styles = [iconMotionStyles, swipeStyles, css`
     :host {
       display: block;
     }
@@ -248,8 +249,8 @@ export class CaleeTaskItem extends LitElement {
 
     return html`
       <div class="swipe-row-wrapper ${isSwiping ? "swiping" : ""}">
-        <div class="swipe-action-complete" aria-hidden="true">&#10003;</div>
-        <div class="swipe-action-delete" aria-hidden="true">&#128465;</div>
+        <div class="swipe-action-complete" aria-hidden="true"><span data-motion-icon="check">&#10003;</span></div>
+        <div class="swipe-action-delete" aria-hidden="true"><span data-motion-icon>&#128465;</span></div>
 
         <div
           class="swipe-row-inner task-item ${isSwiping ? "dragging" : ""}"
@@ -261,15 +262,15 @@ export class CaleeTaskItem extends LitElement {
           draggable=${this.draggable ? "true" : "false"}
           @dragstart=${(e: DragEvent) => this._onDragStart(e)}
         >
-          ${this.draggable ? html`<span class="drag-handle" aria-label="Drag to reorder">\u2261</span>` : nothing}
+          ${this.draggable ? html`<span data-motion-icon class="drag-handle" aria-label="Drag to reorder">\u2261</span>` : nothing}
 
           <button
             class="task-check"
             aria-label="Complete task"
             @click=${(e: Event) => this._onCheckClick(e)}
           >
-            <svg viewBox="0 0 16 16">
-              <polyline points="3.5,8 6.5,11 12.5,5" />
+            <svg data-motion-icon="check" aria-hidden="true" viewBox="0 0 16 16">
+              <polyline pathLength="1" points="3.5,8 6.5,11 12.5,5" />
             </svg>
           </button>
 
@@ -286,7 +287,7 @@ export class CaleeTaskItem extends LitElement {
                 : nothing}
               ${task.recurrence_rule
                 ? html`<span class="recurrence-badge">
-                    <span class="repeat-icon">&#x1f504;</span>
+                    <span data-motion-icon class="repeat-icon">&#x1f504;</span>
                     ${formatRecurrence(task.recurrence_rule)}
                   </span>`
                 : nothing}

@@ -6,6 +6,7 @@
  */
 
 import { LitElement, html, css, nothing } from "lit";
+import { iconMotionStyles } from "../styles/icon-motion.js";
 import { customElement, property } from "lit/decorators.js";
 import type {
   CalendarSubView,
@@ -22,24 +23,48 @@ import "../views/week-view.js";
 import "../views/month-view.js";
 import "../views/agenda-view.js";
 
+/**
+ * Format a Date as YYYY-MM-DD in local time. toISOString() is UTC, which
+ * lands on the previous day for local midnight in any UTC+ zone and made
+ * Today / Previous / Next drift by a day.
+ */
+function toDateKey(d: Date): string {
+  const m = String(d.getMonth() + 1).padStart(2, "0");
+  const day = String(d.getDate()).padStart(2, "0");
+  return `${d.getFullYear()}-${m}-${day}`;
+}
+
 function todayISO(): string {
-  return new Date().toISOString().slice(0, 10);
+  return toDateKey(new Date());
 }
 
 function addDays(dateStr: string, days: number): string {
   const d = new Date(`${dateStr}T00:00:00`);
   d.setDate(d.getDate() + days);
-  return d.toISOString().slice(0, 10);
+  return toDateKey(d);
 }
 
 function stepMonth(dateStr: string, delta: number): string {
   const d = new Date(`${dateStr}T00:00:00`);
   d.setMonth(d.getMonth() + delta);
-  return d.toISOString().slice(0, 10);
+  return toDateKey(d);
 }
 
-function formatDateLabel(view: CalendarSubView, dateStr: string, weekStartsMonday = true): string {
+function formatDateLabel(
+  view: CalendarSubView,
+  dateStr: string,
+  weekStartsMonday = true,
+  narrow = false,
+): string {
   const d = new Date(`${dateStr}T00:00:00`);
+
+  if (view === "week" && narrow) {
+    // Narrow week shows three days centred on the selected date.
+    const start = new Date(d.getFullYear(), d.getMonth(), d.getDate() - 1);
+    const end = new Date(d.getFullYear(), d.getMonth(), d.getDate() + 1);
+    const fmt: Intl.DateTimeFormatOptions = { month: "short", day: "numeric" };
+    return `${start.toLocaleDateString(undefined, fmt)} – ${end.toLocaleDateString(undefined, fmt)}`;
+  }
 
   if (view === "day") {
     return d.toLocaleDateString(undefined, {
@@ -87,7 +112,7 @@ export class CaleeCalendarPage extends LitElement {
   @property() currentSubview: CalendarSubView = "week";
   @property() currentDate: string = todayISO();
 
-  static styles = css`
+  static styles = [iconMotionStyles, css`
     :host {
       display: flex;
       flex-direction: column;
@@ -242,6 +267,11 @@ export class CaleeCalendarPage extends LitElement {
       min-height: 0;
     }
 
+    /* Agenda has no scroller of its own; the other views do. */
+    .view-area > calee-agenda-view {
+      overflow-y: auto;
+    }
+
     @media (max-width: 767px) {
       .toolbar {
         padding: 8px 10px;
@@ -251,11 +281,34 @@ export class CaleeCalendarPage extends LitElement {
         display: none;
       }
 
-      .date-label {
-        max-width: 120px;
+      /* Second toolbar row: range on the left, stepper on the right. */
+      .date-nav {
+        flex: 1 1 100%;
+        margin-left: 0;
+      }
+
+      .date-nav .date-label {
+        order: -1;
+        flex: 1;
+        min-width: 0;
+        font-size: 15px;
+        font-weight: 600;
+      }
+
+      /* Finger-sized targets for the date stepper. */
+      .nav-btn {
+        min-width: 44px;
+        min-height: 40px;
+        font-size: 22px;
+      }
+
+      .today-btn {
+        min-height: 36px;
+        padding: 3px 14px;
+        font-size: 13px;
       }
     }
-  `;
+  `];
 
   private get _selectedDate(): Date {
     return new Date(`${this.currentDate}T00:00:00`);
@@ -318,9 +371,14 @@ export class CaleeCalendarPage extends LitElement {
     this._setDate(nextDate);
   }
 
-  private _onToday(): void {
+  private async _onToday(): Promise<void> {
     if (this.currentSubview === "agenda") return;
     this._setDate(todayISO());
+    if (this.currentSubview !== "week") return;
+    // Today also means "now": bring the current time back into view, even
+    // when the date itself did not change.
+    await this.updateComplete;
+    this.shadowRoot?.querySelector("calee-week-view")?.scrollToNow();
   }
 
   private _bridgeEvent(e: Event): void {
@@ -339,7 +397,7 @@ export class CaleeCalendarPage extends LitElement {
     const showDateNav = this.currentSubview !== "agenda";
     const dateLabel = this.currentSubview === "agenda"
       ? "Next 14 days"
-      : formatDateLabel(this.currentSubview, this.currentDate, this.weekStartsMonday);
+      : formatDateLabel(this.currentSubview, this.currentDate, this.weekStartsMonday, this.narrow);
 
     return html`
       <div class="toolbar">
@@ -362,11 +420,11 @@ export class CaleeCalendarPage extends LitElement {
           ? html`
               <div class="date-nav">
                 <button class="nav-btn" @click=${this._onPrev} aria-label="Previous">
-                  &lsaquo;
+                  <span data-motion-icon="back" aria-hidden="true">&lsaquo;</span>
                 </button>
                 <button class="today-btn" @click=${this._onToday}>Today</button>
                 <button class="nav-btn" @click=${this._onNext} aria-label="Next">
-                  &rsaquo;
+                  <span data-motion-icon="forward" aria-hidden="true">&rsaquo;</span>
                 </button>
                 <span class="date-label">${dateLabel}</span>
               </div>

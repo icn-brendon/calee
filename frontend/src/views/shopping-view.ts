@@ -5,6 +5,7 @@
  */
 
 import { LitElement, html, css, nothing, PropertyValues } from "lit";
+import { iconMotionStyles } from "../styles/icon-motion.js";
 import { customElement, property, state, query } from "lit/decorators.js";
 import { repeat } from "lit/directives/repeat.js";
 import type { PlannerTask, ShoppingAddRequest, ShoppingAddResult, ShoppingEntry, TaskPreset } from "../store/types.js";
@@ -109,7 +110,7 @@ export class CaleeShoppingView extends LitElement {
 
   @query("#quick-add-input") private _inputEl!: HTMLInputElement;
 
-  static styles = [swipeStyles, css`
+  static styles = [iconMotionStyles, swipeStyles, css`
     :host {
       display: block;
       max-width: 860px;
@@ -193,13 +194,6 @@ export class CaleeShoppingView extends LitElement {
     }
     .add-button:disabled { opacity: .55; cursor: default; }
     .add-icon { display: inline-block; }
-    .add-icon.saved { animation: cart-nudge 220ms ease-out; }
-    @keyframes cart-nudge {
-      45% { transform: translateX(4px) rotate(-7deg); }
-    }
-    @media (prefers-reduced-motion: reduce) {
-      .add-icon.saved { animation: none; }
-    }
     .shopping-feedback {
       display: flex;
       align-items: center;
@@ -1525,7 +1519,7 @@ export class CaleeShoppingView extends LitElement {
           <option value="__new__">+ New aisle</option>
         </select>
         <button class="add-button" ?disabled=${this._adding || !this._quickAddText.trim()}>
-          ${repeat([this._added], (count) => count, (count) => html`<span class="add-icon ${count ? "saved" : ""}" aria-hidden="true">🛒</span>`)}
+          ${repeat([this._added], (count) => count, (count) => html`<span class="add-icon" data-motion-icon=${count ? "saved" : "cart"} aria-hidden="true">🛒</span>`)}
           Add
         </button>
       </form>
@@ -1551,7 +1545,7 @@ export class CaleeShoppingView extends LitElement {
             @click=${() => (this._staplesOpen = !this._staplesOpen)}>Add my staples</button>
         </div>
         ${this._staplesOpen ? html`
-          <div class="staples-panel">
+          <div data-motion-surface class="staples-panel">
             <div class="staples-list">
               ${this.presets.map((preset) => html`
                 <label><input type="checkbox" .checked=${this._selectedStaples.has(preset.id)}
@@ -1789,7 +1783,7 @@ export class CaleeShoppingView extends LitElement {
     if (!preset.icon) return nothing;
     return preset.icon.startsWith("mdi:")
       ? html`<ha-icon aria-hidden="true" .icon=${preset.icon}></ha-icon>`
-      : html`<span aria-hidden="true">${preset.icon}</span>`;
+      : html`<span data-motion-icon="cart" aria-hidden="true">${preset.icon}</span>`;
   }
 
   private _renderPresetForm() {
@@ -1904,7 +1898,7 @@ export class CaleeShoppingView extends LitElement {
           >
             <path d="M8.59 16.59L13.17 12 8.59 7.41 10 6l6 6-6 6z" />
           </svg>
-          <span class="section-icon">${icon}</span>
+          <span data-motion-icon class="section-icon">${icon}</span>
           <span class="section-label">${label}</span>
           <span class="section-count">(${items.length})</span>
         </button>
@@ -1931,8 +1925,8 @@ export class CaleeShoppingView extends LitElement {
 
     return html`
       <li class="swipe-row-wrapper ${isSwiping ? "swiping" : ""}">
-        <div class="swipe-action-complete" aria-hidden="true">&#10003;</div>
-        <div class="swipe-action-delete" aria-hidden="true">&#128465;</div>
+        <div class="swipe-action-complete" aria-hidden="true"><span data-motion-icon="check">&#10003;</span></div>
+        <div class="swipe-action-delete" aria-hidden="true"><span data-motion-icon>&#128465;</span></div>
 
         <div
           class="swipe-row-inner item ${isSwiping ? "dragging" : ""}"
@@ -1946,12 +1940,12 @@ export class CaleeShoppingView extends LitElement {
             aria-label=${done ? `Restore ${task.title}` : `Check off ${task.title}`}
             @click=${() => (done ? this._uncompleteItem(task) : this._completeItem(task))}
           >
-            <svg viewBox="0 0 16 16">
-              <polyline points="3.5,8 6.5,11 12.5,5" />
+            <svg data-motion-icon="check" aria-hidden="true" viewBox="0 0 16 16">
+              <polyline pathLength="1" points="3.5,8 6.5,11 12.5,5" />
             </svg>
           </button>
           ${task.is_recurring && !done
-            ? html`<span class="recurring-badge" title="Recurring item">\uD83D\uDD04</span>`
+            ? html`<span data-motion-icon class="recurring-badge" title="Recurring item">\uD83D\uDD04</span>`
             : nothing}
           <span class="item-title">${qtyLabel ? html`<span class="item-qty-info">${qtyLabel}</span>` : nothing}${task.title}${unitLabel ? html`<span class="item-qty-info">${unitLabel}</span>` : nothing}</span>
           ${!done ? html`
@@ -1961,7 +1955,7 @@ export class CaleeShoppingView extends LitElement {
           ` : nothing}
         </div>
         ${!done && this._openItemId === task.id ? html`
-          <div class="item-edit">
+          <div data-motion-surface class="item-edit">
                 ${task.note ? html`<p class="item-note">${task.note}</p>` : nothing}
                 <label>Aisle <select aria-label="Item aisle" class="unit-select" .value=${task.category}
                   @change=${(event: Event) => this._changeItemAisle(task, (event.target as HTMLSelectElement).value)}>

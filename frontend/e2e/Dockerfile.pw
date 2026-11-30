@@ -1,0 +1,9 @@
+# Playwright runner. The @playwright/test version must match the image tag.
+ARG PW_IMAGE=mcr.microsoft.com/playwright:v1.56.1-noble
+FROM ${PW_IMAGE}
+WORKDIR /e2e
+RUN npm init -y >/dev/null \
+ && npm install --no-audit --no-fund @playwright/test@1.56.1
+COPY playwright.config.mjs global-setup.mjs week-mobile.spec.mjs ./
+ENV TZ=Australia/Adelaide
+CMD ["npx", "playwright", "test"]

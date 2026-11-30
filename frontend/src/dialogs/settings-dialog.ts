@@ -18,6 +18,7 @@
  */
 
 import { LitElement, html, css, nothing, type PropertyValues } from "lit";
+import { iconMotionStyles } from "../styles/icon-motion.js";
 import { customElement, property, state } from "lit/decorators.js";
 import type { PlannerCalendar } from "../store/types.js";
 
@@ -63,7 +64,7 @@ export class CaleeSettingsDialog extends LitElement {
   @state() private _saving = false;
   @state() private _loadingSettings = false;
 
-  static styles = css`
+  static styles = [iconMotionStyles, css`
     :host {
       display: none;
     }
@@ -79,11 +80,7 @@ export class CaleeSettingsDialog extends LitElement {
       display: flex;
       align-items: center;
       justify-content: center;
-      animation: fadeIn 0.15s ease;
       padding: 16px;
-    }
-    @keyframes fadeIn {
-      from { opacity: 0; }
     }
 
     .card {
@@ -96,10 +93,6 @@ export class CaleeSettingsDialog extends LitElement {
       max-height: 85vh;
       overflow-y: auto;
       box-shadow: 0 8px 32px rgba(0, 0, 0, 0.18);
-      animation: slideUp 0.2s ease;
-    }
-    @keyframes slideUp {
-      from { transform: translateY(12px); opacity: 0; }
     }
 
     h2 {
@@ -374,7 +367,7 @@ export class CaleeSettingsDialog extends LitElement {
       opacity: 0.6;
       cursor: not-allowed;
     }
-  `;
+  `];
 
   willUpdate(changed: PropertyValues): void {
     if (changed.has("open") && this.open) {
@@ -537,8 +530,8 @@ export class CaleeSettingsDialog extends LitElement {
     if (!this.open) return nothing;
 
     return html`
-      <div class="backdrop" @click=${this._close}>
-        <div class="card" @click=${(e: Event) => e.stopPropagation()}>
+      <div data-motion-backdrop class="backdrop" @click=${this._close}>
+        <div data-motion-surface class="card" @click=${(e: Event) => e.stopPropagation()}>
           <h2>
             <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
               <circle cx="12" cy="12" r="3"></circle>
@@ -794,7 +787,7 @@ export class CaleeSettingsDialog extends LitElement {
                               class="category-tag-remove"
                               @click=${() => this._removeCategory(cat)}
                               aria-label="Remove ${cat}"
-                            >&times;</button>
+                            ><span data-motion-icon>&times;</span></button>
                           </div>
                         `,
                       )}

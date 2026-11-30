@@ -5,6 +5,7 @@
  */
 
 import { LitElement, html, css, nothing, type PropertyValues } from "lit";
+import { iconMotionStyles } from "../styles/icon-motion.js";
 import { customElement, property, state } from "lit/decorators.js";
 import type {
   EventNotificationDraft,
@@ -54,7 +55,7 @@ export class CaleeEventDialog extends LitElement {
   @state() private _notificationService = "";
   @state() private _notificationIncludeActions = true;
 
-  static styles = css`
+  static styles = [iconMotionStyles, css`
     :host {
       display: none;
     }
@@ -72,11 +73,7 @@ export class CaleeEventDialog extends LitElement {
       display: flex;
       align-items: center;
       justify-content: center;
-      animation: fadeIn 0.15s ease;
       padding: 16px;
-    }
-    @keyframes fadeIn {
-      from { opacity: 0; }
     }
 
     /* ── Dialog card ─────────────────────────────────────────────── */
@@ -90,10 +87,6 @@ export class CaleeEventDialog extends LitElement {
       max-height: 90vh;
       overflow-y: auto;
       box-shadow: 0 8px 32px rgba(0, 0, 0, 0.25);
-      animation: slideUp 0.2s ease;
-    }
-    @keyframes slideUp {
-      from { transform: translateY(24px); opacity: 0; }
     }
 
     .dialog-title {
@@ -305,7 +298,7 @@ export class CaleeEventDialog extends LitElement {
         padding: 20px 16px;
       }
     }
-  `;
+  `];
 
   /* ── Lifecycle ──────────────────────────────────────────────────── */
 
@@ -441,8 +434,8 @@ export class CaleeEventDialog extends LitElement {
     const isEdit = !!this.event;
 
     return html`
-      <div class="backdrop" @click=${this._onBackdropClick}>
-        <div class="dialog" role="dialog" aria-label="${isEdit ? "Edit" : "New"} Event">
+      <div data-motion-backdrop class="backdrop" @click=${this._onBackdropClick}>
+        <div data-motion-surface class="dialog" role="dialog" aria-label="${isEdit ? "Edit" : "New"} Event">
           <h2 class="dialog-title">${isEdit ? "Edit Event" : "New Event"}</h2>
 
           <!-- Title -->

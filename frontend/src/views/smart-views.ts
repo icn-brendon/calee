@@ -14,6 +14,7 @@
  */
 
 import { LitElement, html, css, nothing } from "lit";
+import { iconMotionStyles } from "../styles/icon-motion.js";
 import { customElement, property, state } from "lit/decorators.js";
 import type {
   PlannerEvent,
@@ -45,7 +46,7 @@ export class CaleeSmartViews extends LitElement {
     }
   }
 
-  static styles = css`
+  static styles = [iconMotionStyles, css`
     :host {
       display: flex;
       flex-direction: column;
@@ -289,7 +290,7 @@ export class CaleeSmartViews extends LitElement {
       color: var(--warning-color, #ff9800);
       padding: 2px 0;
     }
-  `;
+  `];
 
   render() {
     return html`
@@ -610,7 +611,7 @@ export class CaleeSmartViews extends LitElement {
           @click=${() => t.completed ? this._uncompleteTask(t.id) : this._completeTask(t.id)}
           title="${t.completed ? 'Uncomplete' : 'Complete'}"
         >
-          ${t.completed ? html`<svg viewBox="0 0 24 24" width="12" height="12" fill="none" stroke="#fff" stroke-width="3"><polyline points="20 6 9 17 4 12"></polyline></svg>` : nothing}
+          ${t.completed ? html`<svg data-motion-icon="check" data-motion-enter aria-hidden="true" viewBox="0 0 24 24" width="12" height="12" fill="none" stroke="#fff" stroke-width="3"><polyline points="20 6 9 17 4 12"></polyline></svg>` : nothing}
         </button>
         <span class="item-title ${t.completed ? 'completed' : ''}">${t.title}</span>
         <span class="item-meta">${list?.name ?? ""} ${t.due ? `| ${t.due}` : ""}</span>

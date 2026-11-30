@@ -6,6 +6,7 @@
  */
 
 import { LitElement, html, css, nothing } from "lit";
+import { iconMotionStyles } from "../styles/icon-motion.js";
 import { customElement, property, state } from "lit/decorators.js";
 import type { PlannerCalendar, PlannerList } from "../store/types.js";
 
@@ -42,7 +43,7 @@ export class CaleeCalendarManager extends LitElement {
   @state() private _confirmDeleteId: string | null = null;
   @state() private _confirmDeleteType: "calendar" | "list" | null = null;
 
-  static styles = css`
+  static styles = [iconMotionStyles, css`
     :host { display: none; }
     :host([open]) { display: block; }
 
@@ -51,10 +52,8 @@ export class CaleeCalendarManager extends LitElement {
       background: rgba(0,0,0,0.5);
       z-index: 100;
       display: flex; align-items: center; justify-content: center;
-      animation: fadeIn 0.15s ease;
       padding: 16px;
     }
-    @keyframes fadeIn { from { opacity: 0; } }
 
     .dialog {
       background: var(--card-background-color, #fff);
@@ -158,17 +157,17 @@ export class CaleeCalendarManager extends LitElement {
       background: var(--error-color, #f44336); color: #fff;
       cursor: pointer; font-size: 13px; font-weight: 500;
     }
-  `;
+  `];
 
   render() {
     if (!this.open) return nothing;
 
     return html`
-      <div class="backdrop" @click=${this._onBackdropClick}>
-        <div class="dialog" @click=${(e: Event) => e.stopPropagation()}>
+      <div data-motion-backdrop class="backdrop" @click=${this._onBackdropClick}>
+        <div data-motion-surface class="dialog" @click=${(e: Event) => e.stopPropagation()}>
           <div style="display:flex;align-items:center;justify-content:space-between;">
             <h2>Manage Calendars & Lists</h2>
-            <button class="close-btn" @click=${this._close}>&times;</button>
+            <button class="close-btn" aria-label="Close calendars and lists" @click=${this._close}><span data-motion-icon>&times;</span></button>
           </div>
 
           <h3>Calendars</h3>
@@ -224,12 +223,12 @@ export class CaleeCalendarManager extends LitElement {
     return html`
       <div class="item-row">
         <div class="item-dot" style="background:${cal.color}"></div>
-        <span class="item-name">${cal.emoji ? `${cal.emoji} ` : ""}${cal.name}</span>
+        <span class="item-name">${cal.emoji ? html`<span data-motion-icon aria-hidden="true">${cal.emoji}</span> ` : nothing}${cal.name}</span>
         <button class="icon-btn" @click=${() => this._toggleCalendarPrivacy(cal)} title="${cal.is_private ? 'Make public' : 'Make private'}" style="color:${cal.is_private ? 'var(--primary-color,#03a9f4)' : 'var(--secondary-text-color,#999)'};">
           ${cal.is_private ? "\u{1F512}" : "\u{1F513}"}
         </button>
-        <button class="icon-btn" @click=${() => { this._editingCalendarId = cal.id; this._editName = cal.name; this._editColor = cal.color; this._editEmoji = cal.emoji || ""; }} title="Edit">&#9998;</button>
-        <button class="icon-btn danger" @click=${() => { this._confirmDeleteId = cal.id; this._confirmDeleteType = "calendar"; }} title="Delete">&#128465;</button>
+        <button class="icon-btn" @click=${() => { this._editingCalendarId = cal.id; this._editName = cal.name; this._editColor = cal.color; this._editEmoji = cal.emoji || ""; }} title="Edit"><span data-motion-icon>&#9998;</span></button>
+        <button class="icon-btn danger" @click=${() => { this._confirmDeleteId = cal.id; this._confirmDeleteType = "calendar"; }} title="Delete"><span data-motion-icon>&#128465;</span></button>
       </div>
     `;
   }
@@ -285,8 +284,8 @@ export class CaleeCalendarManager extends LitElement {
         <button class="icon-btn" @click=${() => this._toggleListPrivacy(lst)} title="${lst.is_private ? 'Make public' : 'Make private'}" style="color:${lst.is_private ? 'var(--primary-color,#03a9f4)' : 'var(--secondary-text-color,#999)'};">
           ${lst.is_private ? "\u{1F512}" : "\u{1F513}"}
         </button>
-        <button class="icon-btn" @click=${() => { this._editingListId = lst.id; this._editListName = lst.name; }} title="Edit">&#9998;</button>
-        <button class="icon-btn danger" @click=${() => { this._confirmDeleteId = lst.id; this._confirmDeleteType = "list"; }} title="Delete">&#128465;</button>
+        <button class="icon-btn" @click=${() => { this._editingListId = lst.id; this._editListName = lst.name; }} title="Edit"><span data-motion-icon>&#9998;</span></button>
+        <button class="icon-btn danger" @click=${() => { this._confirmDeleteId = lst.id; this._confirmDeleteType = "list"; }} title="Delete"><span data-motion-icon>&#128465;</span></button>
       </div>
     `;
   }

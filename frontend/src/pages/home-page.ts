@@ -7,6 +7,7 @@
  */
 
 import { LitElement, html, css, nothing } from "lit";
+import { iconMotionStyles } from "../styles/icon-motion.js";
 import { customElement, property } from "lit/decorators.js";
 import "../components/presence-card.js";
 import type {
@@ -207,7 +208,7 @@ export class CaleeHomePage extends LitElement {
   @property({ type: Boolean }) timelineExpanded = false;
   private _clockTimer: number | null = null;
 
-  static styles = css`
+  static styles = [iconMotionStyles, css`
     :host {
       display: flex;
       flex-direction: column;
@@ -957,7 +958,7 @@ export class CaleeHomePage extends LitElement {
     .panel-card {
       animation: riseIn 180ms ease-out both;
     }
-  `;
+  `];
 
   private get _visibleCalendars(): PlannerCalendar[] {
     const ids = this.enabledCalendarIds;
@@ -1190,7 +1191,7 @@ export class CaleeHomePage extends LitElement {
               <h1 class="hero-title">${formatShortDate(this.currentDate)}</h1>
               <calee-presence-card .states=${this.hass?.states ?? {}}></calee-presence-card>
               <div class="weather-card">
-                <div class="weather-icon" aria-hidden="true">${weather.icon}</div>
+                <div data-motion-icon data-motion-enter class="weather-icon" aria-hidden="true">${weather.icon}</div>
                 <div class="weather-main">
                   <div class="weather-title">Today's weather</div>
                   <div class="weather-subtitle">${weather.title} · ${weather.subtitle}</div>
@@ -1206,7 +1207,7 @@ export class CaleeHomePage extends LitElement {
                           <div class="live-events-subtitle">Live progress for current non-shift events</div>
                         </div>
                         <button class="section-chip-link" @click=${() => this._dispatchNavigate("calendar")}>
-                          <span class="section-chip-icon" aria-hidden="true">◷</span>
+                          <span data-motion-icon class="section-chip-icon" aria-hidden="true">◷</span>
                           <span><strong>${activeEventProgress.length}</strong></span>
                           <span class="section-chip-label">live</span>
                         </button>
@@ -1241,7 +1242,7 @@ export class CaleeHomePage extends LitElement {
               ${this._heroStats.map(
                 (stat) => html`
                   <button class="hero-stat" @click=${() => this._dispatchNavigate(stat.destination)} aria-label=${`Open ${stat.label}`}>
-                    <span class="hero-stat-icon" aria-hidden="true">${stat.icon}</span>
+                    <span data-motion-icon=${stat.destination === "shopping" ? "cart" : stat.destination === "calendar" ? "calendar" : stat.destination === "tasks" ? "check" : "turn"} class="hero-stat-icon" aria-hidden="true">${stat.icon}</span>
                     <span class="hero-stat-copy">
                       <strong>${stat.value}</strong>
                       <span>${stat.label}</span>
@@ -1263,7 +1264,7 @@ export class CaleeHomePage extends LitElement {
 
             <div class="panel-meta">
               <button class="section-chip-link" @click=${() => this._dispatchNavigate("calendar")}>
-                <span class="section-chip-icon" aria-hidden="true">◷</span>
+                <span data-motion-icon class="section-chip-icon" aria-hidden="true">◷</span>
                 <span><strong>${this._upcomingEvents.length}</strong></span>
                 <span class="section-chip-label">events</span>
               </button>
@@ -1309,7 +1310,7 @@ export class CaleeHomePage extends LitElement {
               <h2 class="panel-title">Due Tasks</h2>
               <div class="panel-meta">
                 <button class="section-chip-link" @click=${() => this._dispatchNavigate("tasks")}>
-                  <span class="section-chip-icon" aria-hidden="true">✓</span>
+                  <span data-motion-icon class="section-chip-icon" aria-hidden="true">✓</span>
                   <span><strong>${this._dueTasks.length}</strong></span>
                   <span class="section-chip-label">shown</span>
                 </button>
@@ -1359,7 +1360,7 @@ export class CaleeHomePage extends LitElement {
               </div>
             </div>
             <div class="home-actions">
-              <button class="section-chip-link" @click=${this._openGroceryEntry}>Add groceries</button>
+              <button class="section-chip-link" @click=${this._openGroceryEntry}><span data-motion-icon="cart" aria-hidden="true">🛒</span> Add groceries</button>
               <button class="section-chip-link" @click=${() => this._dispatchNavigate("recipes")}>Recipes</button>
             </div>
             ${this._shoppingPreview.length
@@ -1379,7 +1380,7 @@ export class CaleeHomePage extends LitElement {
               <h2 class="panel-title">Routines</h2>
               <div class="panel-meta">
                 <button class="section-chip-link" @click=${() => this._dispatchNavigate("more")}>
-                  <span class="section-chip-icon" aria-hidden="true">↻</span>
+                  <span data-motion-icon class="section-chip-icon" aria-hidden="true">↻</span>
                   <span><strong>${this._routineCount}</strong></span>
                   <span class="section-chip-label">available</span>
                 </button>
@@ -1391,7 +1392,7 @@ export class CaleeHomePage extends LitElement {
                     ${this.routines.map(
                       (routine) => html`
                         <button class="routine-item" @click=${() => this._dispatchRoutineExecute(routine)}>
-                          <span class="routine-emoji">${routine.emoji || "⚡"}</span>
+                          <span data-motion-icon="turn" class="routine-emoji">${routine.emoji || "⚡"}</span>
                           <div class="routine-main">
                             <div class="routine-main-row">
                               <div class="routine-title">${routine.name}</div>
