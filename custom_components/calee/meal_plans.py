@@ -3,6 +3,9 @@
 from __future__ import annotations
 
 import asyncio
+import hashlib
+import json
+import re
 from collections import Counter, defaultdict
 from datetime import date, datetime, time, timedelta
 from time import monotonic
@@ -10,6 +13,7 @@ from uuid import uuid4
 from zoneinfo import ZoneInfo
 
 from homeassistant.exceptions import HomeAssistantError
+from homeassistant.helpers.storage import Store
 
 from .recipes import RecipeLibrary, RecipeRateLimited
 from .seasonal_food import SeasonalProduce
@@ -72,10 +76,11 @@ def _recipe_link(recipe: dict) -> str:
 class MealPlanner:
     """Keep private drafts separate from a household's published calendar events."""
 
-    def __init__(self, recipes: RecipeLibrary) -> None:
+    def __init__(self, recipes: RecipeLibrary, guide_store: Store) -> None:
         self.recipes = recipes
+        self._guide_store = guide_store
         self._drafts: dict[str, dict] = {}
-        self._choices: dict[tuple[str, str, str], tuple[float, list[dict]]] = {}
+        self._choices: dict[tuple[str, str, str, str], tuple[float, list[dict]]] = {}
         self._lock = asyncio.Lock()
         self._catalog_lock = asyncio.Lock()
 
@@ -88,19 +93,19 @@ class MealPlanner:
             raise HomeAssistantError("Choose a prep day on or before the first day of the plan.")
         if start.year > 9998:
             raise HomeAssistantError("Choose an earlier week.")
-        key = (options["cuisine"], options["goal"], produce.season if produce else "")
+        key = (options["cuisine"], options["goal"], options.get("complexity", ""), produce.season if produce else "")
         async with self._catalog_lock:
             cached = self._choices.get(key)
             if cached and monotonic() < cached[0]:
                 choices = cached[1]
             else:
                 choices = await self.recipes.search(
-                    "", cuisine=key[0], goal=key[1], suggestions=True, produce=produce,
+                    "", cuisine=key[0], goal=key[1], complexity=key[2], suggestions=True, produce=produce,
                 )
                 choices = [recipe for recipe in choices if recipe.get("category") in ("lunch", "dinner")]
                 self._choices[key] = (monotonic() + 300, choices)
         if not choices:
-            raise HomeAssistantError("No lunch or dinner recipes match. Try a different cuisine or goal.")
+            raise HomeAssistantError("No matching lunch or dinner was found in the recipes checked. Try different filters.")
         if prep:
             choices = sorted(choices, key=lambda recipe: (
                 recipe.get("dish_type") not in ("main", "soup"),
@@ -132,11 +137,43 @@ class MealPlanner:
                 {
                     "date": row["date"], "kind": row["kind"], "key": row["key"],
                     "title": row["recipe"]["name"], "url": _recipe_link(row["recipe"]),
+                    "complexity": row["recipe"].get("complexity"),
                     "seasonal_matches": row["recipe"].get("seasonal_matches", []),
                 }
                 for row in rows
             ],
         }
+
+    async def cooking_guide(self, event) -> dict:
+        """Resolve published references and recognise the previous note format."""
+        guides = await self._guide_store.async_load() or {}
+        guide = guides.get(event.external_id)
+        if guide:
+            snapshots = guides.get("snapshots", {})
+            dishes = []
+            for ref in guide["dishes"]:
+                recipe = snapshots.get(ref.get("snapshot")) or await self.recipes.get(ref["recipe_id"])
+                dishes.append({"recipe": recipe, "portions": ref["portions"]})
+            return {"mode": guide["mode"], "dishes": dishes}
+
+        prep = (event.external_id or "").endswith("|prep")
+        note = event.note or ""
+        mode = "prep" if prep else "serve" if "portions from meal prep on" in note else "cook"
+        if prep:
+            matches = re.findall(r"^(\d+) servings · ([^\n]+)\n(https://\S+)$", note, re.MULTILINE)
+        else:
+            portions = re.search(r"\b(\d+) portions\b", note)
+            link = re.search(r"^Original recipe: (https://\S+)$", note, re.MULTILINE)
+            name = event.title.partition(" · ")[2]
+            matches = [(portions[1], name, link[1])] if portions and name and link else []
+        dishes = []
+        for quantity, name, link in matches[:7]:
+            # Search by name and verify the original source link before loading a method.
+            rows = await self.recipes.search(name[:160])
+            recipe = next((row for row in rows if _recipe_link(row) == link), None)
+            if recipe:
+                dishes.append({"recipe": await self.recipes.get(recipe["id"]), "portions": int(quantity)})
+        return {"mode": mode, "dishes": dishes}
 
     async def publish(
         self, api, store, user_id: str, draft_id: str, keys: list[str],
@@ -184,6 +221,48 @@ class MealPlanner:
                         detail[recipe_id] = await self.recipes.get(recipe_id)
                 groceries = grocery_items(detail, portions, opts["portions"])
 
+            prep_token = f"{calendar.id}|{opts['start']}|prep"
+            references = {
+                f"{calendar.id}|{row['key']}": {
+                    "mode": "serve" if opts["prep_date"] else "cook",
+                    "dishes": [{"recipe_id": row["recipe"]["id"], "portions": opts["portions"]}],
+                }
+                for row in pending
+            }
+            existing_prep = store.find_event_by_source(SOURCE, prep_token)
+            if opts["prep_date"] and pending and (not existing_prep or existing_prep.deleted_at):
+                references[prep_token] = {
+                    "mode": "prep",
+                    "dishes": [
+                        {"recipe_id": rid, "portions": count * opts["portions"]}
+                        for rid, count in portions.items()
+                    ],
+                }
+            if references:
+                # Persist first: an interrupted event write can safely reuse the same external ID.
+                guides = await self._guide_store.async_load() or {}
+                snapshots = dict(guides.get("snapshots", {}))
+                versions = {}
+                for row in pending:
+                    rid = row["recipe"]["id"]
+                    if rid in versions:
+                        continue
+                    recipe = detail.get(rid) or row["recipe"]
+                    if "steps" not in recipe:
+                        recipe = await self.recipes.cached_detail(rid)
+                    versions[rid] = None
+                    if recipe and "steps" in recipe:
+                        snapshot = {k: v for k, v in recipe.items() if k != "seasonal_matches"}
+                        encoded = json.dumps(snapshot, sort_keys=True, separators=(",", ":"))
+                        version = hashlib.sha256(encoded.encode()).hexdigest()
+                        snapshots[version] = snapshot
+                        versions[rid] = version
+                for guide in references.values():
+                    for ref in guide["dishes"]:
+                        if version := versions[ref["recipe_id"]]:
+                            ref["snapshot"] = version
+                await self._guide_store.async_save({**guides, **references, "snapshots": snapshots})
+
             async def add_event(token, title, day, at, minutes, note):
                 existing = store.find_event_by_source(SOURCE, token)
                 if existing and not existing.deleted_at:
@@ -196,7 +275,6 @@ class MealPlanner:
                 )
                 draft["written"][token] = event.id
 
-            prep_token = f"{calendar.id}|{opts['start']}|prep"
             if opts["prep_date"] and pending:
                 dishes = {row["recipe"]["id"]: row["recipe"] for row in pending}
                 lines = [

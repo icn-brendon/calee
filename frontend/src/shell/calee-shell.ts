@@ -62,6 +62,7 @@ import "../pages/calendar-page.js";
 import "../pages/tasks-page.js";
 import "../pages/shopping-page.js";
 import "../pages/recipes-page.js";
+import "../components/cooking-dialog.js";
 import "../pages/meal-plan-page.js";
 import "../pages/more-page.js";
 import "../components/task-edit-sheet.js";
@@ -185,6 +186,7 @@ export class CaleePanel extends LitElement {
   @state() private _templatePickerTime = "";
   @state() private _showTemplateManager = false;
   @state() private _showSettings = false;
+  @state() private _cookingEvent?: PlannerEvent;
   @state() private _showDeletedItems = false;
   @state() private _showActivityFeed = false;
   @state() private _showRoutineManager = false;
@@ -760,7 +762,7 @@ export class CaleePanel extends LitElement {
   }
 
   private _handleKeydown(e: KeyboardEvent): void {
-    if (this.narrow) return;
+    if (this.narrow || this._cookingEvent) return;
     if (this._isEditableKeyboardTarget(e)) return;
 
     if (
@@ -1067,12 +1069,22 @@ export class CaleePanel extends LitElement {
           .tasks=${this._tasks}
           .conflicts=${this._conflicts}
           ?open=${this._detailDrawerOpen && !this.narrow}
+          @start-cooking=${(e: CustomEvent<{ event: PlannerEvent }>) => { this._cookingEvent = e.detail.event; }}
           @drawer-close=${this._closeDetailDrawer}
           @drawer-edit=${this._onDrawerEdit}
           @drawer-delete=${this._onDrawerDelete}
           @drawer-recurring-action=${this._onDrawerRecurringAction}
         ></calee-detail-drawer>
       </div>
+
+      <calee-cooking-dialog .hass=${this.hass} .event=${this._cookingEvent}
+        @cooking-close=${() => { this._cookingEvent = undefined; }}
+        @cooking-edit=${(e: CustomEvent<{ event: PlannerEvent }>) => {
+          this._cookingEvent = undefined;
+          this._closeDetailDrawer();
+          void this._openEventDialog(e.detail.event);
+        }}
+      ></calee-cooking-dialog>
 
       <calee-task-edit-sheet
         .task=${this._editSheetTask}
@@ -1391,7 +1403,9 @@ export class CaleePanel extends LitElement {
     const event = this._events.find((ev) => ev.id === e.detail.eventId);
     if (event) {
       if (this.narrow) {
-        if (event.is_recurring_instance) {
+        if (event.source === "calee_meal_plan") {
+          this._cookingEvent = event;
+        } else if (event.is_recurring_instance) {
           this._recurringActionEvent = event;
           this._showRecurringActionDialog = true;
         } else {
@@ -1405,7 +1419,8 @@ export class CaleePanel extends LitElement {
 
   private _onEventSelect(e: CustomEvent<{ event: PlannerEvent }>): void {
     if (this.narrow) {
-      void this._openEventDialog(e.detail.event);
+      if (e.detail.event.source === "calee_meal_plan") this._cookingEvent = e.detail.event;
+      else void this._openEventDialog(e.detail.event);
     } else {
       this._openDetailDrawer(e.detail.event, "event");
     }

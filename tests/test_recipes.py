@@ -174,3 +174,54 @@ async def test_grouped_suggestions_include_matches_from_second_page(hass, monkey
 
     assert [item["id"] for item in suggestions] == ["enwb:1"]
     assert request.await_count == 5
+
+
+@pytest.mark.parametrize(("steps", "level"), [
+    (["Serve."], "unrated"),
+    (["See the original recipe for a complete list of directions."], "unrated"),
+    (["Mix the flour and milk until smooth, then cook each pancake."], "easy"),
+    (["Knead the dough and leave it to rise in the bowl."], "moderate"),
+    (["Knead the dough, then deep fry each piece separately."], "involved"),
+])
+def test_method_estimate_uses_steps_and_keeps_elapsed_time_separate(steps, level):
+    recipe = normalize_recipe({**SOURCE, "steps": [None, " ", *steps], "time_min": {"total": 240}})
+    assert recipe["steps"] == steps
+    assert recipe["complexity"]["level"] == level
+    assert recipe["minutes"] == 240
+
+
+@pytest.mark.asyncio
+async def test_complexity_checks_detail_once_for_each_bounded_candidate(hass, monkeypatch):
+    library = RecipeLibrary(hass, "test")
+    rows = [{**SOURCE, "id": f"enwb:{i}"} for i in range(20)]
+
+    async def catalog(url, params):
+        if params:
+            return {"results": rows}
+        recipe_id = url.rsplit("/", 1)[1]
+        steps = ["Mix the flour and milk until smooth, then cook each pancake."]
+        return {"recipe": {**SOURCE, "id": recipe_id, "steps": steps if recipe_id == "enwb:3" else []}}
+
+    request = AsyncMock(side_effect=catalog)
+    monkeypatch.setattr(library, "_request", request)
+    assert [r["id"] for r in await library.search("cake", complexity="easy")] == ["enwb:3"]
+    assert request.await_count == 13
+    assert len(await library.search("cake", complexity="unrated")) == 11
+    assert request.await_count == 14
+
+
+@pytest.mark.asyncio
+async def test_legacy_favourite_survives_outage_then_persists_recovered_method(monkeypatch):
+    old = normalize_recipe(SOURCE)
+    del old["steps"], old["complexity"]
+    storage = AsyncMock()
+    storage.async_load.return_value = {old["id"]: old}
+    monkeypatch.setattr("custom_components.calee.recipes.Store", Mock(return_value=storage))
+    library = RecipeLibrary(Mock(), "test")
+    steps = ["Mix all four ingredients and cook in a hot pan."]
+    monkeypatch.setattr(library, "_request", AsyncMock(side_effect=[
+        HomeAssistantError("Offline"), {"recipe": {**SOURCE, "steps": steps}},
+    ]))
+    assert await library.get(old["id"]) == old
+    assert (await library.get(old["id"]))["steps"] == steps
+    assert storage.async_save.await_args.args[0][old["id"]]["complexity"]["level"] == "easy"

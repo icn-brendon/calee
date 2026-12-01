@@ -308,6 +308,13 @@ export class CaleeDetailDrawer extends LitElement {
         <div class="field-value ${event.note ? "" : "muted"}">${event.note || "No note"}</div>
       </div>
 
+      ${event.source === "calee_meal_plan" ? html`
+        <div class="actions">
+          <button class="btn btn-edit" @click=${() => this.dispatchEvent(new CustomEvent("start-cooking", {
+            detail: { event }, bubbles: true, composed: true,
+          }))}>Start cooking</button>
+        </div>` : nothing}
+
       ${linkedTasks.length > 0 ? html`
         <div class="field">
           <div class="field-label">Linked Tasks</div>

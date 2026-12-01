@@ -2,6 +2,13 @@
 
 All notable changes to Calee are documented here.
 
+## 2026.12.5
+
+### Added
+
+- View numbered cooking steps and an estimated complexity rating on recipe pages. Search and Plan my week can filter by Easy, Moderate, Involved, or Unrated independently of cooking time.
+- Open the cooking guide from meal events in Calendar. See planned ingredient amounts, choose a dish in a batch cook-up, or see that a meal uses portions already prepared.
+
 ## 2026.12.4
 
 ### Added
