@@ -1,12 +1,15 @@
 import { LitElement, css, html, nothing, type PropertyValues } from "lit";
 import { customElement, property, state } from "lit/decorators.js";
 import "../components/recipe-preferences.js";
+import { COMPLEXITY_LABELS } from "../store/recipes.js";
+import type { Recipe } from "../store/recipes.js";
 import type { RecipePreferences } from "../components/recipe-preferences.js";
 import type { HomeAssistant, PlannerCalendar, PlannerEvent, PlannerList, ViewType } from "../store/types.js";
 
 type Meal = {
   date: string; kind: "lunch" | "dinner"; key: string; title: string; url: string;
   seasonal_matches?: string[];
+  complexity?: Recipe["complexity"];
 };
 type Draft = { id: string; rows: Meal[] };
 type Receipt = {
@@ -64,7 +67,7 @@ export class CaleeMealPlanPage extends LitElement {
   @state() private _selected = new Set<string>();
   @state() private _receipt?: Receipt;
   @state() private _saved: PlannerEvent[] = [];
-  private _preferences: RecipePreferences = { cuisine: "", goal: "" };
+  private _preferences: RecipePreferences = { cuisine: "", goal: "", complexity: "" };
   private _variation = 0;
   private _savedRequest = 0;
 
@@ -139,7 +142,8 @@ export class CaleeMealPlanPage extends LitElement {
   }
 
   private _onPreferences(event: CustomEvent<RecipePreferences>): void {
-    if (this._preferences.cuisine === event.detail.cuisine && this._preferences.goal === event.detail.goal) return;
+    if (this._preferences.cuisine === event.detail.cuisine && this._preferences.goal === event.detail.goal
+        && this._preferences.complexity === event.detail.complexity) return;
     this._preferences = event.detail;
     this._invalidate();
   }
@@ -169,13 +173,13 @@ export class CaleeMealPlanPage extends LitElement {
     if (this._busy || !this._start || (!this._lunch && !this._dinner)) return;
     this._busy = true;
     this._invalidate();
-    const { cuisine, goal } = this._preferences;
+    const { cuisine, goal, complexity } = this._preferences;
     try {
       const draft = await this.hass.callWS<Draft>({
         type: "calee/meal_plan/draft", start: this._start, lunch: this._lunch, dinner: this._dinner,
         portions: this._portions, prep_date: this._batch ? this._prepDate : null,
         prep_time: this._prepTime, prep_minutes: this._prepMinutes, lunch_time: this._lunchTime,
-        dinner_time: this._dinnerTime, cuisine, goal, variation: this._variation++,
+        dinner_time: this._dinnerTime, cuisine, goal, ...(complexity ? { complexity } : {}), variation: this._variation++,
       });
       this._draft = draft;
       this._selected = new Set(draft.rows.map(row => row.key));
@@ -243,7 +247,7 @@ export class CaleeMealPlanPage extends LitElement {
                     <input type="checkbox" aria-label=${`${date} ${row.kind}: ${row.title}`}
                       .checked=${this._selected.has(row.key)}
                       @change=${(e: Event) => this._setMeal(row.key, (e.target as HTMLInputElement).checked)} />
-                    <span><span class="meal-kind">${row.kind}</span>${row.title}
+                    <span><span class="meal-kind">${row.kind}${row.complexity ? ` · ${COMPLEXITY_LABELS[row.complexity.level]}` : ""}</span>${row.title}
                       ${row.seasonal_matches?.length ? html`<span class="seasonal">In season in Australia · ${row.seasonal_matches.join(", ")}</span>` : nothing}
                     </span>
                   </label>

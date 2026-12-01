@@ -12,6 +12,7 @@ from homeassistant.helpers import config_validation as cv
 from ..const import DOMAIN
 from ..meal_plans import SOURCE, MealPlanner
 from ..permissions import async_require_write, can_read, is_strict_privacy
+from ..recipe_method import COMPLEXITIES
 from ..recipes import RECIPE_CUISINES, RECIPE_GOALS
 from .helpers import _get_api, _get_store, _seasonal_produce
 
@@ -38,6 +39,7 @@ def _planner(hass: HomeAssistant) -> MealPlanner:
     vol.Optional("lunch_time", default="12:00"): CLOCK,
     vol.Optional("dinner_time", default="18:00"): CLOCK,
     vol.Optional("cuisine", default=""): vol.In(("", *RECIPE_CUISINES)),
+    vol.Optional("complexity", default=""): vol.In(("", *COMPLEXITIES)),
     vol.Optional("goal", default=""): vol.In(("", *RECIPE_GOALS)),
     vol.Optional("variation", default=0): vol.All(int, vol.Range(min=0)),
 })
@@ -127,4 +129,25 @@ async def publish(hass: HomeAssistant, connection, msg) -> None:
         connection.send_error(msg["id"], "meal_plan_publish_failed", "Could not save everything. Retry this plan.")
 
 
-COMMANDS = (draft, week, publish)
+@websocket_api.websocket_command({
+    vol.Required("type"): "calee/meal_plan/cooking_guide",
+    vol.Required("event_id"): str,
+})
+@websocket_api.async_response
+async def cooking_guide(hass: HomeAssistant, connection, msg) -> None:
+    store = _get_store(hass)
+    event = store.get_event(msg["event_id"]) if store else None
+    if (
+        not event or event.deleted_at or event.source != SOURCE
+        or not can_read(store, connection.user.id, "calendar", event.calendar_id,
+                        strict=is_strict_privacy(hass), is_admin=connection.user.is_admin)
+    ):
+        connection.send_error(msg["id"], "meal_unavailable", "This meal is unavailable.")
+        return
+    try:
+        connection.send_result(msg["id"], await _planner(hass).cooking_guide(event))
+    except (HomeAssistantError, OSError) as error:
+        connection.send_error(msg["id"], "meal_guide_failed", str(error))
+
+
+COMMANDS = (draft, week, publish, cooking_guide)

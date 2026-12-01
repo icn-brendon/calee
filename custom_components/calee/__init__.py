@@ -14,6 +14,7 @@ from homeassistant.config_entries import ConfigEntry
 from homeassistant.const import Platform
 from homeassistant.core import HomeAssistant
 from homeassistant.helpers.event import async_track_time_interval
+from homeassistant.helpers.storage import Store
 
 from .api import PlannerAPI
 from .const import (
@@ -187,7 +188,7 @@ async def async_setup_entry(hass: HomeAssistant, entry: CaleeConfigEntry) -> boo
         "store": store,
         "api": api,
         "recipes": recipes,
-        "meal_planner": MealPlanner(recipes),
+        "meal_planner": MealPlanner(recipes, Store(hass, 1, f"calee.meal_guides.{entry.entry_id}")),
     }
 
     # Process recurring tasks on startup (non-fatal if it fails).

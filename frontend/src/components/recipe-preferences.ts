@@ -1,9 +1,11 @@
 import { LitElement, css, html, nothing } from "lit";
 import { customElement, property, state } from "lit/decorators.js";
+import { COMPLEXITY_LABELS } from "../store/recipes.js";
 
 export interface RecipePreferences {
   cuisine: string;
   goal: string;
+  complexity: string;
 }
 
 const STORAGE_KEY = "calee-recipe-preferences";
@@ -21,14 +23,19 @@ const GOALS = [
   { value: "vegetarian", label: "Vegetarian" },
   { value: "budget", label: "Budget-friendly" },
 ];
-const OPTIONS = { cuisine: CUISINES, goal: GOALS };
+const COMPLEXITY = [
+  { value: "", label: "Any complexity" },
+  ...Object.entries(COMPLEXITY_LABELS).map(([value, label]) => ({ value, label })),
+];
+const OPTIONS = { cuisine: CUISINES, goal: GOALS, complexity: COMPLEXITY };
+const DEFAULT_PREFERENCES = { cuisine: "", goal: "", complexity: "" };
 
 @customElement("calee-recipe-preferences")
 export class CaleeRecipePreferences extends LitElement {
   @property({ attribute: false }) selection?: RecipePreferences;
   @property({ type: Boolean }) disabled = false;
 
-  @state() private _preferences: RecipePreferences = { cuisine: "", goal: "" };
+  @state() private _preferences: RecipePreferences = DEFAULT_PREFERENCES;
 
   static styles = css`
     :host { display: block; }
@@ -104,6 +111,7 @@ export class CaleeRecipePreferences extends LitElement {
       this._preferences = {
         cuisine: CUISINES.some(({ value }) => value === saved.cuisine) ? saved.cuisine ?? "" : "",
         goal: GOALS.some(({ value }) => value === saved.goal) ? saved.goal ?? "" : "",
+        complexity: COMPLEXITY.some(({ value }) => value === saved.complexity) ? saved.complexity ?? "" : "",
       };
     } catch {
       // Preferences still work when browser storage is unavailable.
@@ -150,12 +158,13 @@ export class CaleeRecipePreferences extends LitElement {
       <section class="preferences" aria-labelledby="recipe-preferences-heading">
         <div class="header">
           <h2 id="recipe-preferences-heading">Food preferences</h2>
-          ${this._preferences.cuisine || this._preferences.goal
-            ? html`<button ?disabled=${this.disabled} @click=${() => this._update({ cuisine: "", goal: "" })}>Reset</button>` : nothing}
+          ${this._preferences.cuisine || this._preferences.goal || this._preferences.complexity
+            ? html`<button ?disabled=${this.disabled} @click=${() => this._update(DEFAULT_PREFERENCES)}>Reset</button>` : nothing}
         </div>
         <div class="groups">
           ${this._renderGroup("cuisine", "Cuisine")}
           ${this._renderGroup("goal", "Goal")}
+          ${this._renderGroup("complexity", "Complexity")}
         </div>
       </section>
     `;

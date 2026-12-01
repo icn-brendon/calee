@@ -2,42 +2,20 @@ import { LitElement, css, html, nothing, type PropertyValues } from "lit";
 import { customElement, property, state } from "lit/decorators.js";
 import { keyed } from "lit/directives/keyed.js";
 import "../components/recipe-preferences.js";
+import "../components/recipe-method.js";
 import type { RecipePreferences } from "../components/recipe-preferences.js";
 import { iconMotionStyles } from "../styles/icon-motion.js";
 import type { HomeAssistant } from "../store/types.js";
 
-type Ingredient = { name: string; quantity: number | null; unit: string };
-type Recipe = {
-  id: string;
-  name: string;
-  summary: string;
-  servings: number | null;
-  minutes: number | null;
-  ingredients: Ingredient[];
-  seasonal_matches?: string[];
-  photo: { url: string; credit: string; license: string; illustration: boolean };
-  attribution: {
-    credit: string;
-    url: string;
-    revision_url: string;
-    history_url: string;
-    license: string;
-    license_url: string;
-    changes: string;
-    translated: boolean;
-  };
-};
+import { COMPLEXITY_LABELS, measure } from "../store/recipes.js";
+import type { Recipe } from "../store/recipes.js";
+
 type Transfer = { added: string[]; already_on_list: string[]; failed: string[] };
 
 function message(error: unknown, fallback: string): string {
   return error && typeof error === "object" && "message" in error && typeof error.message === "string"
     ? error.message
     : fallback;
-}
-
-function measure(ingredient: Ingredient): string {
-  if (ingredient.unit === "to_taste") return "To taste";
-  return ingredient.quantity == null ? "" : [ingredient.quantity, ingredient.unit].filter(Boolean).join(" ");
 }
 
 function recipeMeta(recipe: Recipe): string {
@@ -207,6 +185,9 @@ export class CaleeRecipesPage extends LitElement {
     .detail-intro { min-width: 0; }
     .detail-meta { font-size: 14px; }
     .summary { max-width: 68ch; margin: 10px 0 14px; }
+    .method-guide { margin-top: 24px; padding-top: 18px; border-top: 1px solid var(--recipe-border); }
+    .method-guide > h2 { margin-bottom: 12px; }
+    .complexity { margin-top: 7px; }
     .ingredients-section { min-width: 0; }
     figure { margin: 12px 0 0; }
     figure img {
@@ -279,7 +260,7 @@ export class CaleeRecipesPage extends LitElement {
 
   connectedCallback(): void {
     super.connectedCallback();
-    if (this._preferenceTimer !== undefined) void this._search(undefined, "");
+    if (this._preferenceTimer !== undefined) void this._search();
   }
 
   disconnectedCallback(): void {
@@ -304,9 +285,8 @@ export class CaleeRecipesPage extends LitElement {
   private _onPreferencesChange(event: CustomEvent<RecipePreferences>): void {
     const previous = this._preferences;
     const next = event.detail;
-    if (previous?.cuisine === next.cuisine && previous?.goal === next.goal) return;
+    if (previous?.cuisine === next.cuisine && previous?.goal === next.goal && previous?.complexity === next.complexity) return;
     this._preferences = next;
-    this._query = "";
     if (!previous) {
       void this._search(undefined, "");
       return;
@@ -314,9 +294,9 @@ export class CaleeRecipesPage extends LitElement {
     clearTimeout(this._preferenceTimer);
     this._searchRequest++;
     this._searching = true;
-    this._showSuggestions = true;
+    this._showSuggestions = !this._query.trim();
     this._searchError = "";
-    this._preferenceTimer = setTimeout(() => void this._search(undefined, ""), 300);
+    this._preferenceTimer = setTimeout(() => void this._search(), 300);
   }
 
   private _backToSuggestions(): void {
@@ -329,18 +309,17 @@ export class CaleeRecipesPage extends LitElement {
     clearTimeout(this._preferenceTimer);
     this._preferenceTimer = undefined;
     const request = ++this._searchRequest;
-    const { cuisine, goal } = this._preferences ?? {};
+    const { cuisine, goal, complexity } = this._preferences ?? {};
     this._showSuggestions = !query;
     this._searching = true;
     this._searchError = "";
     try {
       const results = await this.hass.callWS<Recipe[]>({
         type: "calee/recipes/search",
-        ...(query ? { query } : {
-          suggestions: true,
-          ...(cuisine ? { cuisine } : {}),
-          ...(goal ? { goal } : {}),
-        }),
+        ...(query ? { query } : { suggestions: true }),
+        ...(cuisine ? { cuisine } : {}),
+        ...(goal ? { goal } : {}),
+        ...(complexity ? { complexity } : {}),
       });
       if (request === this._searchRequest) this._results = results;
     } catch (error) {
@@ -373,8 +352,7 @@ export class CaleeRecipesPage extends LitElement {
     this._detailError = "";
     this._feedback = undefined;
     try {
-      const recipe = this._favourites.find((item) => item.id === id)
-        ?? await this.hass.callWS<Recipe>({ type: "calee/recipes/get", recipe_id: id });
+      const recipe = await this.hass.callWS<Recipe>({ type: "calee/recipes/get", recipe_id: id });
       if (request === this._openRequest) {
         this._galleryScroll = this.scrollTop;
         this._recipe = recipe;
@@ -483,6 +461,14 @@ export class CaleeRecipesPage extends LitElement {
           <div class="detail-intro">
             <h1 class="detail-title" tabindex="-1">${recipe.name}</h1>
             ${recipeMeta(recipe) ? html`<p class="meta detail-meta">${recipeMeta(recipe)}</p>` : nothing}
+            ${recipe.complexity ? html`<p class="meta complexity">
+              <strong>${COMPLEXITY_LABELS[recipe.complexity.level]}</strong> · ${recipe.complexity.reason}
+            </p>` : nothing}
+            ${recipe.steps?.length ? html`<p class="source-method"><button @click=${() => {
+              const guide = this.renderRoot.querySelector<HTMLElement>("#recipe-guide");
+              guide?.scrollIntoView({ block: "start" });
+              guide?.focus({ preventScroll: true });
+            }}>Go to cooking guide</button></p>` : nothing}
             ${recipe.summary ? html`<p class="summary">${recipe.summary}</p>` : nothing}
             ${photo.url ? html`
               <figure>
@@ -529,6 +515,10 @@ export class CaleeRecipesPage extends LitElement {
             ${this._detailError ? html`<p class="error" role="alert">${this._detailError}</p>` : nothing}
           </div>
         </div>
+        <section class="method-guide" aria-labelledby="recipe-guide">
+          <h2 id="recipe-guide" tabindex="-1">Cooking guide</h2>
+          <calee-recipe-method .recipe=${recipe}></calee-recipe-method>
+        </section>
         <footer class="attribution">
           <p>${attribution.credit}${attribution.translated ? " · Machine translated" : ""}</p>
           <p>
@@ -587,7 +577,7 @@ export class CaleeRecipesPage extends LitElement {
           </div>
           ${error ? html`<p class="error" role="alert">${error}</p>` : nothing}
           ${this._detailError ? html`<p class="error" role="alert">${this._detailError}</p>` : nothing}
-          ${this._searching && !showingFavourites ? html`<p class="muted" role="status">Finding recipes…</p>`
+          ${this._searching && !showingFavourites ? html`<p class="muted" role="status">${this._preferences?.complexity ? "Checking cooking methods…" : "Finding recipes…"}</p>`
             : list.length ? html`
               <ul class="recipe-list">
                 ${list.map((recipe) => html`
@@ -597,6 +587,7 @@ export class CaleeRecipesPage extends LitElement {
                     ${this._renderThumbnail(recipe)}
                     <span class="tile-text">${recipe.name}
                       ${recipeMeta(recipe) ? html`<span class="meta">${recipeMeta(recipe)}</span>` : nothing}
+                      ${recipe.complexity ? html`<span class="meta">${COMPLEXITY_LABELS[recipe.complexity.level]}</span>` : nothing}
                       ${recipe.seasonal_matches?.length ? html`<span class="seasonal">In season in Australia · ${recipe.seasonal_matches.join(", ")}</span>` : nothing}
                       ${recipe.photo.url ? html`<span class="meta">${recipe.photo.illustration ? "AI illustration" : "Source photo"}</span>` : nothing}
                     </span>
@@ -604,7 +595,8 @@ export class CaleeRecipesPage extends LitElement {
                   </button></li>
                 `)}
               </ul>` : !error ? html`
-                <p class="muted">${showingFavourites ? "Save a recipe to find it here." : "No matching recipes."}</p>` : nothing}
+                <p class="muted">${showingFavourites ? "Save a recipe to find it here."
+                  : this._preferences?.complexity ? "No confirmed matches in the recipes checked." : "No matching recipes."}</p>` : nothing}
         </section>
       </main>
     `;

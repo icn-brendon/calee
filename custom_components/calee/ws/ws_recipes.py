@@ -12,6 +12,7 @@ from homeassistant.util import dt as dt_util
 
 from ..const import DOMAIN
 from ..permissions import async_require_write
+from ..recipe_method import COMPLEXITIES
 from ..recipes import RECIPE_CUISINES, RECIPE_GOALS, RecipeLibrary
 from .helpers import _get_api, _get_store, _seasonal_produce
 
@@ -32,6 +33,7 @@ def _library(hass: HomeAssistant) -> RecipeLibrary:
     vol.Required("type"): "calee/recipes/search",
     vol.Optional("query", default=""): vol.All(str, vol.Length(max=160)),
     vol.Optional("cuisine", default=""): vol.In(("", *RECIPE_CUISINES)),
+    vol.Optional("complexity", default=""): vol.In(("", *COMPLEXITIES)),
     vol.Optional("goal", default=""): vol.In(("", *RECIPE_GOALS)),
     vol.Optional("suggestions", default=False): bool,
 })
@@ -39,7 +41,7 @@ def _library(hass: HomeAssistant) -> RecipeLibrary:
 async def search(hass: HomeAssistant, connection, msg) -> None:
     try:
         recipes = await _library(hass).search(
-            msg["query"], cuisine=msg["cuisine"], goal=msg["goal"], suggestions=msg["suggestions"],
+            msg["query"], cuisine=msg["cuisine"], goal=msg["goal"], complexity=msg["complexity"], suggestions=msg["suggestions"],
             produce=_seasonal_produce(hass, dt_util.now().date()) if msg["suggestions"] else None,
         )
         connection.send_result(msg["id"], recipes)

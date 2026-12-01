@@ -4,6 +4,8 @@ from __future__ import annotations
 
 import asyncio
 import math
+import re
+from collections import deque
 from time import monotonic
 from typing import Any
 from urllib.parse import urlsplit
@@ -14,6 +16,7 @@ from homeassistant.exceptions import HomeAssistantError
 from homeassistant.helpers.aiohttp_client import async_get_clientsession
 from homeassistant.helpers.storage import Store
 
+from .recipe_method import estimate_complexity
 from .seasonal_food import SeasonalProduce
 
 BASE_URL = "https://recipes.airon.app/v1/recipes"
@@ -79,7 +82,11 @@ def normalize_recipe(data: dict[str, Any]) -> dict[str, Any]:
             "unit": unit if isinstance(unit, str) else "",
         })
 
+    raw_steps = data.get("steps")
+    steps = [item.strip() for item in raw_steps if isinstance(item, str) and item.strip()] if isinstance(raw_steps, list) else []
     return {
+        "steps": steps,
+        "complexity": estimate_complexity(steps, ingredients),
         "id": data["id"],
         "name": data["name"].strip(),
         "summary": data.get("summary") or "",
@@ -161,10 +168,18 @@ class RecipeLibrary:
         self._lock = asyncio.Lock()
         self._favourites: dict[str, dict] | None = None
         self._opened: dict[str, dict] = {}
+        self._detail_lock = asyncio.Lock()
+        self._rate_lock = asyncio.Lock()
+        self._starts: deque[float] = deque()
         self._cuisine_lock = asyncio.Lock()
         self._cuisine_cache: dict[tuple[str, str], tuple[float, list[dict[str, Any]]]] = {}
 
     async def _request(self, url: str, params: dict[str, str]) -> dict[str, Any]:
+        async with self._rate_lock:
+            if len(self._starts) == 10:
+                await asyncio.sleep(max(0, self._starts[0] + 10.1 - monotonic()))
+                self._starts.popleft()
+            self._starts.append(monotonic())
         session = async_get_clientsession(self.hass)
         try:
             async with session.get(
@@ -197,6 +212,11 @@ class RecipeLibrary:
             if isinstance(item, dict) and isinstance(item.get("id"), str)
             and isinstance(item.get("name"), str) and item["name"].strip()
         ]
+        # The list endpoint omits the method. A missing method here tells us
+        # nothing about the difficulty of the full recipe.
+        for recipe in recipes:
+            recipe.pop("steps")
+            recipe.pop("complexity")
         cursor = payload.get("next_cursor")
         return recipes, cursor if isinstance(cursor, str) else None
 
@@ -219,7 +239,7 @@ class RecipeLibrary:
         return results
 
     async def search(
-        self, query: str, *, cuisine: str = "", goal: str = "", suggestions: bool = False,
+        self, query: str, *, cuisine: str = "", goal: str = "", complexity: str = "", suggestions: bool = False,
         produce: SeasonalProduce | None = None,
     ) -> list[dict[str, Any]]:
         """Search the catalogue or choose a short set of dishes matching the preferences."""
@@ -239,12 +259,13 @@ class RecipeLibrary:
                 for recipe in matches
                 if _matches_goal(recipe, goal)
             }
-            return _top_suggestions(list(results.values()), produce) if suggestions else list(results.values())[:12]
+            matches = await self._filter_complexity(list(results.values()), complexity, suggestions)
+            return _top_suggestions(matches, produce) if suggestions else matches[:12]
 
         params = {"limit": ("50" if produce else "24") if suggestions else "12"}
         if query:
             params["q"] = query
-        elif not (cuisine or goal):
+        elif not (cuisine or goal or complexity):
             if not (suggestions and produce):
                 params["has_photo"] = "true"
             if suggestions:
@@ -256,24 +277,64 @@ class RecipeLibrary:
         elif goal:
             params["tags"] = goal
 
+        if complexity and suggestions and not query and not cuisines:
+            params["category"] = "dinner"
         results, _ = await self._search_page(params)
+        results = await self._filter_complexity(results, complexity, suggestions)
         return _top_suggestions(results, produce) if suggestions else results
 
-    async def get(self, recipe_id: str) -> dict[str, Any]:
+    async def _filter_complexity(self, results: list[dict], complexity: str, suggestions: bool) -> list[dict]:
+        if not complexity:
+            # A compact result has no method. Only show grades from known details.
+            return [self._opened.get(row["id"], row) for row in results]
+        if suggestions:
+            results = sorted(results, key=lambda row: row["category"] not in ("lunch", "dinner"))
+        matches = []
+        for row in results[:12]:
+            recipe = await self.get(row["id"])
+            if recipe.get("complexity", {}).get("level") == complexity:
+                matches.append(recipe)
+        return matches
+
+    async def cached_detail(self, recipe_id: str) -> dict | None:
+        """Return a known detail without contacting the catalogue."""
+        if recipe_id in self._opened:
+            return self._opened[recipe_id]
         async with self._lock:
             saved = (await self._load()).get(recipe_id)
-        if saved:
-            return saved
-        if recipe_id not in self._opened:
-            payload = await self._request(f"{BASE_URL}/{recipe_id}", {})
-            source = _object(payload.get("recipe"))
-            if source.get("id") != recipe_id:
-                raise HomeAssistantError("The open recipe catalog returned an unexpected recipe.")
-            recipe = normalize_recipe(source)
+        return saved if saved and "steps" in saved else None
+
+    async def get(self, recipe_id: str) -> dict[str, Any]:
+        if not re.fullmatch(r"[a-zA-Z0-9][a-zA-Z0-9:_-]{0,120}", recipe_id):
+            raise HomeAssistantError("Invalid recipe ID.")
+        async with self._detail_lock:
+            async with self._lock:
+                saved = (await self._load()).get(recipe_id)
+            if saved and "steps" in saved and "complexity" in saved:
+                return saved
+            if recipe_id in self._opened:
+                return self._opened[recipe_id]
+            try:
+                payload = await self._request(f"{BASE_URL}/{recipe_id}", {})
+                source = _object(payload.get("recipe"))
+                if source.get("id") != recipe_id:
+                    raise HomeAssistantError("The open recipe catalog returned an unexpected recipe.")
+                recipe = normalize_recipe(source)
+            except HomeAssistantError:
+                if not saved:
+                    raise
+                return saved
+            if saved:
+                async with self._lock:
+                    favourites = dict(await self._load())
+                    if recipe_id in favourites:
+                        favourites[recipe_id] = recipe
+                        await self._storage.async_save(favourites)
+                        self._favourites = favourites
             if len(self._opened) >= 32:
                 self._opened.pop(next(iter(self._opened)))
             self._opened[recipe_id] = recipe
-        return self._opened[recipe_id]
+            return recipe
 
     async def _load(self) -> dict[str, dict]:
         if self._favourites is None:
