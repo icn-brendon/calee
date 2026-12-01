@@ -48,6 +48,7 @@ from ..const import (
     WS_TYPE_UPDATE_TEMPLATE,
 )
 from ..notification_utils import validate_notification_target
+from ..seasonal_food import food_settings
 from .helpers import _get_api, _get_config_entry
 
 # ── Settings ────────────────────────────────────────────────────────
@@ -69,6 +70,8 @@ from .helpers import _get_api, _get_config_entry
         vol.Optional("reminder_calendars"): [str],
         vol.Optional("strict_privacy"): bool,
         vol.Optional("show_presence"): bool,
+        vol.Optional("food_country"): vol.In(("", "AU")),
+        vol.Optional("prefer_seasonal"): bool,
         vol.Optional("hidden_people"): [vol.Match(r"^person\.[a-z0-9_]+\Z")],
     }
 )
@@ -91,6 +94,7 @@ async def ws_handle_update_settings(
         "week_start", "time_format", "notifications_enabled",
         "morning_summary_enabled", "morning_summary_hour", "notification_target",
         "reminder_calendars", "strict_privacy", "show_presence", "hidden_people",
+        "food_country", "prefer_seasonal",
     )
     for key in _settings_keys:
         if key in msg:
@@ -116,12 +120,14 @@ async def ws_handle_update_settings(
             if calendar_id
         ]
 
-    presence_changed = any(
+    display_settings_changed = any(
         new_opts.get(key, default) != entry.options.get(key, default)
-        for key, default in (("show_presence", True), ("hidden_people", []))
+        for key, default in (
+            ("show_presence", True), ("hidden_people", []), ("food_country", ""), ("prefer_seasonal", True),
+        )
     )
     hass.config_entries.async_update_entry(entry, options=new_opts)
-    if presence_changed:
+    if display_settings_changed:
         hass.bus.async_fire("calee_changed", {"action": "update", "resource_type": "settings"})
 
     connection.send_result(
@@ -141,6 +147,7 @@ async def ws_handle_update_settings(
             "strict_privacy": new_opts.get("strict_privacy", DEFAULT_STRICT_PRIVACY),
             "show_presence": new_opts.get("show_presence", True),
             "hidden_people": new_opts.get("hidden_people", []),
+            **food_settings(hass, new_opts),
         },
     )
 

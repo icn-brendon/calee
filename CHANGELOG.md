@@ -2,6 +2,13 @@
 
 All notable changes to Calee are documented here.
 
+## 2026.12.4
+
+### Added
+
+- Calee uses the household's Home Assistant country for seasonal food by default. Food locale settings offer an Australia override and a seasonal produce toggle.
+- Australian recipe suggestions highlight in-season ingredients while respecting cuisine and meal goals. Weekly plans use the date of the plan or batch cook-up.
+
 ## 2026.12.3
 
 ### Added

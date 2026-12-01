@@ -9652,6 +9652,9 @@ let CaleeSettingsDialog = class extends i$3 {
     this._newCategoryText = "";
     this._strictPrivacy = false;
     this._showPresence = true;
+    this._foodCountry = "";
+    this._homeCountry = "";
+    this._preferSeasonal = true;
     this._hiddenPeople = [];
     this._settingsError = "";
     this._settingsLoaded = false;
@@ -9695,6 +9698,9 @@ let CaleeSettingsDialog = class extends i$3 {
         this._budgetAmount = result.budget > 0 ? result.budget : null;
         this._strictPrivacy = result.strict_privacy ?? false;
         this._showPresence = result.show_presence ?? true;
+        this._foodCountry = result.food_country ?? "";
+        this._homeCountry = result.home_country ?? "";
+        this._preferSeasonal = result.prefer_seasonal ?? true;
         this._hiddenPeople = result.hidden_people ?? [];
         this._settingsLoaded = true;
         this._notificationsEnabled = result.notifications_enabled ?? true;
@@ -9773,6 +9779,8 @@ let CaleeSettingsDialog = class extends i$3 {
           time_format: this._timeFormat,
           strict_privacy: this._strictPrivacy,
           show_presence: this._showPresence,
+          food_country: this._foodCountry,
+          prefer_seasonal: this._preferSeasonal,
           hidden_people: this._hiddenPeople,
           notifications_enabled: this._notificationsEnabled,
           morning_summary_enabled: this._morningSummaryEnabled,
@@ -9813,6 +9821,8 @@ let CaleeSettingsDialog = class extends i$3 {
   render() {
     if (!this.open) return A;
     const people = presencePeople(this.hass?.states ?? {});
+    const homeCountryName = /^[A-Z]{2}$/.test(this._homeCountry) ? new Intl.DisplayNames(void 0, { type: "region" }).of(this._homeCountry) : void 0;
+    const supportedFoodLocale = (this._foodCountry || this._homeCountry) === "AU";
     return b`
       <div data-motion-backdrop class="backdrop" @click=${this._close}>
         <div data-motion-surface class="card" @click=${(e2) => e2.stopPropagation()}>
@@ -9894,6 +9904,28 @@ let CaleeSettingsDialog = class extends i$3 {
                 </label>
               `) : b`<p class="setting-desc">Add people in Home Assistant to choose who appears here.</p>`}
             ` : A}
+          </section>
+
+          <section class="section" aria-labelledby="food-settings-title">
+            <div class="section-title" id="food-settings-title">Food locale</div>
+            <label class="setting-row">
+              <span class="setting-label">Country</span>
+              <select class="food-select" .value=${this._foodCountry}
+                @change=${(event) => {
+      this._foodCountry = event.target.value;
+    }}>
+                <option value="">Use Home Assistant${homeCountryName ? ` (${homeCountryName})` : ""}</option>
+                <option value="AU">Australia</option>
+              </select>
+            </label>
+            <label class="presence-person">
+              <input type="checkbox" .checked=${this._preferSeasonal} ?disabled=${!supportedFoodLocale}
+                @change=${(event) => {
+      this._preferSeasonal = event.target.checked;
+    }} />
+              Prefer seasonal produce
+            </label>
+            <p class="setting-desc">${supportedFoodLocale ? b`Uses the <a href="https://www.sustainabletable.org.au/journal/seasonal-produce-guide" target="_blank" rel="noopener noreferrer">Australian seasonal produce guide</a>. Local availability may vary.` : "Seasonal suggestions are available for Australia. This household can still browse and plan meals."}</p>
           </section>
 
           <!-- Data -->
@@ -10233,6 +10265,18 @@ CaleeSettingsDialog.styles = [iconMotionStyles, i$6`
       margin-top: 2px;
     }
 
+    .food-select {
+      min-width: 0;
+      max-width: 65%;
+      min-height: 44px;
+      padding: 5px 8px;
+      border: 1px solid var(--divider-color, #ddd);
+      border-radius: 8px;
+      background: var(--card-background-color, #fff);
+      color: var(--primary-text-color, #212121);
+      font: inherit;
+    }
+    .setting-desc a { color: var(--primary-color, #087f6d); }
     .presence-person {
       display: flex;
       align-items: center;
@@ -10502,6 +10546,15 @@ __decorateClass$k([
 __decorateClass$k([
   r()
 ], CaleeSettingsDialog.prototype, "_showPresence", 2);
+__decorateClass$k([
+  r()
+], CaleeSettingsDialog.prototype, "_foodCountry", 2);
+__decorateClass$k([
+  r()
+], CaleeSettingsDialog.prototype, "_homeCountry", 2);
+__decorateClass$k([
+  r()
+], CaleeSettingsDialog.prototype, "_preferSeasonal", 2);
 __decorateClass$k([
   r()
 ], CaleeSettingsDialog.prototype, "_hiddenPeople", 2);
@@ -16436,6 +16489,7 @@ let CaleeRecipesPage = class extends i$3 {
   constructor() {
     super(...arguments);
     this.favouritesVersion = 0;
+    this.foodLocaleKey = "";
     this._tab = "browse";
     this._query = "";
     this._showSuggestions = true;
@@ -16466,6 +16520,9 @@ let CaleeRecipesPage = class extends i$3 {
     void this._loadFavourites();
   }
   updated(changed) {
+    if (changed.has("foodLocaleKey") && changed.get("foodLocaleKey") !== void 0 && this._showSuggestions && this._tab === "browse" && this._preferences) {
+      void this._search();
+    }
     if (changed.has("favouritesVersion") && changed.get("favouritesVersion") !== void 0) {
       void this._loadFavourites();
     }
@@ -16759,6 +16816,7 @@ let CaleeRecipesPage = class extends i$3 {
                     ${this._renderThumbnail(recipe)}
                     <span class="tile-text">${recipe.name}
                       ${recipeMeta(recipe) ? b`<span class="meta">${recipeMeta(recipe)}</span>` : A}
+                      ${recipe.seasonal_matches?.length ? b`<span class="seasonal">In season in Australia · ${recipe.seasonal_matches.join(", ")}</span>` : A}
                       ${recipe.photo.url ? b`<span class="meta">${recipe.photo.illustration ? "AI illustration" : "Source photo"}</span>` : A}
                     </span>
                     <span class="tile-arrow" aria-hidden="true">›</span>
@@ -16886,6 +16944,7 @@ CaleeRecipesPage.styles = [iconMotionStyles, i$6`
     }
     .thumbnail[hidden] { display: none; }
     .tile-text { min-width: 0; flex: 1; display: grid; gap: 4px; overflow-wrap: anywhere; }
+    .seasonal { color: var(--success-color, #20774f); font-size: 12px; }
     .tile-arrow { color: var(--recipe-accent); }
     .meta, .muted, .attribution { color: var(--recipe-muted); font-size: 13px; font-weight: normal; }
     .muted, .error { margin-top: 10px; }
@@ -16976,6 +17035,9 @@ __decorateClass$5([
 __decorateClass$5([
   n2({ type: Number })
 ], CaleeRecipesPage.prototype, "favouritesVersion", 2);
+__decorateClass$5([
+  n2()
+], CaleeRecipesPage.prototype, "foodLocaleKey", 2);
 __decorateClass$5([
   r()
 ], CaleeRecipesPage.prototype, "_tab", 2);
@@ -17213,7 +17275,9 @@ let CaleeMealPlanPage = class extends i$3 {
                     <input type="checkbox" aria-label=${`${date} ${row.kind}: ${row.title}`}
                       .checked=${this._selected.has(row.key)}
                       @change=${(e2) => this._setMeal(row.key, e2.target.checked)} />
-                    <span><span class="meal-kind">${row.kind}</span>${row.title}</span>
+                    <span><span class="meal-kind">${row.kind}</span>${row.title}
+                      ${row.seasonal_matches?.length ? b`<span class="seasonal">In season in Australia · ${row.seasonal_matches.join(", ")}</span>` : A}
+                    </span>
                   </label>
                   ${row.url ? b`<a href=${row.url} target="_blank" rel="noopener noreferrer" aria-label=${`Open original recipe for ${row.title}`}>↗</a>` : A}
                 </div>
@@ -17386,6 +17450,7 @@ CaleeMealPlanPage.styles = i$6`
     .meal { display: flex; align-items: center; gap: 4px; min-width: 0; }
     .meal .toggle { flex: 1; min-width: 0; overflow-wrap: anywhere; }
     .meal-kind, .muted { color: var(--muted); font-size: 13px; }
+    .seasonal { display: block; color: var(--success-color, #20774f); font-size: 12px; }
     .meal-kind { display: block; text-transform: capitalize; }
     a { color: var(--accent); }
     .error { color: var(--error-color, #b42332); margin: 8px 0; }
@@ -18535,6 +18600,7 @@ let CaleePanel = class extends i$3 {
     this._settingsStrictPrivacy = false;
     this._showPresence = true;
     this._hiddenPeople = [];
+    this._foodLocaleKey = "";
     this._detailDrawerOpen = false;
     this._detailItem = null;
     this._detailItemType = null;
@@ -19350,7 +19416,7 @@ let CaleePanel = class extends i$3 {
         }}
         ></calee-shopping-page>`;
       case "recipes":
-        return b`<calee-recipes-page .hass=${this.hass} .favouritesVersion=${this._favouritesVersion}></calee-recipes-page>`;
+        return b`<calee-recipes-page .hass=${this.hass} .favouritesVersion=${this._favouritesVersion} .foodLocaleKey=${this._foodLocaleKey}></calee-recipes-page>`;
       case "meal-plan":
         return b`<calee-meal-plan-page .hass=${this.hass} .calendars=${this._rawCalendars}
           .lists=${this._lists} .eventsVersion=${this._mealEventsVersion}></calee-meal-plan-page>`;
@@ -19897,6 +19963,7 @@ let CaleePanel = class extends i$3 {
       this._settingsStrictPrivacy = result.strict_privacy ?? false;
       this._showPresence = result.show_presence ?? true;
       this._hiddenPeople = result.hidden_people ?? [];
+      this._foodLocaleKey = `${result.food_country || result.home_country || ""}:${result.prefer_seasonal ?? true}`;
     } catch {
     }
   }
@@ -20379,6 +20446,9 @@ __decorateClass([
 __decorateClass([
   r()
 ], CaleePanel.prototype, "_hiddenPeople", 2);
+__decorateClass([
+  r()
+], CaleePanel.prototype, "_foodLocaleKey", 2);
 __decorateClass([
   r()
 ], CaleePanel.prototype, "_detailDrawerOpen", 2);

@@ -8,11 +8,12 @@ import voluptuous as vol
 from homeassistant.components import websocket_api
 from homeassistant.core import HomeAssistant
 from homeassistant.exceptions import HomeAssistantError
+from homeassistant.util import dt as dt_util
 
 from ..const import DOMAIN
 from ..permissions import async_require_write
 from ..recipes import RECIPE_CUISINES, RECIPE_GOALS, RecipeLibrary
-from .helpers import _get_api, _get_store
+from .helpers import _get_api, _get_store, _seasonal_produce
 
 RECIPE_ID = vol.Match(r"^[a-zA-Z0-9][a-zA-Z0-9:_-]{0,120}\Z")
 
@@ -39,6 +40,7 @@ async def search(hass: HomeAssistant, connection, msg) -> None:
     try:
         recipes = await _library(hass).search(
             msg["query"], cuisine=msg["cuisine"], goal=msg["goal"], suggestions=msg["suggestions"],
+            produce=_seasonal_produce(hass, dt_util.now().date()) if msg["suggestions"] else None,
         )
         connection.send_result(msg["id"], recipes)
     except HomeAssistantError as error:

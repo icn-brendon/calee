@@ -161,6 +161,7 @@ export class CaleePanel extends LitElement {
   @state() private _settingsStrictPrivacy = false;
   @state() private _showPresence = true;
   @state() private _hiddenPeople: string[] = [];
+  @state() private _foodLocaleKey = "";
 
   // ── Detail drawer state ────────────────────────────────────────────
   @state() private _detailDrawerOpen = false;
@@ -1239,7 +1240,7 @@ export class CaleePanel extends LitElement {
         ></calee-shopping-page>`;
 
       case "recipes":
-        return html`<calee-recipes-page .hass=${this.hass} .favouritesVersion=${this._favouritesVersion}></calee-recipes-page>`;
+        return html`<calee-recipes-page .hass=${this.hass} .favouritesVersion=${this._favouritesVersion} .foodLocaleKey=${this._foodLocaleKey}></calee-recipes-page>`;
 
       case "meal-plan":
         return html`<calee-meal-plan-page .hass=${this.hass} .calendars=${this._rawCalendars}
@@ -1801,6 +1802,7 @@ export class CaleePanel extends LitElement {
       this._settingsStrictPrivacy = result.strict_privacy ?? false;
       this._showPresence = result.show_presence ?? true;
       this._hiddenPeople = result.hidden_people ?? [];
+      this._foodLocaleKey = `${result.food_country || result.home_country || ""}:${result.prefer_seasonal ?? true}`;
     } catch { /* defaults already set */ }
   }
 

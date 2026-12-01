@@ -4,7 +4,10 @@ import "../components/recipe-preferences.js";
 import type { RecipePreferences } from "../components/recipe-preferences.js";
 import type { HomeAssistant, PlannerCalendar, PlannerEvent, PlannerList, ViewType } from "../store/types.js";
 
-type Meal = { date: string; kind: "lunch" | "dinner"; key: string; title: string; url: string };
+type Meal = {
+  date: string; kind: "lunch" | "dinner"; key: string; title: string; url: string;
+  seasonal_matches?: string[];
+};
 type Draft = { id: string; rows: Meal[] };
 type Receipt = {
   meals_added: number;
@@ -100,6 +103,7 @@ export class CaleeMealPlanPage extends LitElement {
     .meal { display: flex; align-items: center; gap: 4px; min-width: 0; }
     .meal .toggle { flex: 1; min-width: 0; overflow-wrap: anywhere; }
     .meal-kind, .muted { color: var(--muted); font-size: 13px; }
+    .seasonal { display: block; color: var(--success-color, #20774f); font-size: 12px; }
     .meal-kind { display: block; text-transform: capitalize; }
     a { color: var(--accent); }
     .error { color: var(--error-color, #b42332); margin: 8px 0; }
@@ -239,7 +243,9 @@ export class CaleeMealPlanPage extends LitElement {
                     <input type="checkbox" aria-label=${`${date} ${row.kind}: ${row.title}`}
                       .checked=${this._selected.has(row.key)}
                       @change=${(e: Event) => this._setMeal(row.key, (e.target as HTMLInputElement).checked)} />
-                    <span><span class="meal-kind">${row.kind}</span>${row.title}</span>
+                    <span><span class="meal-kind">${row.kind}</span>${row.title}
+                      ${row.seasonal_matches?.length ? html`<span class="seasonal">In season in Australia · ${row.seasonal_matches.join(", ")}</span>` : nothing}
+                    </span>
                   </label>
                   ${row.url ? html`<a href=${row.url} target="_blank" rel="noopener noreferrer" aria-label=${`Open original recipe for ${row.title}`}>↗</a>` : nothing}
                 </div>

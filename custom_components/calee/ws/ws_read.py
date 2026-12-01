@@ -39,6 +39,7 @@ from ..const import (
     WS_TYPE_TEMPLATES,
 )
 from ..permissions import can_read, is_strict_privacy
+from ..seasonal_food import food_settings
 from .helpers import (
     _filter_events_by_range,
     _get_api,
@@ -519,6 +520,7 @@ def ws_handle_get_settings(
             "strict_privacy": opts.get("strict_privacy", DEFAULT_STRICT_PRIVACY),
             "show_presence": opts.get("show_presence", True),
             "hidden_people": opts.get("hidden_people", []),
+            **food_settings(hass, opts),
         },
     )
 

@@ -13,7 +13,7 @@ from ..const import DOMAIN
 from ..meal_plans import SOURCE, MealPlanner
 from ..permissions import async_require_write, can_read, is_strict_privacy
 from ..recipes import RECIPE_CUISINES, RECIPE_GOALS
-from .helpers import _get_api, _get_store
+from .helpers import _get_api, _get_store, _seasonal_produce
 
 CLOCK = vol.All(vol.Match(r"^(?:[01][0-9]|2[0-3]):[0-5][0-9]\Z"), time.fromisoformat)
 PLAN_KEY = vol.Match(r"^\d{4}-\d{2}-\d{2}:(?:lunch|dinner)\Z")
@@ -44,7 +44,8 @@ def _planner(hass: HomeAssistant) -> MealPlanner:
 @websocket_api.async_response
 async def draft(hass: HomeAssistant, connection, msg) -> None:
     try:
-        result = await _planner(hass).draft(connection.user.id, msg)
+        produce = _seasonal_produce(hass, msg["prep_date"] or msg["start"])
+        result = await _planner(hass).draft(connection.user.id, msg, produce=produce)
         connection.send_result(msg["id"], result)
     except HomeAssistantError as error:
         connection.send_error(msg["id"], "meal_plan_draft_failed", str(error))

@@ -8,6 +8,7 @@ from typing import Any
 from homeassistant.core import HomeAssistant
 
 from ..const import DOMAIN
+from ..seasonal_food import SeasonalProduce, food_settings, seasonal_produce
 
 
 def _get_store(hass: HomeAssistant) -> Any:
@@ -32,6 +33,11 @@ def _get_config_entry(hass: HomeAssistant) -> Any:
     """Return the first Calee config entry."""
     entries = hass.config_entries.async_entries(DOMAIN)
     return entries[0] if entries else None
+
+
+def _seasonal_produce(hass: HomeAssistant, when: date) -> SeasonalProduce | None:
+    entry = _get_config_entry(hass)
+    return seasonal_produce(food_settings(hass, entry.options if entry else {}), when)
 
 
 def _filter_events_by_range(
