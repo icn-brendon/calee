@@ -11,7 +11,7 @@ from homeassistant.exceptions import HomeAssistantError
 
 from ..const import DOMAIN
 from ..permissions import async_require_write
-from ..recipes import RecipeLibrary
+from ..recipes import RECIPE_CUISINES, RECIPE_GOALS, RecipeLibrary
 from .helpers import _get_api, _get_store
 
 RECIPE_ID = vol.Match(r"^[a-zA-Z0-9][a-zA-Z0-9:_-]{0,120}\Z")
@@ -30,11 +30,17 @@ def _library(hass: HomeAssistant) -> RecipeLibrary:
 @websocket_api.websocket_command({
     vol.Required("type"): "calee/recipes/search",
     vol.Optional("query", default=""): vol.All(str, vol.Length(max=160)),
+    vol.Optional("cuisine", default=""): vol.In(("", *RECIPE_CUISINES)),
+    vol.Optional("goal", default=""): vol.In(("", *RECIPE_GOALS)),
+    vol.Optional("suggestions", default=False): bool,
 })
 @websocket_api.async_response
 async def search(hass: HomeAssistant, connection, msg) -> None:
     try:
-        connection.send_result(msg["id"], await _library(hass).search(msg["query"]))
+        recipes = await _library(hass).search(
+            msg["query"], cuisine=msg["cuisine"], goal=msg["goal"], suggestions=msg["suggestions"],
+        )
+        connection.send_result(msg["id"], recipes)
     except HomeAssistantError as error:
         connection.send_error(msg["id"], "recipe_search_failed", str(error))
 
