@@ -732,14 +732,14 @@ const iconMotionStyles = i$6`
     }
   }
 `;
-var __defProp$w = Object.defineProperty;
-var __getOwnPropDesc$w = Object.getOwnPropertyDescriptor;
-var __decorateClass$w = (decorators, target, key, kind) => {
-  var result = kind > 1 ? void 0 : kind ? __getOwnPropDesc$w(target, key) : target;
+var __defProp$x = Object.defineProperty;
+var __getOwnPropDesc$x = Object.getOwnPropertyDescriptor;
+var __decorateClass$x = (decorators, target, key, kind) => {
+  var result = kind > 1 ? void 0 : kind ? __getOwnPropDesc$x(target, key) : target;
   for (var i4 = decorators.length - 1, decorator; i4 >= 0; i4--)
     if (decorator = decorators[i4])
       result = (kind ? decorator(target, key, result) : decorator(result)) || result;
-  if (kind && result) __defProp$w(target, key, result);
+  if (kind && result) __defProp$x(target, key, result);
   return result;
 };
 function parseISO$3(iso) {
@@ -1256,56 +1256,56 @@ CaleeMonthView.styles = [iconMotionStyles, i$6`
       }
     }
   `];
-__decorateClass$w([
+__decorateClass$x([
   n2({ attribute: false })
 ], CaleeMonthView.prototype, "events", 2);
-__decorateClass$w([
+__decorateClass$x([
   n2({ attribute: false })
 ], CaleeMonthView.prototype, "calendars", 2);
-__decorateClass$w([
+__decorateClass$x([
   n2({ attribute: false })
 ], CaleeMonthView.prototype, "enabledCalendarIds", 2);
-__decorateClass$w([
+__decorateClass$x([
   n2({ attribute: false })
 ], CaleeMonthView.prototype, "selectedDate", 2);
-__decorateClass$w([
+__decorateClass$x([
   n2({ attribute: false })
 ], CaleeMonthView.prototype, "templates", 2);
-__decorateClass$w([
+__decorateClass$x([
   n2({ attribute: false })
 ], CaleeMonthView.prototype, "tasks", 2);
-__decorateClass$w([
+__decorateClass$x([
   n2({ attribute: false })
 ], CaleeMonthView.prototype, "conflicts", 2);
-__decorateClass$w([
+__decorateClass$x([
   n2({ type: Boolean })
 ], CaleeMonthView.prototype, "weekStartsMonday", 2);
-__decorateClass$w([
+__decorateClass$x([
   n2({ type: Boolean, reflect: true })
 ], CaleeMonthView.prototype, "narrow", 2);
-__decorateClass$w([
+__decorateClass$x([
   r()
 ], CaleeMonthView.prototype, "_grid", 2);
-__decorateClass$w([
+__decorateClass$x([
   r()
 ], CaleeMonthView.prototype, "_eventsByDay", 2);
-__decorateClass$w([
+__decorateClass$x([
   r()
 ], CaleeMonthView.prototype, "_taskCountByDay", 2);
-__decorateClass$w([
+__decorateClass$x([
   r()
 ], CaleeMonthView.prototype, "_conflictDays", 2);
-CaleeMonthView = __decorateClass$w([
+CaleeMonthView = __decorateClass$x([
   t$2("calee-month-view")
 ], CaleeMonthView);
-var __defProp$v = Object.defineProperty;
-var __getOwnPropDesc$v = Object.getOwnPropertyDescriptor;
-var __decorateClass$v = (decorators, target, key, kind) => {
-  var result = kind > 1 ? void 0 : kind ? __getOwnPropDesc$v(target, key) : target;
+var __defProp$w = Object.defineProperty;
+var __getOwnPropDesc$w = Object.getOwnPropertyDescriptor;
+var __decorateClass$w = (decorators, target, key, kind) => {
+  var result = kind > 1 ? void 0 : kind ? __getOwnPropDesc$w(target, key) : target;
   for (var i4 = decorators.length - 1, decorator; i4 >= 0; i4--)
     if (decorator = decorators[i4])
       result = (kind ? decorator(target, key, result) : decorator(result)) || result;
-  if (kind && result) __defProp$v(target, key, result);
+  if (kind && result) __defProp$w(target, key, result);
   return result;
 };
 const DATE_ONLY = /^(\d{4})-(\d{2})-(\d{2})$/;
@@ -2041,65 +2041,65 @@ CaleeWeekView.styles = [iconMotionStyles, i$6`
       }
     }
   `];
-__decorateClass$v([
+__decorateClass$w([
   n2({ attribute: false })
 ], CaleeWeekView.prototype, "events", 2);
-__decorateClass$v([
+__decorateClass$w([
   n2({ attribute: false })
 ], CaleeWeekView.prototype, "calendars", 2);
-__decorateClass$v([
+__decorateClass$w([
   n2({ attribute: false })
 ], CaleeWeekView.prototype, "enabledCalendarIds", 2);
-__decorateClass$v([
+__decorateClass$w([
   n2({ attribute: false })
 ], CaleeWeekView.prototype, "selectedDate", 2);
-__decorateClass$v([
+__decorateClass$w([
   n2({ attribute: false })
 ], CaleeWeekView.prototype, "templates", 2);
-__decorateClass$v([
+__decorateClass$w([
   n2({ attribute: false })
 ], CaleeWeekView.prototype, "tasks", 2);
-__decorateClass$v([
+__decorateClass$w([
   n2({ type: Boolean })
 ], CaleeWeekView.prototype, "weekStartsMonday", 2);
-__decorateClass$v([
+__decorateClass$w([
   n2({ type: Boolean, reflect: true })
 ], CaleeWeekView.prototype, "narrow", 2);
-__decorateClass$v([
+__decorateClass$w([
   r()
 ], CaleeWeekView.prototype, "_weekDays", 2);
-__decorateClass$v([
+__decorateClass$w([
   r()
 ], CaleeWeekView.prototype, "_allDayByDay", 2);
-__decorateClass$v([
+__decorateClass$w([
   r()
 ], CaleeWeekView.prototype, "_timedByDay", 2);
-__decorateClass$v([
+__decorateClass$w([
   r()
 ], CaleeWeekView.prototype, "_taskCountByDay", 2);
-__decorateClass$v([
+__decorateClass$w([
   r()
 ], CaleeWeekView.prototype, "_now", 2);
-__decorateClass$v([
+__decorateClass$w([
   e$1(".time-grid-scroll")
 ], CaleeWeekView.prototype, "_scrollContainer", 2);
-__decorateClass$v([
+__decorateClass$w([
   e$1(".time-grid")
 ], CaleeWeekView.prototype, "_timeGrid", 2);
-__decorateClass$v([
+__decorateClass$w([
   e$1(".week-pan")
 ], CaleeWeekView.prototype, "_panContainer", 2);
-CaleeWeekView = __decorateClass$v([
+CaleeWeekView = __decorateClass$w([
   t$2("calee-week-view")
 ], CaleeWeekView);
-var __defProp$u = Object.defineProperty;
-var __getOwnPropDesc$u = Object.getOwnPropertyDescriptor;
-var __decorateClass$u = (decorators, target, key, kind) => {
-  var result = kind > 1 ? void 0 : kind ? __getOwnPropDesc$u(target, key) : target;
+var __defProp$v = Object.defineProperty;
+var __getOwnPropDesc$v = Object.getOwnPropertyDescriptor;
+var __decorateClass$v = (decorators, target, key, kind) => {
+  var result = kind > 1 ? void 0 : kind ? __getOwnPropDesc$v(target, key) : target;
   for (var i4 = decorators.length - 1, decorator; i4 >= 0; i4--)
     if (decorator = decorators[i4])
       result = (kind ? decorator(target, key, result) : decorator(result)) || result;
-  if (kind && result) __defProp$u(target, key, result);
+  if (kind && result) __defProp$v(target, key, result);
   return result;
 };
 function parseISO$1(iso) {
@@ -2667,41 +2667,41 @@ CaleeDayView.styles = i$6`
       }
     }
   `;
-__decorateClass$u([
+__decorateClass$v([
   n2({ attribute: false })
 ], CaleeDayView.prototype, "events", 2);
-__decorateClass$u([
+__decorateClass$v([
   n2({ attribute: false })
 ], CaleeDayView.prototype, "calendars", 2);
-__decorateClass$u([
+__decorateClass$v([
   n2({ attribute: false })
 ], CaleeDayView.prototype, "enabledCalendarIds", 2);
-__decorateClass$u([
+__decorateClass$v([
   n2({ attribute: false })
 ], CaleeDayView.prototype, "selectedDate", 2);
-__decorateClass$u([
+__decorateClass$v([
   r()
 ], CaleeDayView.prototype, "_allDayEvents", 2);
-__decorateClass$u([
+__decorateClass$v([
   r()
 ], CaleeDayView.prototype, "_timedEvents", 2);
-__decorateClass$u([
+__decorateClass$v([
   r()
 ], CaleeDayView.prototype, "_now", 2);
-__decorateClass$u([
+__decorateClass$v([
   e$1(".time-grid-scroll")
 ], CaleeDayView.prototype, "_scrollContainer", 2);
-CaleeDayView = __decorateClass$u([
+CaleeDayView = __decorateClass$v([
   t$2("calee-day-view")
 ], CaleeDayView);
-var __defProp$t = Object.defineProperty;
-var __getOwnPropDesc$t = Object.getOwnPropertyDescriptor;
-var __decorateClass$t = (decorators, target, key, kind) => {
-  var result = kind > 1 ? void 0 : kind ? __getOwnPropDesc$t(target, key) : target;
+var __defProp$u = Object.defineProperty;
+var __getOwnPropDesc$u = Object.getOwnPropertyDescriptor;
+var __decorateClass$u = (decorators, target, key, kind) => {
+  var result = kind > 1 ? void 0 : kind ? __getOwnPropDesc$u(target, key) : target;
   for (var i4 = decorators.length - 1, decorator; i4 >= 0; i4--)
     if (decorator = decorators[i4])
       result = (kind ? decorator(target, key, result) : decorator(result)) || result;
-  if (kind && result) __defProp$t(target, key, result);
+  if (kind && result) __defProp$u(target, key, result);
   return result;
 };
 function parseISO(iso) {
@@ -2985,32 +2985,32 @@ CaleeYearView.styles = i$6`
       }
     }
   `;
-__decorateClass$t([
+__decorateClass$u([
   n2({ attribute: false })
 ], CaleeYearView.prototype, "events", 2);
-__decorateClass$t([
+__decorateClass$u([
   n2({ attribute: false })
 ], CaleeYearView.prototype, "calendars", 2);
-__decorateClass$t([
+__decorateClass$u([
   n2({ attribute: false })
 ], CaleeYearView.prototype, "enabledCalendarIds", 2);
-__decorateClass$t([
+__decorateClass$u([
   n2({ attribute: false })
 ], CaleeYearView.prototype, "selectedDate", 2);
-__decorateClass$t([
+__decorateClass$u([
   r()
 ], CaleeYearView.prototype, "_eventsByDay", 2);
-CaleeYearView = __decorateClass$t([
+CaleeYearView = __decorateClass$u([
   t$2("calee-year-view")
 ], CaleeYearView);
-var __defProp$s = Object.defineProperty;
-var __getOwnPropDesc$s = Object.getOwnPropertyDescriptor;
-var __decorateClass$s = (decorators, target, key, kind) => {
-  var result = kind > 1 ? void 0 : kind ? __getOwnPropDesc$s(target, key) : target;
+var __defProp$t = Object.defineProperty;
+var __getOwnPropDesc$t = Object.getOwnPropertyDescriptor;
+var __decorateClass$t = (decorators, target, key, kind) => {
+  var result = kind > 1 ? void 0 : kind ? __getOwnPropDesc$t(target, key) : target;
   for (var i4 = decorators.length - 1, decorator; i4 >= 0; i4--)
     if (decorator = decorators[i4])
       result = (kind ? decorator(target, key, result) : decorator(result)) || result;
-  if (kind && result) __defProp$s(target, key, result);
+  if (kind && result) __defProp$t(target, key, result);
   return result;
 };
 function toLocalDateKey(iso) {
@@ -3209,16 +3209,16 @@ CaleeAgendaView.styles = i$6`
       border-radius: 4px;
     }
   `;
-__decorateClass$s([
+__decorateClass$t([
   n2({ type: Array })
 ], CaleeAgendaView.prototype, "events", 2);
-__decorateClass$s([
+__decorateClass$t([
   n2({ attribute: false })
 ], CaleeAgendaView.prototype, "calendars", 2);
-__decorateClass$s([
+__decorateClass$t([
   r()
 ], CaleeAgendaView.prototype, "_groups", 2);
-CaleeAgendaView = __decorateClass$s([
+CaleeAgendaView = __decorateClass$t([
   t$2("calee-agenda-view")
 ], CaleeAgendaView);
 function todayISO$3() {
@@ -3463,14 +3463,14 @@ function getSwipeDelta(state, itemId) {
   if (state.swipingId !== itemId) return 0;
   return state.touchCurrentX - state.touchStartX;
 }
-var __defProp$r = Object.defineProperty;
-var __getOwnPropDesc$r = Object.getOwnPropertyDescriptor;
-var __decorateClass$r = (decorators, target, key, kind) => {
-  var result = kind > 1 ? void 0 : kind ? __getOwnPropDesc$r(target, key) : target;
+var __defProp$s = Object.defineProperty;
+var __getOwnPropDesc$s = Object.getOwnPropertyDescriptor;
+var __decorateClass$s = (decorators, target, key, kind) => {
+  var result = kind > 1 ? void 0 : kind ? __getOwnPropDesc$s(target, key) : target;
   for (var i4 = decorators.length - 1, decorator; i4 >= 0; i4--)
     if (decorator = decorators[i4])
       result = (kind ? decorator(target, key, result) : decorator(result)) || result;
-  if (kind && result) __defProp$r(target, key, result);
+  if (kind && result) __defProp$s(target, key, result);
   return result;
 };
 let CaleeTaskItem = class extends i$3 {
@@ -3735,29 +3735,29 @@ CaleeTaskItem.styles = [iconMotionStyles, swipeStyles, i$6`
       flex-shrink: 0;
     }
   `];
-__decorateClass$r([
+__decorateClass$s([
   n2({ attribute: false })
 ], CaleeTaskItem.prototype, "task", 2);
-__decorateClass$r([
+__decorateClass$s([
   n2({ type: Boolean })
 ], CaleeTaskItem.prototype, "narrow", 2);
-__decorateClass$r([
+__decorateClass$s([
   n2({ type: Boolean })
 ], CaleeTaskItem.prototype, "draggable", 2);
-__decorateClass$r([
+__decorateClass$s([
   r()
 ], CaleeTaskItem.prototype, "_swipe", 2);
-CaleeTaskItem = __decorateClass$r([
+CaleeTaskItem = __decorateClass$s([
   t$2("calee-task-item")
 ], CaleeTaskItem);
-var __defProp$q = Object.defineProperty;
-var __getOwnPropDesc$q = Object.getOwnPropertyDescriptor;
-var __decorateClass$q = (decorators, target, key, kind) => {
-  var result = kind > 1 ? void 0 : kind ? __getOwnPropDesc$q(target, key) : target;
+var __defProp$r = Object.defineProperty;
+var __getOwnPropDesc$r = Object.getOwnPropertyDescriptor;
+var __decorateClass$r = (decorators, target, key, kind) => {
+  var result = kind > 1 ? void 0 : kind ? __getOwnPropDesc$r(target, key) : target;
   for (var i4 = decorators.length - 1, decorator; i4 >= 0; i4--)
     if (decorator = decorators[i4])
       result = (kind ? decorator(target, key, result) : decorator(result)) || result;
-  if (kind && result) __defProp$q(target, key, result);
+  if (kind && result) __defProp$r(target, key, result);
   return result;
 };
 let CaleeTaskQuickAdd = class extends i$3 {
@@ -4128,47 +4128,47 @@ CaleeTaskQuickAdd.styles = [iconMotionStyles, i$6`
       height: 16px;
     }
   `];
-__decorateClass$q([
+__decorateClass$r([
   n2({ type: String })
 ], CaleeTaskQuickAdd.prototype, "activeView", 2);
-__decorateClass$q([
+__decorateClass$r([
   n2({ type: Array })
 ], CaleeTaskQuickAdd.prototype, "presets", 2);
-__decorateClass$q([
+__decorateClass$r([
   r()
 ], CaleeTaskQuickAdd.prototype, "_text", 2);
-__decorateClass$q([
+__decorateClass$r([
   r()
 ], CaleeTaskQuickAdd.prototype, "_focused", 2);
-__decorateClass$q([
+__decorateClass$r([
   r()
 ], CaleeTaskQuickAdd.prototype, "_datePill", 2);
-__decorateClass$q([
+__decorateClass$r([
   r()
 ], CaleeTaskQuickAdd.prototype, "_recurrence", 2);
-__decorateClass$q([
+__decorateClass$r([
   r()
 ], CaleeTaskQuickAdd.prototype, "_customDate", 2);
-__decorateClass$q([
+__decorateClass$r([
   r()
 ], CaleeTaskQuickAdd.prototype, "_note", 2);
-__decorateClass$q([
+__decorateClass$r([
   r()
 ], CaleeTaskQuickAdd.prototype, "_showMore", 2);
-__decorateClass$q([
+__decorateClass$r([
   e$1("#qa-input")
 ], CaleeTaskQuickAdd.prototype, "_input", 2);
-CaleeTaskQuickAdd = __decorateClass$q([
+CaleeTaskQuickAdd = __decorateClass$r([
   t$2("calee-task-quick-add")
 ], CaleeTaskQuickAdd);
-var __defProp$p = Object.defineProperty;
-var __getOwnPropDesc$p = Object.getOwnPropertyDescriptor;
-var __decorateClass$p = (decorators, target, key, kind) => {
-  var result = kind > 1 ? void 0 : kind ? __getOwnPropDesc$p(target, key) : target;
+var __defProp$q = Object.defineProperty;
+var __getOwnPropDesc$q = Object.getOwnPropertyDescriptor;
+var __decorateClass$q = (decorators, target, key, kind) => {
+  var result = kind > 1 ? void 0 : kind ? __getOwnPropDesc$q(target, key) : target;
   for (var i4 = decorators.length - 1, decorator; i4 >= 0; i4--)
     if (decorator = decorators[i4])
       result = (kind ? decorator(target, key, result) : decorator(result)) || result;
-  if (kind && result) __defProp$p(target, key, result);
+  if (kind && result) __defProp$q(target, key, result);
   return result;
 };
 let CaleeTasksView = class extends i$3 {
@@ -4553,37 +4553,37 @@ CaleeTasksView.styles = i$6`
       color: #fff;
     }
   `;
-__decorateClass$p([
+__decorateClass$q([
   n2({ type: Array })
 ], CaleeTasksView.prototype, "tasks", 2);
-__decorateClass$p([
+__decorateClass$q([
   n2({ type: Array })
 ], CaleeTasksView.prototype, "lists", 2);
-__decorateClass$p([
+__decorateClass$q([
   n2({ type: Array })
 ], CaleeTasksView.prototype, "presets", 2);
-__decorateClass$p([
+__decorateClass$q([
   n2({ type: String })
 ], CaleeTasksView.prototype, "activeView", 2);
-__decorateClass$p([
+__decorateClass$q([
   n2({ type: Boolean, reflect: true })
 ], CaleeTasksView.prototype, "narrow", 2);
-__decorateClass$p([
+__decorateClass$q([
   n2({ type: String })
 ], CaleeTasksView.prototype, "sortBy", 2);
-__decorateClass$p([
+__decorateClass$q([
   n2({ type: String })
 ], CaleeTasksView.prototype, "groupBy", 2);
-__decorateClass$p([
+__decorateClass$q([
   r()
 ], CaleeTasksView.prototype, "_renderLimit", 2);
-__decorateClass$p([
+__decorateClass$q([
   r()
 ], CaleeTasksView.prototype, "_confirmDeleteId", 2);
-__decorateClass$p([
+__decorateClass$q([
   r()
 ], CaleeTasksView.prototype, "_dragOverId", 2);
-CaleeTasksView = __decorateClass$p([
+CaleeTasksView = __decorateClass$q([
   t$2("calee-tasks-view")
 ], CaleeTasksView);
 /**
@@ -4691,14 +4691,14 @@ const u = (e2, s2, t2) => {
     return this.ut = a2, p(s2, v$12), E;
   }
 });
-var __defProp$o = Object.defineProperty;
-var __getOwnPropDesc$o = Object.getOwnPropertyDescriptor;
-var __decorateClass$o = (decorators, target, key, kind) => {
-  var result = kind > 1 ? void 0 : kind ? __getOwnPropDesc$o(target, key) : target;
+var __defProp$p = Object.defineProperty;
+var __getOwnPropDesc$p = Object.getOwnPropertyDescriptor;
+var __decorateClass$p = (decorators, target, key, kind) => {
+  var result = kind > 1 ? void 0 : kind ? __getOwnPropDesc$p(target, key) : target;
   for (var i4 = decorators.length - 1, decorator; i4 >= 0; i4--)
     if (decorator = decorators[i4])
       result = (kind ? decorator(target, key, result) : decorator(result)) || result;
-  if (kind && result) __defProp$o(target, key, result);
+  if (kind && result) __defProp$p(target, key, result);
   return result;
 };
 const CATEGORY_META = {
@@ -6607,104 +6607,104 @@ CaleeShoppingView.styles = [iconMotionStyles, swipeStyles, i$6`
       color: #fff;
     }
   `];
-__decorateClass$o([
+__decorateClass$p([
   n2({ type: Array })
 ], CaleeShoppingView.prototype, "tasks", 2);
-__decorateClass$o([
+__decorateClass$p([
   n2({ type: Array })
 ], CaleeShoppingView.prototype, "presets", 2);
-__decorateClass$o([
+__decorateClass$p([
   n2({ type: String })
 ], CaleeShoppingView.prototype, "listId", 2);
-__decorateClass$o([
+__decorateClass$p([
   n2({ type: String })
 ], CaleeShoppingView.prototype, "toastMessage", 2);
-__decorateClass$o([
+__decorateClass$p([
   n2({ type: String })
 ], CaleeShoppingView.prototype, "currency", 2);
-__decorateClass$o([
+__decorateClass$p([
   n2({ type: Number })
 ], CaleeShoppingView.prototype, "budget", 2);
-__decorateClass$o([
+__decorateClass$p([
   r()
 ], CaleeShoppingView.prototype, "_quickAddText", 2);
-__decorateClass$o([
+__decorateClass$p([
   r()
 ], CaleeShoppingView.prototype, "_adding", 2);
-__decorateClass$o([
+__decorateClass$p([
   r()
 ], CaleeShoppingView.prototype, "_added", 2);
-__decorateClass$o([
+__decorateClass$p([
   r()
 ], CaleeShoppingView.prototype, "_feedback", 2);
-__decorateClass$o([
+__decorateClass$p([
   r()
 ], CaleeShoppingView.prototype, "_duplicate", 2);
-__decorateClass$o([
+__decorateClass$p([
   r()
 ], CaleeShoppingView.prototype, "_staplesOpen", 2);
-__decorateClass$o([
+__decorateClass$p([
   r()
 ], CaleeShoppingView.prototype, "_favouritesOpen", 2);
-__decorateClass$o([
+__decorateClass$p([
   r()
 ], CaleeShoppingView.prototype, "_selectedStaples", 2);
-__decorateClass$o([
+__decorateClass$p([
   r()
 ], CaleeShoppingView.prototype, "_openItemId", 2);
-__decorateClass$o([
+__decorateClass$p([
   r()
 ], CaleeShoppingView.prototype, "_selectedCategory", 2);
-__decorateClass$o([
+__decorateClass$p([
   r()
 ], CaleeShoppingView.prototype, "_completedOpen", 2);
-__decorateClass$o([
+__decorateClass$p([
   r()
 ], CaleeShoppingView.prototype, "_collapsedSections", 2);
-__decorateClass$o([
+__decorateClass$p([
   r()
 ], CaleeShoppingView.prototype, "_showCustomCategoryInput", 2);
-__decorateClass$o([
+__decorateClass$p([
   r()
 ], CaleeShoppingView.prototype, "_customCategoryText", 2);
-__decorateClass$o([
+__decorateClass$p([
   r()
 ], CaleeShoppingView.prototype, "_showPresetForm", 2);
-__decorateClass$o([
+__decorateClass$p([
   r()
 ], CaleeShoppingView.prototype, "_presetFormCategory", 2);
-__decorateClass$o([
+__decorateClass$p([
   r()
 ], CaleeShoppingView.prototype, "_presetFormTitle", 2);
-__decorateClass$o([
+__decorateClass$p([
   r()
 ], CaleeShoppingView.prototype, "_presetFormEmoji", 2);
-__decorateClass$o([
+__decorateClass$p([
   r()
 ], CaleeShoppingView.prototype, "_confirmDeletePresetId", 2);
-__decorateClass$o([
+__decorateClass$p([
   r()
 ], CaleeShoppingView.prototype, "_pendingRenderLimit", 2);
-__decorateClass$o([
+__decorateClass$p([
   r()
 ], CaleeShoppingView.prototype, "_toastMessage", 2);
-__decorateClass$o([
+__decorateClass$p([
   r()
 ], CaleeShoppingView.prototype, "_confirmSwipeDeleteId", 2);
-__decorateClass$o([
+__decorateClass$p([
   e$1("#quick-add-input")
 ], CaleeShoppingView.prototype, "_inputEl", 2);
-CaleeShoppingView = __decorateClass$o([
+CaleeShoppingView = __decorateClass$p([
   t$2("calee-shopping-view")
 ], CaleeShoppingView);
-var __defProp$n = Object.defineProperty;
-var __getOwnPropDesc$n = Object.getOwnPropertyDescriptor;
-var __decorateClass$n = (decorators, target, key, kind) => {
-  var result = kind > 1 ? void 0 : kind ? __getOwnPropDesc$n(target, key) : target;
+var __defProp$o = Object.defineProperty;
+var __getOwnPropDesc$o = Object.getOwnPropertyDescriptor;
+var __decorateClass$o = (decorators, target, key, kind) => {
+  var result = kind > 1 ? void 0 : kind ? __getOwnPropDesc$o(target, key) : target;
   for (var i4 = decorators.length - 1, decorator; i4 >= 0; i4--)
     if (decorator = decorators[i4])
       result = (kind ? decorator(target, key, result) : decorator(result)) || result;
-  if (kind && result) __defProp$n(target, key, result);
+  if (kind && result) __defProp$o(target, key, result);
   return result;
 };
 let CaleeSmartViews = class extends i$3 {
@@ -7278,50 +7278,50 @@ CaleeSmartViews.styles = [iconMotionStyles, i$6`
       padding: 2px 0;
     }
   `];
-__decorateClass$n([
+__decorateClass$o([
   n2({ type: Array })
 ], CaleeSmartViews.prototype, "events", 2);
-__decorateClass$n([
+__decorateClass$o([
   n2({ type: Array })
 ], CaleeSmartViews.prototype, "tasks", 2);
-__decorateClass$n([
+__decorateClass$o([
   n2({ type: Array })
 ], CaleeSmartViews.prototype, "lists", 2);
-__decorateClass$n([
+__decorateClass$o([
   n2({ type: Array })
 ], CaleeSmartViews.prototype, "conflicts", 2);
-__decorateClass$n([
+__decorateClass$o([
   n2({ attribute: false })
 ], CaleeSmartViews.prototype, "calendars", 2);
-__decorateClass$n([
+__decorateClass$o([
   n2({ type: String })
 ], CaleeSmartViews.prototype, "currency", 2);
-__decorateClass$n([
+__decorateClass$o([
   n2({ type: Number })
 ], CaleeSmartViews.prototype, "budget", 2);
-__decorateClass$n([
+__decorateClass$o([
   n2({ type: String })
 ], CaleeSmartViews.prototype, "initialTab", 2);
-__decorateClass$n([
+__decorateClass$o([
   n2({ type: Array })
 ], CaleeSmartViews.prototype, "reminderCalendars", 2);
-__decorateClass$n([
+__decorateClass$o([
   r()
 ], CaleeSmartViews.prototype, "activeTab", 2);
-__decorateClass$n([
+__decorateClass$o([
   n2({ type: Boolean, reflect: true })
 ], CaleeSmartViews.prototype, "narrow", 2);
-CaleeSmartViews = __decorateClass$n([
+CaleeSmartViews = __decorateClass$o([
   t$2("calee-smart-views")
 ], CaleeSmartViews);
-var __defProp$m = Object.defineProperty;
-var __getOwnPropDesc$m = Object.getOwnPropertyDescriptor;
-var __decorateClass$m = (decorators, target, key, kind) => {
-  var result = kind > 1 ? void 0 : kind ? __getOwnPropDesc$m(target, key) : target;
+var __defProp$n = Object.defineProperty;
+var __getOwnPropDesc$n = Object.getOwnPropertyDescriptor;
+var __decorateClass$n = (decorators, target, key, kind) => {
+  var result = kind > 1 ? void 0 : kind ? __getOwnPropDesc$n(target, key) : target;
   for (var i4 = decorators.length - 1, decorator; i4 >= 0; i4--)
     if (decorator = decorators[i4])
       result = (kind ? decorator(target, key, result) : decorator(result)) || result;
-  if (kind && result) __defProp$m(target, key, result);
+  if (kind && result) __defProp$n(target, key, result);
   return result;
 };
 function formatStartTime(iso) {
@@ -7443,23 +7443,23 @@ CaleeNextShift.styles = i$6`
       letter-spacing: -0.3px;
     }
   `;
-__decorateClass$m([
+__decorateClass$n([
   n2({ type: Object })
 ], CaleeNextShift.prototype, "nextShift", 2);
-__decorateClass$m([
+__decorateClass$n([
   r()
 ], CaleeNextShift.prototype, "_countdown", 2);
-CaleeNextShift = __decorateClass$m([
+CaleeNextShift = __decorateClass$n([
   t$2("calee-next-shift")
 ], CaleeNextShift);
-var __defProp$l = Object.defineProperty;
-var __getOwnPropDesc$l = Object.getOwnPropertyDescriptor;
-var __decorateClass$l = (decorators, target, key, kind) => {
-  var result = kind > 1 ? void 0 : kind ? __getOwnPropDesc$l(target, key) : target;
+var __defProp$m = Object.defineProperty;
+var __getOwnPropDesc$m = Object.getOwnPropertyDescriptor;
+var __decorateClass$m = (decorators, target, key, kind) => {
+  var result = kind > 1 ? void 0 : kind ? __getOwnPropDesc$m(target, key) : target;
   for (var i4 = decorators.length - 1, decorator; i4 >= 0; i4--)
     if (decorator = decorators[i4])
       result = (kind ? decorator(target, key, result) : decorator(result)) || result;
-  if (kind && result) __defProp$l(target, key, result);
+  if (kind && result) __defProp$m(target, key, result);
   return result;
 };
 const RECURRENCE_OPTIONS = [
@@ -8038,71 +8038,71 @@ CaleeEventDialog.styles = [iconMotionStyles, i$6`
       }
     }
   `];
-__decorateClass$l([
+__decorateClass$m([
   n2({ type: Object })
 ], CaleeEventDialog.prototype, "event", 2);
-__decorateClass$l([
+__decorateClass$m([
   n2({ type: Array })
 ], CaleeEventDialog.prototype, "calendars", 2);
-__decorateClass$l([
+__decorateClass$m([
   n2({ type: Boolean, reflect: true })
 ], CaleeEventDialog.prototype, "open", 2);
-__decorateClass$l([
+__decorateClass$m([
   n2({ type: Object })
 ], CaleeEventDialog.prototype, "defaults", 2);
-__decorateClass$l([
+__decorateClass$m([
   n2({ type: Array })
 ], CaleeEventDialog.prototype, "notifyServices", 2);
-__decorateClass$l([
+__decorateClass$m([
   n2({ type: Object })
 ], CaleeEventDialog.prototype, "notificationDraft", 2);
-__decorateClass$l([
+__decorateClass$m([
   r()
 ], CaleeEventDialog.prototype, "_title", 2);
-__decorateClass$l([
+__decorateClass$m([
   r()
 ], CaleeEventDialog.prototype, "_calendarId", 2);
-__decorateClass$l([
+__decorateClass$m([
   r()
 ], CaleeEventDialog.prototype, "_start", 2);
-__decorateClass$l([
+__decorateClass$m([
   r()
 ], CaleeEventDialog.prototype, "_end", 2);
-__decorateClass$l([
+__decorateClass$m([
   r()
 ], CaleeEventDialog.prototype, "_note", 2);
-__decorateClass$l([
+__decorateClass$m([
   r()
 ], CaleeEventDialog.prototype, "_recurrenceRule", 2);
-__decorateClass$l([
+__decorateClass$m([
   r()
 ], CaleeEventDialog.prototype, "_templateId", 2);
-__decorateClass$l([
+__decorateClass$m([
   r()
 ], CaleeEventDialog.prototype, "_notificationMode", 2);
-__decorateClass$l([
+__decorateClass$m([
   r()
 ], CaleeEventDialog.prototype, "_notificationRuleId", 2);
-__decorateClass$l([
+__decorateClass$m([
   r()
 ], CaleeEventDialog.prototype, "_notificationReminderMinutes", 2);
-__decorateClass$l([
+__decorateClass$m([
   r()
 ], CaleeEventDialog.prototype, "_notificationService", 2);
-__decorateClass$l([
+__decorateClass$m([
   r()
 ], CaleeEventDialog.prototype, "_notificationIncludeActions", 2);
-CaleeEventDialog = __decorateClass$l([
+CaleeEventDialog = __decorateClass$m([
   t$2("calee-event-dialog")
 ], CaleeEventDialog);
-var __defProp$k = Object.defineProperty;
-var __getOwnPropDesc$k = Object.getOwnPropertyDescriptor;
-var __decorateClass$k = (decorators, target, key, kind) => {
-  var result = kind > 1 ? void 0 : kind ? __getOwnPropDesc$k(target, key) : target;
+var __defProp$l = Object.defineProperty;
+var __getOwnPropDesc$l = Object.getOwnPropertyDescriptor;
+var __decorateClass$l = (decorators, target, key, kind) => {
+  var result = kind > 1 ? void 0 : kind ? __getOwnPropDesc$l(target, key) : target;
   for (var i4 = decorators.length - 1, decorator; i4 >= 0; i4--)
     if (decorator = decorators[i4])
       result = (kind ? decorator(target, key, result) : decorator(result)) || result;
-  if (kind && result) __defProp$k(target, key, result);
+  if (kind && result) __defProp$l(target, key, result);
   return result;
 };
 function formatShiftTime(t2) {
@@ -8840,35 +8840,35 @@ CaleeTemplatePicker.styles = [iconMotionStyles, i$6`
       }
     }
   `];
-__decorateClass$k([
+__decorateClass$l([
   n2({ type: Array })
 ], CaleeTemplatePicker.prototype, "templates", 2);
-__decorateClass$k([
+__decorateClass$l([
   n2({ type: String })
 ], CaleeTemplatePicker.prototype, "selectedDate", 2);
-__decorateClass$k([
+__decorateClass$l([
   n2({ type: String })
 ], CaleeTemplatePicker.prototype, "selectedTime", 2);
-__decorateClass$k([
+__decorateClass$l([
   n2({ type: Boolean, reflect: true })
 ], CaleeTemplatePicker.prototype, "open", 2);
-__decorateClass$k([
+__decorateClass$l([
   r()
 ], CaleeTemplatePicker.prototype, "_step", 2);
-__decorateClass$k([
+__decorateClass$l([
   r()
 ], CaleeTemplatePicker.prototype, "_datePill", 2);
-CaleeTemplatePicker = __decorateClass$k([
+CaleeTemplatePicker = __decorateClass$l([
   t$2("calee-template-picker")
 ], CaleeTemplatePicker);
-var __defProp$j = Object.defineProperty;
-var __getOwnPropDesc$j = Object.getOwnPropertyDescriptor;
-var __decorateClass$j = (decorators, target, key, kind) => {
-  var result = kind > 1 ? void 0 : kind ? __getOwnPropDesc$j(target, key) : target;
+var __defProp$k = Object.defineProperty;
+var __getOwnPropDesc$k = Object.getOwnPropertyDescriptor;
+var __decorateClass$k = (decorators, target, key, kind) => {
+  var result = kind > 1 ? void 0 : kind ? __getOwnPropDesc$k(target, key) : target;
   for (var i4 = decorators.length - 1, decorator; i4 >= 0; i4--)
     if (decorator = decorators[i4])
       result = (kind ? decorator(target, key, result) : decorator(result)) || result;
-  if (kind && result) __defProp$j(target, key, result);
+  if (kind && result) __defProp$k(target, key, result);
   return result;
 };
 const PRESET_COLORS = [
@@ -9595,31 +9595,31 @@ CaleeTemplateManager.styles = [iconMotionStyles, i$6`
       }
     }
   `];
-__decorateClass$j([
+__decorateClass$k([
   n2({ type: Array })
 ], CaleeTemplateManager.prototype, "templates", 2);
-__decorateClass$j([
+__decorateClass$k([
   n2({ type: Array })
 ], CaleeTemplateManager.prototype, "calendars", 2);
-__decorateClass$j([
+__decorateClass$k([
   n2({ attribute: false })
 ], CaleeTemplateManager.prototype, "hass", 2);
-__decorateClass$j([
+__decorateClass$k([
   n2({ type: Boolean, reflect: true })
 ], CaleeTemplateManager.prototype, "open", 2);
-__decorateClass$j([
+__decorateClass$k([
   r()
 ], CaleeTemplateManager.prototype, "_editingTemplate", 2);
-__decorateClass$j([
+__decorateClass$k([
   r()
 ], CaleeTemplateManager.prototype, "_isNew", 2);
-__decorateClass$j([
+__decorateClass$k([
   r()
 ], CaleeTemplateManager.prototype, "_confirmDeleteId", 2);
-__decorateClass$j([
+__decorateClass$k([
   r()
 ], CaleeTemplateManager.prototype, "_saving", 2);
-CaleeTemplateManager = __decorateClass$j([
+CaleeTemplateManager = __decorateClass$k([
   t$2("calee-template-manager")
 ], CaleeTemplateManager);
 function presencePeople(states) {
@@ -9629,14 +9629,14 @@ function presencePeople(states) {
     state: entity.state
   })).sort((a2, b2) => a2.name.localeCompare(b2.name));
 }
-var __defProp$i = Object.defineProperty;
-var __getOwnPropDesc$i = Object.getOwnPropertyDescriptor;
-var __decorateClass$i = (decorators, target, key, kind) => {
-  var result = kind > 1 ? void 0 : kind ? __getOwnPropDesc$i(target, key) : target;
+var __defProp$j = Object.defineProperty;
+var __getOwnPropDesc$j = Object.getOwnPropertyDescriptor;
+var __decorateClass$j = (decorators, target, key, kind) => {
+  var result = kind > 1 ? void 0 : kind ? __getOwnPropDesc$j(target, key) : target;
   for (var i4 = decorators.length - 1, decorator; i4 >= 0; i4--)
     if (decorator = decorators[i4])
       result = (kind ? decorator(target, key, result) : decorator(result)) || result;
-  if (kind && result) __defProp$i(target, key, result);
+  if (kind && result) __defProp$j(target, key, result);
   return result;
 };
 let CaleeSettingsDialog = class extends i$3 {
@@ -10469,86 +10469,86 @@ CaleeSettingsDialog.styles = [iconMotionStyles, i$6`
       cursor: not-allowed;
     }
   `];
-__decorateClass$i([
+__decorateClass$j([
   n2({ type: Boolean, reflect: true })
 ], CaleeSettingsDialog.prototype, "open", 2);
-__decorateClass$i([
+__decorateClass$j([
   n2({ attribute: false })
 ], CaleeSettingsDialog.prototype, "hass", 2);
-__decorateClass$i([
+__decorateClass$j([
   r()
 ], CaleeSettingsDialog.prototype, "_timeFormat", 2);
-__decorateClass$i([
+__decorateClass$j([
   r()
 ], CaleeSettingsDialog.prototype, "_weekStartsOn", 2);
-__decorateClass$i([
+__decorateClass$j([
   r()
 ], CaleeSettingsDialog.prototype, "_maxEventAgeDays", 2);
-__decorateClass$i([
+__decorateClass$j([
   r()
 ], CaleeSettingsDialog.prototype, "_currencySymbol", 2);
-__decorateClass$i([
+__decorateClass$j([
   r()
 ], CaleeSettingsDialog.prototype, "_budgetAmount", 2);
-__decorateClass$i([
+__decorateClass$j([
   r()
 ], CaleeSettingsDialog.prototype, "_customCategories", 2);
-__decorateClass$i([
+__decorateClass$j([
   r()
 ], CaleeSettingsDialog.prototype, "_newCategoryText", 2);
-__decorateClass$i([
+__decorateClass$j([
   r()
 ], CaleeSettingsDialog.prototype, "_strictPrivacy", 2);
-__decorateClass$i([
+__decorateClass$j([
   r()
 ], CaleeSettingsDialog.prototype, "_showPresence", 2);
-__decorateClass$i([
+__decorateClass$j([
   r()
 ], CaleeSettingsDialog.prototype, "_hiddenPeople", 2);
-__decorateClass$i([
+__decorateClass$j([
   r()
 ], CaleeSettingsDialog.prototype, "_settingsError", 2);
-__decorateClass$i([
+__decorateClass$j([
   r()
 ], CaleeSettingsDialog.prototype, "_settingsLoaded", 2);
-__decorateClass$i([
+__decorateClass$j([
   r()
 ], CaleeSettingsDialog.prototype, "_notificationsEnabled", 2);
-__decorateClass$i([
+__decorateClass$j([
   r()
 ], CaleeSettingsDialog.prototype, "_morningSummaryEnabled", 2);
-__decorateClass$i([
+__decorateClass$j([
   r()
 ], CaleeSettingsDialog.prototype, "_morningSummaryHour", 2);
-__decorateClass$i([
+__decorateClass$j([
   r()
 ], CaleeSettingsDialog.prototype, "_notificationTarget", 2);
-__decorateClass$i([
+__decorateClass$j([
   r()
 ], CaleeSettingsDialog.prototype, "_reminderCalendars", 2);
-__decorateClass$i([
+__decorateClass$j([
   r()
 ], CaleeSettingsDialog.prototype, "_notifyServices", 2);
-__decorateClass$i([
+__decorateClass$j([
   r()
 ], CaleeSettingsDialog.prototype, "_calendarOptions", 2);
-__decorateClass$i([
+__decorateClass$j([
   r()
 ], CaleeSettingsDialog.prototype, "_saving", 2);
-__decorateClass$i([
+__decorateClass$j([
   r()
 ], CaleeSettingsDialog.prototype, "_loadingSettings", 2);
-CaleeSettingsDialog = __decorateClass$i([
+CaleeSettingsDialog = __decorateClass$j([
   t$2("calee-settings-dialog")
 ], CaleeSettingsDialog);
-var __defProp$h = Object.defineProperty;
-var __getOwnPropDesc$h = Object.getOwnPropertyDescriptor;
-var __decorateClass$h = (decorators, target, key, kind) => {
-  var result = kind > 1 ? void 0 : kind ? __getOwnPropDesc$h(target, key) : target;
+var __defProp$i = Object.defineProperty;
+var __getOwnPropDesc$i = Object.getOwnPropertyDescriptor;
+var __decorateClass$i = (decorators, target, key, kind) => {
+  var result = kind > 1 ? void 0 : kind ? __getOwnPropDesc$i(target, key) : target;
   for (var i4 = decorators.length - 1, decorator; i4 >= 0; i4--)
     if (decorator = decorators[i4])
       result = (kind ? decorator(target, key, result) : decorator(result)) || result;
-  if (kind && result) __defProp$h(target, key, result);
+  if (kind && result) __defProp$i(target, key, result);
   return result;
 };
 function relativeTime$1(isoStr) {
@@ -10873,41 +10873,41 @@ CaleeDeletedItems.styles = [iconMotionStyles, i$6`
       }
     }
   `];
-__decorateClass$h([
+__decorateClass$i([
   n2({ attribute: false })
 ], CaleeDeletedItems.prototype, "hass", 2);
-__decorateClass$h([
+__decorateClass$i([
   n2({ type: Boolean, reflect: true })
 ], CaleeDeletedItems.prototype, "open", 2);
-__decorateClass$h([
+__decorateClass$i([
   n2({ attribute: false })
 ], CaleeDeletedItems.prototype, "calendars", 2);
-__decorateClass$h([
+__decorateClass$i([
   n2({ attribute: false })
 ], CaleeDeletedItems.prototype, "lists", 2);
-__decorateClass$h([
+__decorateClass$i([
   r()
 ], CaleeDeletedItems.prototype, "_items", 2);
-__decorateClass$h([
+__decorateClass$i([
   r()
 ], CaleeDeletedItems.prototype, "_loading", 2);
-__decorateClass$h([
+__decorateClass$i([
   r()
 ], CaleeDeletedItems.prototype, "_restoringId", 2);
-__decorateClass$h([
+__decorateClass$i([
   r()
 ], CaleeDeletedItems.prototype, "_toastMessage", 2);
-CaleeDeletedItems = __decorateClass$h([
+CaleeDeletedItems = __decorateClass$i([
   t$2("calee-deleted-items")
 ], CaleeDeletedItems);
-var __defProp$g = Object.defineProperty;
-var __getOwnPropDesc$g = Object.getOwnPropertyDescriptor;
-var __decorateClass$g = (decorators, target, key, kind) => {
-  var result = kind > 1 ? void 0 : kind ? __getOwnPropDesc$g(target, key) : target;
+var __defProp$h = Object.defineProperty;
+var __getOwnPropDesc$h = Object.getOwnPropertyDescriptor;
+var __decorateClass$h = (decorators, target, key, kind) => {
+  var result = kind > 1 ? void 0 : kind ? __getOwnPropDesc$h(target, key) : target;
   for (var i4 = decorators.length - 1, decorator; i4 >= 0; i4--)
     if (decorator = decorators[i4])
       result = (kind ? decorator(target, key, result) : decorator(result)) || result;
-  if (kind && result) __defProp$g(target, key, result);
+  if (kind && result) __defProp$h(target, key, result);
   return result;
 };
 function relativeTime(isoStr) {
@@ -11169,29 +11169,29 @@ CaleeActivityFeed.styles = [iconMotionStyles, i$6`
       }
     }
   `];
-__decorateClass$g([
+__decorateClass$h([
   n2({ attribute: false })
 ], CaleeActivityFeed.prototype, "hass", 2);
-__decorateClass$g([
+__decorateClass$h([
   n2({ type: Boolean, reflect: true })
 ], CaleeActivityFeed.prototype, "open", 2);
-__decorateClass$g([
+__decorateClass$h([
   r()
 ], CaleeActivityFeed.prototype, "_entries", 2);
-__decorateClass$g([
+__decorateClass$h([
   r()
 ], CaleeActivityFeed.prototype, "_loading", 2);
-CaleeActivityFeed = __decorateClass$g([
+CaleeActivityFeed = __decorateClass$h([
   t$2("calee-activity-feed")
 ], CaleeActivityFeed);
-var __defProp$f = Object.defineProperty;
-var __getOwnPropDesc$f = Object.getOwnPropertyDescriptor;
-var __decorateClass$f = (decorators, target, key, kind) => {
-  var result = kind > 1 ? void 0 : kind ? __getOwnPropDesc$f(target, key) : target;
+var __defProp$g = Object.defineProperty;
+var __getOwnPropDesc$g = Object.getOwnPropertyDescriptor;
+var __decorateClass$g = (decorators, target, key, kind) => {
+  var result = kind > 1 ? void 0 : kind ? __getOwnPropDesc$g(target, key) : target;
   for (var i4 = decorators.length - 1, decorator; i4 >= 0; i4--)
     if (decorator = decorators[i4])
       result = (kind ? decorator(target, key, result) : decorator(result)) || result;
-  if (kind && result) __defProp$f(target, key, result);
+  if (kind && result) __defProp$g(target, key, result);
   return result;
 };
 let CaleeRoutineManager = class extends i$3 {
@@ -11917,38 +11917,38 @@ CaleeRoutineManager.styles = [iconMotionStyles, i$6`
       font-size: 14px;
     }
   `];
-__decorateClass$f([
+__decorateClass$g([
   n2({ attribute: false })
 ], CaleeRoutineManager.prototype, "hass", 2);
-__decorateClass$f([
+__decorateClass$g([
   n2({ type: Array })
 ], CaleeRoutineManager.prototype, "routines", 2);
-__decorateClass$f([
+__decorateClass$g([
   n2({ type: Array })
 ], CaleeRoutineManager.prototype, "templates", 2);
-__decorateClass$f([
+__decorateClass$g([
   n2({ type: Boolean, reflect: true })
 ], CaleeRoutineManager.prototype, "open", 2);
-__decorateClass$f([
+__decorateClass$g([
   r()
 ], CaleeRoutineManager.prototype, "_editingRoutine", 2);
-__decorateClass$f([
+__decorateClass$g([
   r()
 ], CaleeRoutineManager.prototype, "_isNew", 2);
-__decorateClass$f([
+__decorateClass$g([
   r()
 ], CaleeRoutineManager.prototype, "_confirmDeleteId", 2);
-CaleeRoutineManager = __decorateClass$f([
+CaleeRoutineManager = __decorateClass$g([
   t$2("calee-routine-manager")
 ], CaleeRoutineManager);
-var __defProp$e = Object.defineProperty;
-var __getOwnPropDesc$e = Object.getOwnPropertyDescriptor;
-var __decorateClass$e = (decorators, target, key, kind) => {
-  var result = kind > 1 ? void 0 : kind ? __getOwnPropDesc$e(target, key) : target;
+var __defProp$f = Object.defineProperty;
+var __getOwnPropDesc$f = Object.getOwnPropertyDescriptor;
+var __decorateClass$f = (decorators, target, key, kind) => {
+  var result = kind > 1 ? void 0 : kind ? __getOwnPropDesc$f(target, key) : target;
   for (var i4 = decorators.length - 1, decorator; i4 >= 0; i4--)
     if (decorator = decorators[i4])
       result = (kind ? decorator(target, key, result) : decorator(result)) || result;
-  if (kind && result) __defProp$e(target, key, result);
+  if (kind && result) __defProp$f(target, key, result);
   return result;
 };
 const COLOUR_OPTIONS = [
@@ -12423,74 +12423,74 @@ CaleeCalendarManager.styles = [iconMotionStyles, i$6`
       cursor: pointer; font-size: 13px; font-weight: 500;
     }
   `];
-__decorateClass$e([
+__decorateClass$f([
   n2({ attribute: false })
 ], CaleeCalendarManager.prototype, "hass", 2);
-__decorateClass$e([
+__decorateClass$f([
   n2({ type: Array })
 ], CaleeCalendarManager.prototype, "calendars", 2);
-__decorateClass$e([
+__decorateClass$f([
   n2({ type: Array })
 ], CaleeCalendarManager.prototype, "lists", 2);
-__decorateClass$e([
+__decorateClass$f([
   n2({ type: Boolean, reflect: true })
 ], CaleeCalendarManager.prototype, "open", 2);
-__decorateClass$e([
+__decorateClass$f([
   r()
 ], CaleeCalendarManager.prototype, "_editingCalendarId", 2);
-__decorateClass$e([
+__decorateClass$f([
   r()
 ], CaleeCalendarManager.prototype, "_editName", 2);
-__decorateClass$e([
+__decorateClass$f([
   r()
 ], CaleeCalendarManager.prototype, "_editColor", 2);
-__decorateClass$e([
+__decorateClass$f([
   r()
 ], CaleeCalendarManager.prototype, "_editEmoji", 2);
-__decorateClass$e([
+__decorateClass$f([
   r()
 ], CaleeCalendarManager.prototype, "_addingCalendar", 2);
-__decorateClass$e([
+__decorateClass$f([
   r()
 ], CaleeCalendarManager.prototype, "_newCalName", 2);
-__decorateClass$e([
+__decorateClass$f([
   r()
 ], CaleeCalendarManager.prototype, "_newCalColor", 2);
-__decorateClass$e([
+__decorateClass$f([
   r()
 ], CaleeCalendarManager.prototype, "_newCalEmoji", 2);
-__decorateClass$e([
+__decorateClass$f([
   r()
 ], CaleeCalendarManager.prototype, "_editingListId", 2);
-__decorateClass$e([
+__decorateClass$f([
   r()
 ], CaleeCalendarManager.prototype, "_editListName", 2);
-__decorateClass$e([
+__decorateClass$f([
   r()
 ], CaleeCalendarManager.prototype, "_addingList", 2);
-__decorateClass$e([
+__decorateClass$f([
   r()
 ], CaleeCalendarManager.prototype, "_newListName", 2);
-__decorateClass$e([
+__decorateClass$f([
   r()
 ], CaleeCalendarManager.prototype, "_newListType", 2);
-__decorateClass$e([
+__decorateClass$f([
   r()
 ], CaleeCalendarManager.prototype, "_confirmDeleteId", 2);
-__decorateClass$e([
+__decorateClass$f([
   r()
 ], CaleeCalendarManager.prototype, "_confirmDeleteType", 2);
-CaleeCalendarManager = __decorateClass$e([
+CaleeCalendarManager = __decorateClass$f([
   t$2("calee-calendar-manager")
 ], CaleeCalendarManager);
-var __defProp$d = Object.defineProperty;
-var __getOwnPropDesc$d = Object.getOwnPropertyDescriptor;
-var __decorateClass$d = (decorators, target, key, kind) => {
-  var result = kind > 1 ? void 0 : kind ? __getOwnPropDesc$d(target, key) : target;
+var __defProp$e = Object.defineProperty;
+var __getOwnPropDesc$e = Object.getOwnPropertyDescriptor;
+var __decorateClass$e = (decorators, target, key, kind) => {
+  var result = kind > 1 ? void 0 : kind ? __getOwnPropDesc$e(target, key) : target;
   for (var i4 = decorators.length - 1, decorator; i4 >= 0; i4--)
     if (decorator = decorators[i4])
       result = (kind ? decorator(target, key, result) : decorator(result)) || result;
-  if (kind && result) __defProp$d(target, key, result);
+  if (kind && result) __defProp$e(target, key, result);
   return result;
 };
 let CaleeDataCenter = class extends i$3 {
@@ -12914,50 +12914,50 @@ CaleeDataCenter.styles = [iconMotionStyles, i$6`
     }
     .close-btn:hover { background: var(--divider-color, #e0e0e0); }
   `];
-__decorateClass$d([
+__decorateClass$e([
   n2({ type: Boolean, reflect: true })
 ], CaleeDataCenter.prototype, "open", 2);
-__decorateClass$d([
+__decorateClass$e([
   n2({ attribute: false })
 ], CaleeDataCenter.prototype, "hass", 2);
-__decorateClass$d([
+__decorateClass$e([
   n2({ type: Array })
 ], CaleeDataCenter.prototype, "events", 2);
-__decorateClass$d([
+__decorateClass$e([
   n2({ type: Array })
 ], CaleeDataCenter.prototype, "tasks", 2);
-__decorateClass$d([
+__decorateClass$e([
   n2({ type: Array })
 ], CaleeDataCenter.prototype, "calendars", 2);
-__decorateClass$d([
+__decorateClass$e([
   n2({ type: Array })
 ], CaleeDataCenter.prototype, "lists", 2);
-__decorateClass$d([
+__decorateClass$e([
   n2({ type: Array })
 ], CaleeDataCenter.prototype, "templates", 2);
-__decorateClass$d([
+__decorateClass$e([
   n2({ type: Array })
 ], CaleeDataCenter.prototype, "routines", 2);
-__decorateClass$d([
+__decorateClass$e([
   r()
 ], CaleeDataCenter.prototype, "_tab", 2);
-__decorateClass$d([
+__decorateClass$e([
   r()
 ], CaleeDataCenter.prototype, "_auditLog", 2);
-__decorateClass$d([
+__decorateClass$e([
   r()
 ], CaleeDataCenter.prototype, "_loadingAudit", 2);
-CaleeDataCenter = __decorateClass$d([
+CaleeDataCenter = __decorateClass$e([
   t$2("calee-data-center")
 ], CaleeDataCenter);
-var __defProp$c = Object.defineProperty;
-var __getOwnPropDesc$c = Object.getOwnPropertyDescriptor;
-var __decorateClass$c = (decorators, target, key, kind) => {
-  var result = kind > 1 ? void 0 : kind ? __getOwnPropDesc$c(target, key) : target;
+var __defProp$d = Object.defineProperty;
+var __getOwnPropDesc$d = Object.getOwnPropertyDescriptor;
+var __decorateClass$d = (decorators, target, key, kind) => {
+  var result = kind > 1 ? void 0 : kind ? __getOwnPropDesc$d(target, key) : target;
   for (var i4 = decorators.length - 1, decorator; i4 >= 0; i4--)
     if (decorator = decorators[i4])
       result = (kind ? decorator(target, key, result) : decorator(result)) || result;
-  if (kind && result) __defProp$c(target, key, result);
+  if (kind && result) __defProp$d(target, key, result);
   return result;
 };
 let CaleeBottomNav = class extends i$3 {
@@ -13082,23 +13082,23 @@ CaleeBottomNav.styles = [iconMotionStyles, i$6`
       height: 28px;
     }
   `];
-__decorateClass$c([
+__decorateClass$d([
   n2()
 ], CaleeBottomNav.prototype, "activeView", 2);
-__decorateClass$c([
+__decorateClass$d([
   n2({ type: Boolean })
 ], CaleeBottomNav.prototype, "addOpen", 2);
-CaleeBottomNav = __decorateClass$c([
+CaleeBottomNav = __decorateClass$d([
   t$2("calee-bottom-nav")
 ], CaleeBottomNav);
-var __defProp$b = Object.defineProperty;
-var __getOwnPropDesc$b = Object.getOwnPropertyDescriptor;
-var __decorateClass$b = (decorators, target, key, kind) => {
-  var result = kind > 1 ? void 0 : kind ? __getOwnPropDesc$b(target, key) : target;
+var __defProp$c = Object.defineProperty;
+var __getOwnPropDesc$c = Object.getOwnPropertyDescriptor;
+var __decorateClass$c = (decorators, target, key, kind) => {
+  var result = kind > 1 ? void 0 : kind ? __getOwnPropDesc$c(target, key) : target;
   for (var i4 = decorators.length - 1, decorator; i4 >= 0; i4--)
     if (decorator = decorators[i4])
       result = (kind ? decorator(target, key, result) : decorator(result)) || result;
-  if (kind && result) __defProp$b(target, key, result);
+  if (kind && result) __defProp$c(target, key, result);
   return result;
 };
 let CaleeLeftRail = class extends i$3 {
@@ -13540,44 +13540,44 @@ CaleeLeftRail.styles = [iconMotionStyles, i$6`
       margin: 8px 6px;
     }
   `];
-__decorateClass$b([
+__decorateClass$c([
   n2()
 ], CaleeLeftRail.prototype, "activeView", 2);
-__decorateClass$b([
+__decorateClass$c([
   n2({ type: Array })
 ], CaleeLeftRail.prototype, "calendars", 2);
-__decorateClass$b([
+__decorateClass$c([
   n2({ type: Array })
 ], CaleeLeftRail.prototype, "rawCalendars", 2);
-__decorateClass$b([
+__decorateClass$c([
   n2({ type: Array })
 ], CaleeLeftRail.prototype, "routines", 2);
-__decorateClass$b([
+__decorateClass$c([
   n2({ type: Array })
 ], CaleeLeftRail.prototype, "conflicts", 2);
-__decorateClass$b([
+__decorateClass$c([
   r()
 ], CaleeLeftRail.prototype, "_expanded", 2);
-__decorateClass$b([
+__decorateClass$c([
   r()
 ], CaleeLeftRail.prototype, "_calendarsOpen", 2);
-__decorateClass$b([
+__decorateClass$c([
   r()
 ], CaleeLeftRail.prototype, "_routinesOpen", 2);
-__decorateClass$b([
+__decorateClass$c([
   r()
 ], CaleeLeftRail.prototype, "_moreOpen", 2);
-CaleeLeftRail = __decorateClass$b([
+CaleeLeftRail = __decorateClass$c([
   t$2("calee-left-rail")
 ], CaleeLeftRail);
-var __defProp$a = Object.defineProperty;
-var __getOwnPropDesc$a = Object.getOwnPropertyDescriptor;
-var __decorateClass$a = (decorators, target, key, kind) => {
-  var result = kind > 1 ? void 0 : kind ? __getOwnPropDesc$a(target, key) : target;
+var __defProp$b = Object.defineProperty;
+var __getOwnPropDesc$b = Object.getOwnPropertyDescriptor;
+var __decorateClass$b = (decorators, target, key, kind) => {
+  var result = kind > 1 ? void 0 : kind ? __getOwnPropDesc$b(target, key) : target;
   for (var i4 = decorators.length - 1, decorator; i4 >= 0; i4--)
     if (decorator = decorators[i4])
       result = (kind ? decorator(target, key, result) : decorator(result)) || result;
-  if (kind && result) __defProp$a(target, key, result);
+  if (kind && result) __defProp$b(target, key, result);
   return result;
 };
 let CaleeDetailDrawer = class extends i$3 {
@@ -13942,41 +13942,41 @@ CaleeDetailDrawer.styles = [iconMotionStyles, i$6`
       }
     }
   `];
-__decorateClass$a([
+__decorateClass$b([
   n2({ attribute: false })
 ], CaleeDetailDrawer.prototype, "item", 2);
-__decorateClass$a([
+__decorateClass$b([
   n2()
 ], CaleeDetailDrawer.prototype, "itemType", 2);
-__decorateClass$a([
+__decorateClass$b([
   n2({ type: Boolean })
 ], CaleeDetailDrawer.prototype, "open", 2);
-__decorateClass$a([
+__decorateClass$b([
   n2({ attribute: false })
 ], CaleeDetailDrawer.prototype, "calendars", 2);
-__decorateClass$a([
+__decorateClass$b([
   n2({ attribute: false })
 ], CaleeDetailDrawer.prototype, "lists", 2);
-__decorateClass$a([
+__decorateClass$b([
   n2({ attribute: false })
 ], CaleeDetailDrawer.prototype, "events", 2);
-__decorateClass$a([
+__decorateClass$b([
   n2({ attribute: false })
 ], CaleeDetailDrawer.prototype, "tasks", 2);
-__decorateClass$a([
+__decorateClass$b([
   n2({ attribute: false })
 ], CaleeDetailDrawer.prototype, "conflicts", 2);
-CaleeDetailDrawer = __decorateClass$a([
+CaleeDetailDrawer = __decorateClass$b([
   t$2("calee-detail-drawer")
 ], CaleeDetailDrawer);
-var __defProp$9 = Object.defineProperty;
-var __getOwnPropDesc$9 = Object.getOwnPropertyDescriptor;
-var __decorateClass$9 = (decorators, target, key, kind) => {
-  var result = kind > 1 ? void 0 : kind ? __getOwnPropDesc$9(target, key) : target;
+var __defProp$a = Object.defineProperty;
+var __getOwnPropDesc$a = Object.getOwnPropertyDescriptor;
+var __decorateClass$a = (decorators, target, key, kind) => {
+  var result = kind > 1 ? void 0 : kind ? __getOwnPropDesc$a(target, key) : target;
   for (var i4 = decorators.length - 1, decorator; i4 >= 0; i4--)
     if (decorator = decorators[i4])
       result = (kind ? decorator(target, key, result) : decorator(result)) || result;
-  if (kind && result) __defProp$9(target, key, result);
+  if (kind && result) __defProp$a(target, key, result);
   return result;
 };
 let CaleePresenceCard = class extends i$3 {
@@ -14077,23 +14077,23 @@ CaleePresenceCard.styles = i$6`
     .unknown .dot { background: var(--warning-color, #c9841a); }
     .empty { margin: 0; font-size: 13px; color: var(--secondary-text-color, #58645e); }
   `;
-__decorateClass$9([
+__decorateClass$a([
   n2({ attribute: false })
 ], CaleePresenceCard.prototype, "states", 2);
-__decorateClass$9([
+__decorateClass$a([
   n2({ attribute: false })
 ], CaleePresenceCard.prototype, "hiddenPeople", 2);
-CaleePresenceCard = __decorateClass$9([
+CaleePresenceCard = __decorateClass$a([
   t$2("calee-presence-card")
 ], CaleePresenceCard);
-var __defProp$8 = Object.defineProperty;
-var __getOwnPropDesc$8 = Object.getOwnPropertyDescriptor;
-var __decorateClass$8 = (decorators, target, key, kind) => {
-  var result = kind > 1 ? void 0 : kind ? __getOwnPropDesc$8(target, key) : target;
+var __defProp$9 = Object.defineProperty;
+var __getOwnPropDesc$9 = Object.getOwnPropertyDescriptor;
+var __decorateClass$9 = (decorators, target, key, kind) => {
+  var result = kind > 1 ? void 0 : kind ? __getOwnPropDesc$9(target, key) : target;
   for (var i4 = decorators.length - 1, decorator; i4 >= 0; i4--)
     if (decorator = decorators[i4])
       result = (kind ? decorator(target, key, result) : decorator(result)) || result;
-  if (kind && result) __defProp$8(target, key, result);
+  if (kind && result) __defProp$9(target, key, result);
   return result;
 };
 function todayISO$2() {
@@ -15357,56 +15357,56 @@ CaleeHomePage.styles = [iconMotionStyles, i$6`
       animation: riseIn 180ms ease-out both;
     }
   `];
-__decorateClass$8([
+__decorateClass$9([
   n2({ attribute: false })
 ], CaleeHomePage.prototype, "hass", 2);
-__decorateClass$8([
+__decorateClass$9([
   n2({ attribute: false })
 ], CaleeHomePage.prototype, "events", 2);
-__decorateClass$8([
+__decorateClass$9([
   n2({ attribute: false })
 ], CaleeHomePage.prototype, "tasks", 2);
-__decorateClass$8([
+__decorateClass$9([
   n2({ attribute: false })
 ], CaleeHomePage.prototype, "calendars", 2);
-__decorateClass$8([
+__decorateClass$9([
   n2({ attribute: false })
 ], CaleeHomePage.prototype, "lists", 2);
-__decorateClass$8([
+__decorateClass$9([
   n2({ attribute: false })
 ], CaleeHomePage.prototype, "routines", 2);
-__decorateClass$8([
+__decorateClass$9([
   n2({ attribute: false })
 ], CaleeHomePage.prototype, "enabledCalendarIds", 2);
-__decorateClass$8([
+__decorateClass$9([
   n2({ type: String })
 ], CaleeHomePage.prototype, "currentDate", 2);
-__decorateClass$8([
+__decorateClass$9([
   n2({ type: Boolean, reflect: true })
 ], CaleeHomePage.prototype, "narrow", 2);
-__decorateClass$8([
+__decorateClass$9([
   n2()
 ], CaleeHomePage.prototype, "weekStart", 2);
-__decorateClass$8([
+__decorateClass$9([
   n2({ type: Boolean })
 ], CaleeHomePage.prototype, "showPresence", 2);
-__decorateClass$8([
+__decorateClass$9([
   n2({ attribute: false })
 ], CaleeHomePage.prototype, "hiddenPeople", 2);
-__decorateClass$8([
+__decorateClass$9([
   n2({ type: Boolean })
 ], CaleeHomePage.prototype, "timelineExpanded", 2);
-CaleeHomePage = __decorateClass$8([
+CaleeHomePage = __decorateClass$9([
   t$2("calee-home-page")
 ], CaleeHomePage);
-var __defProp$7 = Object.defineProperty;
-var __getOwnPropDesc$7 = Object.getOwnPropertyDescriptor;
-var __decorateClass$7 = (decorators, target, key, kind) => {
-  var result = kind > 1 ? void 0 : kind ? __getOwnPropDesc$7(target, key) : target;
+var __defProp$8 = Object.defineProperty;
+var __getOwnPropDesc$8 = Object.getOwnPropertyDescriptor;
+var __decorateClass$8 = (decorators, target, key, kind) => {
+  var result = kind > 1 ? void 0 : kind ? __getOwnPropDesc$8(target, key) : target;
   for (var i4 = decorators.length - 1, decorator; i4 >= 0; i4--)
     if (decorator = decorators[i4])
       result = (kind ? decorator(target, key, result) : decorator(result)) || result;
-  if (kind && result) __defProp$7(target, key, result);
+  if (kind && result) __defProp$8(target, key, result);
   return result;
 };
 function toDateKey(d2) {
@@ -15840,47 +15840,47 @@ CaleeCalendarPage.styles = [iconMotionStyles, i$6`
       }
     }
   `];
-__decorateClass$7([
+__decorateClass$8([
   n2({ attribute: false })
 ], CaleeCalendarPage.prototype, "events", 2);
-__decorateClass$7([
+__decorateClass$8([
   n2({ attribute: false })
 ], CaleeCalendarPage.prototype, "calendars", 2);
-__decorateClass$7([
+__decorateClass$8([
   n2({ attribute: false })
 ], CaleeCalendarPage.prototype, "enabledCalendarIds", 2);
-__decorateClass$7([
+__decorateClass$8([
   n2({ attribute: false })
 ], CaleeCalendarPage.prototype, "templates", 2);
-__decorateClass$7([
+__decorateClass$8([
   n2({ attribute: false })
 ], CaleeCalendarPage.prototype, "tasks", 2);
-__decorateClass$7([
+__decorateClass$8([
   n2({ attribute: false })
 ], CaleeCalendarPage.prototype, "conflicts", 2);
-__decorateClass$7([
+__decorateClass$8([
   n2({ type: Boolean, reflect: true })
 ], CaleeCalendarPage.prototype, "narrow", 2);
-__decorateClass$7([
+__decorateClass$8([
   n2({ type: Boolean, reflect: true })
 ], CaleeCalendarPage.prototype, "weekStartsMonday", 2);
-__decorateClass$7([
+__decorateClass$8([
   n2()
 ], CaleeCalendarPage.prototype, "currentSubview", 2);
-__decorateClass$7([
+__decorateClass$8([
   n2()
 ], CaleeCalendarPage.prototype, "currentDate", 2);
-CaleeCalendarPage = __decorateClass$7([
+CaleeCalendarPage = __decorateClass$8([
   t$2("calee-calendar-page")
 ], CaleeCalendarPage);
-var __defProp$6 = Object.defineProperty;
-var __getOwnPropDesc$6 = Object.getOwnPropertyDescriptor;
-var __decorateClass$6 = (decorators, target, key, kind) => {
-  var result = kind > 1 ? void 0 : kind ? __getOwnPropDesc$6(target, key) : target;
+var __defProp$7 = Object.defineProperty;
+var __getOwnPropDesc$7 = Object.getOwnPropertyDescriptor;
+var __decorateClass$7 = (decorators, target, key, kind) => {
+  var result = kind > 1 ? void 0 : kind ? __getOwnPropDesc$7(target, key) : target;
   for (var i4 = decorators.length - 1, decorator; i4 >= 0; i4--)
     if (decorator = decorators[i4])
       result = (kind ? decorator(target, key, result) : decorator(result)) || result;
-  if (kind && result) __defProp$6(target, key, result);
+  if (kind && result) __defProp$7(target, key, result);
   return result;
 };
 let CaleeTasksPage = class extends i$3 {
@@ -16057,38 +16057,38 @@ CaleeTasksPage.styles = i$6`
       overflow: hidden;
     }
   `;
-__decorateClass$6([
+__decorateClass$7([
   n2({ attribute: false })
 ], CaleeTasksPage.prototype, "tasks", 2);
-__decorateClass$6([
+__decorateClass$7([
   n2({ attribute: false })
 ], CaleeTasksPage.prototype, "lists", 2);
-__decorateClass$6([
+__decorateClass$7([
   n2({ attribute: false })
 ], CaleeTasksPage.prototype, "presets", 2);
-__decorateClass$6([
+__decorateClass$7([
   n2({ type: Boolean })
 ], CaleeTasksPage.prototype, "narrow", 2);
-__decorateClass$6([
+__decorateClass$7([
   r()
 ], CaleeTasksPage.prototype, "_sortBy", 2);
-__decorateClass$6([
+__decorateClass$7([
   r()
 ], CaleeTasksPage.prototype, "_groupBy", 2);
-__decorateClass$6([
+__decorateClass$7([
   r()
 ], CaleeTasksPage.prototype, "_showToolbar", 2);
-CaleeTasksPage = __decorateClass$6([
+CaleeTasksPage = __decorateClass$7([
   t$2("calee-tasks-page")
 ], CaleeTasksPage);
-var __defProp$5 = Object.defineProperty;
-var __getOwnPropDesc$5 = Object.getOwnPropertyDescriptor;
-var __decorateClass$5 = (decorators, target, key, kind) => {
-  var result = kind > 1 ? void 0 : kind ? __getOwnPropDesc$5(target, key) : target;
+var __defProp$6 = Object.defineProperty;
+var __getOwnPropDesc$6 = Object.getOwnPropertyDescriptor;
+var __decorateClass$6 = (decorators, target, key, kind) => {
+  var result = kind > 1 ? void 0 : kind ? __getOwnPropDesc$6(target, key) : target;
   for (var i4 = decorators.length - 1, decorator; i4 >= 0; i4--)
     if (decorator = decorators[i4])
       result = (kind ? decorator(target, key, result) : decorator(result)) || result;
-  if (kind && result) __defProp$5(target, key, result);
+  if (kind && result) __defProp$6(target, key, result);
   return result;
 };
 let CaleeShoppingPage = class extends i$3 {
@@ -16184,25 +16184,25 @@ CaleeShoppingPage.styles = i$6`
       overflow-y: auto;
     }
   `;
-__decorateClass$5([
+__decorateClass$6([
   n2({ attribute: false })
 ], CaleeShoppingPage.prototype, "tasks", 2);
-__decorateClass$5([
+__decorateClass$6([
   n2({ attribute: false })
 ], CaleeShoppingPage.prototype, "lists", 2);
-__decorateClass$5([
+__decorateClass$6([
   n2({ attribute: false })
 ], CaleeShoppingPage.prototype, "presets", 2);
-__decorateClass$5([
+__decorateClass$6([
   n2()
 ], CaleeShoppingPage.prototype, "currency", 2);
-__decorateClass$5([
+__decorateClass$6([
   n2({ type: Number })
 ], CaleeShoppingPage.prototype, "budget", 2);
-__decorateClass$5([
+__decorateClass$6([
   n2()
 ], CaleeShoppingPage.prototype, "toastMessage", 2);
-CaleeShoppingPage = __decorateClass$5([
+CaleeShoppingPage = __decorateClass$6([
   t$2("calee-shopping-page")
 ], CaleeShoppingPage);
 /**
@@ -16221,6 +16221,170 @@ const i3 = e(class extends i$2 {
     return t2 !== this.key && (p(r2), this.key = t2), e2;
   }
 });
+var __defProp$5 = Object.defineProperty;
+var __getOwnPropDesc$5 = Object.getOwnPropertyDescriptor;
+var __decorateClass$5 = (decorators, target, key, kind) => {
+  var result = kind > 1 ? void 0 : kind ? __getOwnPropDesc$5(target, key) : target;
+  for (var i4 = decorators.length - 1, decorator; i4 >= 0; i4--)
+    if (decorator = decorators[i4])
+      result = (kind ? decorator(target, key, result) : decorator(result)) || result;
+  if (kind && result) __defProp$5(target, key, result);
+  return result;
+};
+const STORAGE_KEY = "calee-recipe-preferences";
+const CUISINES = [
+  { value: "", label: "Any cuisine" },
+  { value: "asian", label: "Asian-inspired" },
+  { value: "italian", label: "Italian" },
+  { value: "mexican", label: "Mexican" },
+  { value: "mediterranean", label: "Mediterranean" }
+];
+const GOALS = [
+  { value: "", label: "Any goal" },
+  { value: "high_protein", label: "High protein" },
+  { value: "quick", label: "30 minutes or less" },
+  { value: "vegetarian", label: "Vegetarian" },
+  { value: "budget", label: "Budget-friendly" }
+];
+const OPTIONS = { cuisine: CUISINES, goal: GOALS };
+let CaleeRecipePreferences = class extends i$3 {
+  constructor() {
+    super(...arguments);
+    this._preferences = { cuisine: "", goal: "" };
+  }
+  firstUpdated() {
+    if (this.selection) {
+      this._preferences = this.selection;
+      this._notify();
+      return;
+    }
+    try {
+      const saved = JSON.parse(localStorage.getItem(STORAGE_KEY) ?? "{}") ?? {};
+      this._preferences = {
+        cuisine: CUISINES.some(({ value }) => value === saved.cuisine) ? saved.cuisine ?? "" : "",
+        goal: GOALS.some(({ value }) => value === saved.goal) ? saved.goal ?? "" : ""
+      };
+    } catch {
+    }
+    this._notify();
+  }
+  _notify() {
+    this.dispatchEvent(new CustomEvent("recipe-preferences-change", {
+      detail: this._preferences,
+      bubbles: true,
+      composed: true
+    }));
+  }
+  _update(preferences) {
+    this._preferences = preferences;
+    try {
+      localStorage.setItem(STORAGE_KEY, JSON.stringify(preferences));
+    } catch {
+    }
+    this._notify();
+  }
+  _renderGroup(key, title) {
+    return b`
+      <fieldset>
+        <legend>${title}</legend>
+        <div class="choices">
+          ${OPTIONS[key].map(({ value, label }) => b`
+            <label>
+              <input type="radio" name=${key} value=${value}
+                .checked=${this._preferences[key] === value}
+                @change=${() => this._update({ ...this._preferences, [key]: value })} />
+              <span class="chip">${label}</span>
+            </label>
+          `)}
+        </div>
+      </fieldset>
+    `;
+  }
+  render() {
+    return b`
+      <section class="preferences" aria-labelledby="recipe-preferences-heading">
+        <div class="header">
+          <h2 id="recipe-preferences-heading">Food preferences</h2>
+          ${this._preferences.cuisine || this._preferences.goal ? b`<button @click=${() => this._update({ cuisine: "", goal: "" })}>Reset</button>` : A}
+        </div>
+        <div class="groups">
+          ${this._renderGroup("cuisine", "Cuisine")}
+          ${this._renderGroup("goal", "Goal")}
+        </div>
+      </section>
+    `;
+  }
+};
+CaleeRecipePreferences.styles = i$6`
+    :host { display: block; }
+    .preferences {
+      display: grid;
+      gap: 12px;
+      padding: 14px 0 2px;
+      border-top: 1px solid var(--recipe-border, var(--divider-color, #ddd));
+      color: var(--recipe-ink, var(--primary-text-color, #24302c));
+    }
+    .header { display: flex; justify-content: space-between; align-items: center; gap: 8px; }
+    h2 { margin: 0; font-size: 15px; }
+    fieldset { min-width: 0; border: 0; padding: 0; margin: 0; }
+    legend { margin-bottom: 5px; padding: 0; font-size: 12px; color: var(--recipe-muted, #5c6e64); }
+    .choices { display: flex; flex-wrap: wrap; gap: 5px 7px; }
+    label { position: relative; cursor: pointer; }
+    input {
+      position: absolute;
+      inset: 0;
+      width: 100%;
+      height: 100%;
+      margin: 0;
+      opacity: 0;
+      pointer-events: none;
+    }
+    .chip {
+      display: inline-flex;
+      align-items: center;
+      box-sizing: border-box;
+      min-height: 44px;
+      padding: 3px 12px;
+      border: 1px solid var(--recipe-border, var(--divider-color, #ddd));
+      border-radius: 999px;
+      font-size: 13px;
+      font-weight: 550;
+      line-height: 1.2;
+    }
+    input:checked + .chip {
+      border-color: var(--recipe-accent, var(--primary-color, #087f6d));
+      background: color-mix(in srgb, var(--recipe-accent, #087f6d) 12%, var(--recipe-paper, white));
+      font-weight: 700;
+    }
+    input:focus-visible + .chip {
+      outline: 2px solid var(--recipe-accent, var(--primary-color, #087f6d));
+      outline-offset: 2px;
+    }
+    button {
+      min-height: 44px;
+      padding: 0 8px;
+      border: 0;
+      background: none;
+      color: var(--recipe-accent, var(--primary-color, #087f6d));
+      font: inherit;
+      cursor: pointer;
+    }
+    @media (min-width: 820px) {
+      .groups { display: flex; gap: 14px 28px; flex-wrap: wrap; }
+    }
+    @media (max-width: 819px) {
+      fieldset + fieldset { margin-top: 10px; }
+    }
+  `;
+__decorateClass$5([
+  n2({ attribute: false })
+], CaleeRecipePreferences.prototype, "selection", 2);
+__decorateClass$5([
+  r()
+], CaleeRecipePreferences.prototype, "_preferences", 2);
+CaleeRecipePreferences = __decorateClass$5([
+  t$2("calee-recipe-preferences")
+], CaleeRecipePreferences);
 var __defProp$4 = Object.defineProperty;
 var __getOwnPropDesc$4 = Object.getOwnPropertyDescriptor;
 var __decorateClass$4 = (decorators, target, key, kind) => {
@@ -16250,23 +16414,31 @@ let CaleeRecipesPage = class extends i$3 {
     this.favouritesVersion = 0;
     this._tab = "browse";
     this._query = "";
-    this._showingImageBrowse = true;
+    this._showSuggestions = true;
     this._results = [];
     this._favourites = [];
     this._selected = /* @__PURE__ */ new Set();
-    this._searching = false;
+    this._searching = true;
     this._opening = "";
     this._saving = false;
     this._transferring = false;
     this._searchError = "";
     this._libraryError = "";
     this._detailError = "";
-    this._mobileDetail = false;
+    this._searchRequest = 0;
+    this._galleryScroll = 0;
     this._openRequest = 0;
     this._favouritesRequest = 0;
   }
+  connectedCallback() {
+    super.connectedCallback();
+    if (this._preferenceTimer !== void 0) void this._search(void 0, "");
+  }
+  disconnectedCallback() {
+    super.disconnectedCallback();
+    clearTimeout(this._preferenceTimer);
+  }
   firstUpdated() {
-    void this._search();
     void this._loadFavourites();
   }
   updated(changed) {
@@ -16274,20 +16446,52 @@ let CaleeRecipesPage = class extends i$3 {
       void this._loadFavourites();
     }
   }
-  async _search(event) {
+  _onPreferencesChange(event) {
+    const previous = this._preferences;
+    const next = event.detail;
+    if (previous?.cuisine === next.cuisine && previous?.goal === next.goal) return;
+    this._preferences = next;
+    this._query = "";
+    if (!previous) {
+      void this._search(void 0, "");
+      return;
+    }
+    clearTimeout(this._preferenceTimer);
+    this._searchRequest++;
+    this._searching = true;
+    this._showSuggestions = true;
+    this._searchError = "";
+    this._preferenceTimer = setTimeout(() => void this._search(void 0, ""), 300);
+  }
+  _backToSuggestions() {
+    this._query = "";
+    void this._search();
+  }
+  async _search(event, query = this._query.trim()) {
     event?.preventDefault();
-    if (this._searching) return;
+    clearTimeout(this._preferenceTimer);
+    this._preferenceTimer = void 0;
+    const request = ++this._searchRequest;
+    const { cuisine, goal } = this._preferences ?? {};
+    this._showSuggestions = !query;
     this._searching = true;
     this._searchError = "";
-    const query = this._query.trim();
     try {
-      this._results = await this.hass.callWS({ type: "calee/recipes/search", query });
-      this._showingImageBrowse = !query;
+      const results = await this.hass.callWS({
+        type: "calee/recipes/search",
+        ...query ? { query } : {
+          suggestions: true,
+          ...cuisine ? { cuisine } : {},
+          ...goal ? { goal } : {}
+        }
+      });
+      if (request === this._searchRequest) this._results = results;
     } catch (error) {
+      if (request !== this._searchRequest) return;
       this._searchError = message(error, "Recipe search is unavailable.");
       this._results = [];
     } finally {
-      this._searching = false;
+      if (request === this._searchRequest) this._searching = false;
     }
   }
   async _loadFavourites() {
@@ -16312,16 +16516,40 @@ let CaleeRecipesPage = class extends i$3 {
     try {
       const recipe = this._favourites.find((item) => item.id === id) ?? await this.hass.callWS({ type: "calee/recipes/get", recipe_id: id });
       if (request === this._openRequest) {
+        this._galleryScroll = this.scrollTop;
         this._recipe = recipe;
         this._selected = new Set(recipe.ingredients.map((_2, index) => index));
-        this._mobileDetail = true;
-        this.scrollTop = 0;
+        await this.updateComplete;
+        if (request === this._openRequest) {
+          this.scrollTop = 0;
+          this.renderRoot.querySelector(".detail-title")?.focus({ preventScroll: true });
+        }
       }
     } catch (error) {
       if (request === this._openRequest) this._detailError = message(error, "Could not open the recipe.");
     } finally {
       if (request === this._openRequest) this._opening = "";
     }
+  }
+  async _backToRecipes() {
+    const recipeId = this._recipe?.id;
+    this._openRequest++;
+    this._opening = "";
+    this._recipe = void 0;
+    this._detailError = "";
+    await this.updateComplete;
+    this.scrollTop = this._galleryScroll;
+    if (recipeId) {
+      const tile = this.renderRoot.querySelector(`[data-recipe-id="${CSS.escape(recipeId)}"]`);
+      const heading = this.renderRoot.querySelector(".gallery-title");
+      (tile ?? heading)?.focus({ preventScroll: true });
+    }
+  }
+  _switchTab(tab) {
+    this._openRequest++;
+    this._opening = "";
+    this._detailError = "";
+    this._tab = tab;
   }
   async _toggleFavourite(recipe) {
     this._saving = true;
@@ -16335,7 +16563,7 @@ let CaleeRecipesPage = class extends i$3 {
       });
       if (request === this._favouritesRequest) this._favourites = recipes;
     } catch (error) {
-      this._detailError = message(error, "Could not save the favourite.");
+      if (this._recipe?.id === recipe.id) this._detailError = message(error, "Could not save the favourite.");
     } finally {
       this._saving = false;
     }
@@ -16359,7 +16587,7 @@ let CaleeRecipesPage = class extends i$3 {
       });
       if (this._recipe?.id === recipe.id) this._feedback = result;
     } catch (error) {
-      this._detailError = message(error, "Could not add ingredients.");
+      if (this._recipe?.id === recipe.id) this._detailError = message(error, "Could not add ingredients.");
     } finally {
       this._transferring = false;
     }
@@ -16379,57 +16607,70 @@ let CaleeRecipesPage = class extends i$3 {
     return b`
       <section class="detail" aria-label="Recipe details">
         <div class="detail-nav">
-          <button class="mobile-back" @click=${() => this._mobileDetail = false}>Back to recipes</button>
+          <button @click=${this._backToRecipes}>
+            <span class="back-arrow" data-motion-icon="back" aria-hidden="true">←</span>Back to recipes
+          </button>
           <button aria-pressed=${favourite} ?disabled=${this._saving}
             @click=${() => this._toggleFavourite(recipe)}>
             <span class="heart" data-motion-icon ?data-motion-enter=${favourite} aria-hidden="true">${favourite ? "♥" : "♡"}</span>&nbsp;
             ${favourite ? "Favourited" : "Save favourite"}
           </button>
         </div>
-        <h2>${recipe.name}</h2>
-        ${recipeMeta(recipe) ? b`<p class="meta">${recipeMeta(recipe)}</p>` : A}
-        ${recipe.summary ? b`<p class="summary">${recipe.summary}</p>` : A}
-        ${photo.url ? b`
-          <figure>
-            <img src=${photo.url} alt=${recipe.name} loading="lazy" decoding="async" referrerpolicy="no-referrer" />
-            <figcaption class="meta">${[photo.illustration ? "AI illustration" : "", photo.credit, photo.license].filter(Boolean).join(" · ")}</figcaption>
-          </figure>` : A}
-        <h3>Ingredients</h3>
-        ${recipe.ingredients.length ? b`
-          <ul class="ingredients">
-            ${recipe.ingredients.map((ingredient, index) => b`
-              <li><label>
-                <input type="checkbox" .checked=${this._selected.has(index)} ?disabled=${this._transferring}
-                  @change=${(event) => this._selectIngredient(index, event.target.checked)} />
-                <span>${ingredient.name}</span><span class="amount">${measure(ingredient)}</span>
-              </label></li>
-            `)}
-          </ul>
-          <div class="actions">
-            <button @click=${() => this._selected = /* @__PURE__ */ new Set()} ?disabled=${this._transferring || !this._selected.size}>Clear selection</button>
-            ${this._selected.size !== recipe.ingredients.length ? b`
-              <button @click=${() => this._selected = new Set(recipe.ingredients.map((_2, index) => index))}
-                ?disabled=${this._transferring}>Select all</button>` : A}
-            <button class="primary" ?disabled=${this._transferring || !this._selected.size}
-              @click=${() => this._transfer(recipe)}>${this._transferring ? "Adding…" : `Add ${this._selected.size} to shopping`}</button>
+        <div class="detail-content ${photo.url ? "has-image" : ""}">
+          <div class="detail-intro">
+            <h1 class="detail-title" tabindex="-1">${recipe.name}</h1>
+            ${recipeMeta(recipe) ? b`<p class="meta detail-meta">${recipeMeta(recipe)}</p>` : A}
+            ${recipe.summary ? b`<p class="summary">${recipe.summary}</p>` : A}
+            ${photo.url ? b`
+              <figure>
+                <img src=${photo.url} alt=${recipe.name} decoding="async" referrerpolicy="no-referrer"
+                  @error=${(event) => {
+      event.currentTarget.closest("figure")?.setAttribute("hidden", "");
+    }} />
+                <figcaption class="meta">${[photo.illustration ? "AI illustration" : "Source photo", photo.credit, photo.license].filter(Boolean).join(" · ")}</figcaption>
+              </figure>` : A}
+            ${attribution.url ? b`
+              <p class="source-method"><a href=${attribution.url} target="_blank" rel="noopener noreferrer">Read the original recipe and method</a></p>
+            ` : A}
           </div>
-        ` : b`<p class="muted">Open the source recipe for the ingredients.</p>`}
-        ${this._feedback ? b`
-          <div class="feedback" role="status">
-            <p>Added ${this._feedback.added.length} · Already on list ${this._feedback.already_on_list.length}</p>
-            ${this._feedback.failed.length ? b`<p>Could not add ${this._feedback.failed.join(", ")}. You can retry.</p>` : A}
-            <button @click=${() => this.dispatchEvent(new CustomEvent("nav-change", {
+          <div class="ingredients-section">
+            <h2>Ingredients</h2>
+            ${recipe.ingredients.length ? b`
+              <ul class="ingredients">
+                ${recipe.ingredients.map((ingredient, index) => b`
+                  <li><label>
+                    <input type="checkbox" .checked=${this._selected.has(index)} ?disabled=${this._transferring}
+                      @change=${(event) => this._selectIngredient(index, event.target.checked)} />
+                    <span>${ingredient.name}</span><span class="amount">${measure(ingredient)}</span>
+                  </label></li>
+                `)}
+              </ul>
+              <div class="actions">
+                <button @click=${() => this._selected = /* @__PURE__ */ new Set()} ?disabled=${this._transferring || !this._selected.size}>Clear selection</button>
+                ${this._selected.size !== recipe.ingredients.length ? b`
+                  <button @click=${() => this._selected = new Set(recipe.ingredients.map((_2, index) => index))}
+                    ?disabled=${this._transferring}>Select all</button>` : A}
+                <button class="primary" ?disabled=${this._transferring || !this._selected.size}
+                  @click=${() => this._transfer(recipe)}>${this._transferring ? "Adding…" : `Add ${this._selected.size} to shopping`}</button>
+              </div>
+            ` : b`<p class="muted">Open the source recipe for the ingredients.</p>`}
+            ${this._feedback ? b`
+              <div class="feedback" role="status">
+                <p>Added ${this._feedback.added.length} · Already on list ${this._feedback.already_on_list.length}</p>
+                ${this._feedback.failed.length ? b`<p>Could not add ${this._feedback.failed.join(", ")}. You can retry.</p>` : A}
+                <button @click=${() => this.dispatchEvent(new CustomEvent("nav-change", {
       detail: { view: "shopping" },
       bubbles: true,
       composed: true
     }))}>Open shopping list</button>
+              </div>
+            ` : A}
+            ${this._detailError ? b`<p class="error" role="alert">${this._detailError}</p>` : A}
           </div>
-        ` : A}
-        ${this._detailError ? b`<p class="error" role="alert">${this._detailError}</p>` : A}
+        </div>
         <footer class="attribution">
           <p>${attribution.credit}${attribution.translated ? " · Machine translated" : ""}</p>
           <p>
-            ${attribution.url ? b`<a href=${attribution.url} target="_blank" rel="noopener noreferrer">Read the original recipe and method</a> · ` : A}
             ${attribution.revision_url ? b`<a href=${attribution.revision_url} target="_blank" rel="noopener noreferrer">Revision</a> · ` : A}
             ${attribution.history_url ? b`<a href=${attribution.history_url} target="_blank" rel="noopener noreferrer">History</a> · ` : A}
             <a href=${attribution.license_url} target="_blank" rel="noopener noreferrer">${attribution.license}</a>
@@ -16440,53 +16681,61 @@ let CaleeRecipesPage = class extends i$3 {
     `;
   }
   render() {
+    if (this._recipe) return b`<main class="shell">${this._renderDetail(this._recipe)}</main>`;
     const showingFavourites = this._tab === "favourites";
     const list = showingFavourites ? this._favourites : this._results;
     const error = showingFavourites ? this._libraryError : this._searchError;
+    const resultsHeading = showingFavourites ? "Saved recipes" : this._showSuggestions ? "Top suggestions" : "Search results";
     return b`
       <main class="shell">
-        <header><h1>Recipes</h1></header>
-        <div class="layout ${this._mobileDetail ? "mobile-detail" : ""}">
-          <section class="browse" aria-label="Find recipes">
+        <header><h1 class="gallery-title" tabindex="-1">Recipes</h1></header>
+        <section class="browse" aria-label="Find recipes">
+          <div class="browse-controls">
             <div class="switcher">
-              <button aria-pressed=${!showingFavourites} @click=${() => {
-      this._tab = "browse";
-      this._detailError = "";
-    }}>Browse</button>
-              <button aria-pressed=${showingFavourites} @click=${() => {
-      this._tab = "favourites";
-      this._detailError = "";
-    }}>Favourites</button>
+              <button aria-pressed=${!showingFavourites} @click=${() => this._switchTab("browse")}>Browse</button>
+              <button aria-pressed=${showingFavourites} @click=${() => this._switchTab("favourites")}>Favourites</button>
             </div>
             ${!showingFavourites ? b`
               <form @submit=${this._search}>
                 <input type="search" aria-label="Search recipes" placeholder="Search recipes" maxlength="160"
                   .value=${this._query} @input=${(event) => this._query = event.target.value} />
-                <button class="primary" ?disabled=${this._searching}>Search</button>
+                <button class="primary" type="submit">Search</button>
               </form>
             ` : A}
-            ${error ? b`<p class="error" role="alert">${error}</p>` : A}
-            ${this._detailError && !this._mobileDetail ? b`<p class="error" role="alert">${this._detailError}</p>` : A}
-            ${this._searching && !showingFavourites ? b`<p class="muted" role="status">Finding recipes…</p>` : list.length ? b`
-                ${!showingFavourites && this._showingImageBrowse ? b`<p class="muted">Recipes with images</p>` : A}
-                <ul class="recipe-list">
-                  ${list.map((recipe) => b`
-                    <li><button class="recipe-tile ${this._recipe?.id === recipe.id ? "current" : ""}"
-                      ?disabled=${this._opening === recipe.id}
-                      @click=${() => this._selectRecipe(recipe.id)}>
-                      ${this._renderThumbnail(recipe)}
-                      <span class="tile-text">${recipe.name}
-                        ${recipeMeta(recipe) ? b`<span class="meta">${recipeMeta(recipe)}</span>` : A}
-                        ${recipe.photo.url && recipe.photo.illustration ? b`<span class="meta">AI illustration</span>` : A}
-                      </span>
-                      <span class="tile-arrow" aria-hidden="true">›</span>
-                    </button></li>
-                  `)}
-                </ul>` : !error ? b`
-                  <p class="muted">${showingFavourites ? "Save a recipe to find it here." : "No matching recipes."}</p>` : A}
-          </section>
-          ${this._recipe ? this._renderDetail(this._recipe) : b`<section class="detail empty"><p>Choose a recipe to see its ingredients.</p></section>`}
-        </div>
+          </div>
+          ${!showingFavourites ? b`
+            <div class="preferences">
+              <calee-recipe-preferences
+                .selection=${this._preferences}
+                @recipe-preferences-change=${this._onPreferencesChange}
+              ></calee-recipe-preferences>
+            </div>
+          ` : A}
+          <div class="result-header">
+            <h2>${resultsHeading}</h2>
+            ${!showingFavourites && !this._showSuggestions ? b`
+              <button @click=${this._backToSuggestions}>Back to suggestions</button>
+            ` : A}
+          </div>
+          ${error ? b`<p class="error" role="alert">${error}</p>` : A}
+          ${this._detailError ? b`<p class="error" role="alert">${this._detailError}</p>` : A}
+          ${this._searching && !showingFavourites ? b`<p class="muted" role="status">Finding recipes…</p>` : list.length ? b`
+              <ul class="recipe-list">
+                ${list.map((recipe) => b`
+                  <li><button class="recipe-tile" data-recipe-id=${recipe.id}
+                    ?disabled=${this._opening === recipe.id} aria-busy=${this._opening === recipe.id}
+                    @click=${() => this._selectRecipe(recipe.id)}>
+                    ${this._renderThumbnail(recipe)}
+                    <span class="tile-text">${recipe.name}
+                      ${recipeMeta(recipe) ? b`<span class="meta">${recipeMeta(recipe)}</span>` : A}
+                      ${recipe.photo.url ? b`<span class="meta">${recipe.photo.illustration ? "AI illustration" : "Source photo"}</span>` : A}
+                    </span>
+                    <span class="tile-arrow" aria-hidden="true">›</span>
+                  </button></li>
+                `)}
+              </ul>` : !error ? b`
+                <p class="muted">${showingFavourites ? "Save a recipe to find it here." : "No matching recipes."}</p>` : A}
+        </section>
       </main>
     `;
   }
@@ -16496,6 +16745,7 @@ CaleeRecipesPage.styles = [iconMotionStyles, i$6`
       display: block;
       height: 100%;
       overflow: auto;
+      container-type: inline-size;
       background: var(--primary-background-color, #f7f8f6);
       color: var(--primary-text-color, #24302c);
       --recipe-paper: var(--card-background-color, #fff);
@@ -16504,21 +16754,30 @@ CaleeRecipesPage.styles = [iconMotionStyles, i$6`
       --recipe-muted: var(--secondary-text-color, #5c6e64);
       --recipe-accent: var(--primary-color, #087f6d);
     }
-    .shell { max-width: 1220px; margin: auto; padding: clamp(14px, 3vw, 28px); }
+    .shell {
+      box-sizing: border-box;
+      max-width: 1600px;
+      margin: auto;
+      padding: clamp(14px, 3vw, 36px);
+    }
     header { margin-bottom: 16px; }
     h1, h2, h3, p { margin: 0; }
     h1 { font-size: clamp(24px, 4vw, 34px); letter-spacing: -.025em; }
     h2 { font-size: clamp(20px, 3vw, 26px); }
-    .layout { display: grid; grid-template-columns: minmax(255px, .86fr) minmax(0, 1.5fr); gap: 16px; align-items: start; }
-    .browse, .detail {
-      min-width: 0;
-      padding: clamp(12px, 2vw, 20px);
+    .browse, .detail { min-width: 0; }
+    .browse-controls, .detail {
+      padding: clamp(12px, 2vw, 24px);
       background: var(--recipe-paper);
       border: 1px solid var(--recipe-border);
       border-radius: 18px;
     }
-    .switcher, form, .actions, .detail-nav { display: flex; align-items: center; gap: 8px; flex-wrap: wrap; }
-    form { flex-wrap: nowrap; margin: 12px 0; }
+    .switcher, form, .actions, .detail-nav {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      flex-wrap: wrap;
+    }
+    form { flex-wrap: nowrap; margin-top: 12px; }
     input[type="search"] {
       min-width: 0;
       flex: 1;
@@ -16532,7 +16791,7 @@ CaleeRecipesPage.styles = [iconMotionStyles, i$6`
       font: inherit;
       font-size: 16px;
     }
-    button, .button {
+    button {
       min-height: 44px;
       display: inline-flex;
       justify-content: center;
@@ -16554,34 +16813,76 @@ CaleeRecipesPage.styles = [iconMotionStyles, i$6`
       background: color-mix(in srgb, var(--recipe-accent) 13%, var(--recipe-paper));
       border-color: color-mix(in srgb, var(--recipe-accent) 47%, var(--recipe-border));
     }
-    [aria-pressed="true"], .recipe-tile.current {
+    [aria-pressed="true"] {
       border-color: var(--recipe-accent);
       background: color-mix(in srgb, var(--recipe-accent) 8%, var(--recipe-paper));
     }
     ul { list-style: none; padding: 0; margin: 0; }
-    .recipe-list { display: grid; gap: 7px; margin-top: 10px; }
-    .recipe-tile { width: 100%; min-height: 55px; justify-content: flex-start; text-align: left; gap: 10px; }
+    .result-header {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 8px;
+      flex-wrap: wrap;
+      margin: 22px 0 12px;
+    }
+    .preferences { margin-top: 14px; }
+    .recipe-list {
+      display: grid;
+      grid-template-columns: repeat(auto-fill, minmax(min(100%, 235px), 1fr));
+      gap: 12px;
+      margin-top: 12px;
+    }
+    .recipe-list > li { min-width: 0; }
+    .recipe-tile {
+      width: 100%;
+      height: 100%;
+      min-height: 62px;
+      justify-content: flex-start;
+      text-align: left;
+      gap: 10px;
+    }
+    .recipe-tile:hover:not(:disabled) { border-color: var(--recipe-accent); }
+    button:focus-visible { outline: 2px solid var(--recipe-accent); outline-offset: 3px; }
     .thumbnail {
-      flex: 0 0 clamp(52px, 10vw, 72px);
-      width: clamp(52px, 10vw, 72px);
+      display: block;
+      flex: 0 0 56px;
+      width: 56px;
       aspect-ratio: 1;
       object-fit: cover;
-      border-radius: 8px;
+      border-radius: 7px;
       background: var(--primary-background-color, #f7f8f6);
     }
     .thumbnail[hidden] { display: none; }
-    .tile-text { min-width: 0; flex: 1; display: grid; gap: 3px; overflow-wrap: anywhere; }
+    .tile-text { min-width: 0; flex: 1; display: grid; gap: 4px; overflow-wrap: anywhere; }
     .tile-arrow { color: var(--recipe-accent); }
     .meta, .muted, .attribution { color: var(--recipe-muted); font-size: 13px; font-weight: normal; }
     .muted, .error { margin-top: 10px; }
     .error { color: var(--error-color, #ad333a); }
-    .detail-nav { justify-content: space-between; margin-bottom: 12px; }
-    .detail-nav .mobile-back { display: none; }
+
+    .detail { max-width: 1180px; margin-inline: auto; }
+    .detail-nav { justify-content: space-between; margin-bottom: 16px; }
+    .back-arrow { color: var(--recipe-accent); margin-right: 7px; }
     .heart { font-size: 1.1em; }
-    .summary { margin: 10px 0 14px; }
-    figure { margin: 0 0 16px; }
-    figure img { display: block; width: 100%; max-height: 245px; object-fit: cover; border-radius: 12px; }
-    figcaption { margin-top: 4px; }
+    .detail-title { margin-bottom: 6px; overflow-wrap: anywhere; }
+    .detail-title:focus { outline: none; }
+    .detail-content { display: grid; gap: 20px; align-items: start; }
+    .detail-intro { min-width: 0; }
+    .detail-meta { font-size: 14px; }
+    .summary { max-width: 68ch; margin: 10px 0 14px; }
+    .ingredients-section { min-width: 0; }
+    figure { margin: 12px 0 0; }
+    figure img {
+      display: block;
+      width: 100%;
+      aspect-ratio: 4 / 3;
+      max-height: 440px;
+      object-fit: cover;
+      border-radius: 12px;
+    }
+    figcaption { margin-top: 6px; }
+    .source-method { margin-top: 14px; }
+    .source-method a { color: var(--recipe-accent); }
     .ingredients { border-top: 1px solid var(--recipe-border); margin: 12px 0; }
     .ingredients label {
       display: grid;
@@ -16601,10 +16902,41 @@ CaleeRecipesPage.styles = [iconMotionStyles, i$6`
     .feedback { margin-top: 10px; padding: 10px; border: 1px solid var(--recipe-border); border-radius: 10px; }
     .attribution { display: grid; gap: 4px; margin-top: 16px; padding-top: 12px; border-top: 1px solid var(--recipe-border); }
     .attribution a { color: var(--recipe-accent); }
-    @media (max-width: 660px) {
-      .layout { grid-template-columns: 1fr; gap: 10px; }
-      .layout:not(.mobile-detail) .detail, .mobile-detail .browse { display: none; }
-      .detail-nav .mobile-back { display: inline-flex; }
+    @container (min-width: 530px) {
+      .browse-controls {
+        display: flex;
+        align-items: center;
+        gap: 12px;
+        flex-wrap: wrap;
+      }
+      form {
+        flex: 1 1 18rem;
+        margin-top: 0;
+      }
+      .recipe-list { gap: 16px; }
+      .recipe-tile:has(.thumbnail:not([hidden])) {
+        display: grid;
+        grid-template-columns: minmax(0, 1fr) auto;
+        grid-template-rows: auto 1fr;
+        align-items: start;
+        gap: 0 10px;
+        padding: 0;
+        overflow: hidden;
+      }
+      .thumbnail {
+        grid-column: 1 / -1;
+        width: 100%;
+        aspect-ratio: 16 / 10;
+        border-radius: 0;
+      }
+      .recipe-tile:has(.thumbnail:not([hidden])) .tile-text { padding: 12px 0 14px 14px; }
+      .recipe-tile:has(.thumbnail:not([hidden])) .tile-arrow { padding: 12px 14px 14px 0; }
+    }
+    @container (min-width: 880px) {
+      .detail-content.has-image {
+        grid-template-columns: minmax(0, 1.1fr) minmax(0, 1fr);
+        gap: clamp(20px, 4vw, 42px);
+      }
     }
   `];
 __decorateClass$4([
@@ -16621,7 +16953,7 @@ __decorateClass$4([
 ], CaleeRecipesPage.prototype, "_query", 2);
 __decorateClass$4([
   r()
-], CaleeRecipesPage.prototype, "_showingImageBrowse", 2);
+], CaleeRecipesPage.prototype, "_showSuggestions", 2);
 __decorateClass$4([
   r()
 ], CaleeRecipesPage.prototype, "_results", 2);
@@ -16658,9 +16990,6 @@ __decorateClass$4([
 __decorateClass$4([
   r()
 ], CaleeRecipesPage.prototype, "_feedback", 2);
-__decorateClass$4([
-  r()
-], CaleeRecipesPage.prototype, "_mobileDetail", 2);
 CaleeRecipesPage = __decorateClass$4([
   t$2("calee-recipes-page")
 ], CaleeRecipesPage);

@@ -81,3 +81,96 @@ async def test_browse_requests_images_and_text_search_includes_all_recipes(hass,
 
     await library.search("  Pancakes  ")
     assert request.await_args.args[1] == {"limit": "12", "q": "Pancakes"}
+
+
+@pytest.mark.asyncio
+async def test_suggestions_are_limited_and_prioritise_varied_meals(hass, monkeypatch):
+    library = RecipeLibrary(hass, "test")
+    recipes = [
+        {
+            **SOURCE,
+            "id": f"enwb:{index}",
+            "category": "dessert" if index == 0 else "dinner",
+            "cuisine": "mexican" if index == 9 else "italian",
+        }
+        for index in range(10)
+    ]
+    request = AsyncMock(return_value={"results": recipes})
+    monkeypatch.setattr(library, "_request", request)
+
+    suggestions = await library.search("", suggestions=True)
+
+    assert request.await_args.args[1] == {"limit": "24", "category": "dinner", "has_photo": "true"}
+    assert len(suggestions) == 8
+    assert [item["id"] for item in suggestions[:2]] == ["enwb:1", "enwb:9"]
+    assert "enwb:0" not in {item["id"] for item in suggestions}
+
+
+@pytest.mark.asyncio
+async def test_grouped_suggestions_reuse_cuisine_results_and_keep_preferences(hass, monkeypatch):
+    library = RecipeLibrary(hass, "test")
+
+    async def catalog(_url, params):
+        assert params["limit"] == "50"
+        recipes = {
+            "chinese": {
+                "id": "enwb:1", "name": "Chicken", "cuisine": "chinese",
+                "tags": ["high_protein"], "time_min": {"total": 45},
+            },
+            "japanese": {
+                "id": "enwb:2", "name": "Tofu", "cuisine": "japanese",
+                "tags": ["high_protein", "vegetarian"], "time_min": {"total": 30},
+            },
+            "thai": {
+                "id": "enwb:3", "name": "Soup", "cuisine": "thai",
+                "tags": ["vegetarian"], "time_min": {"total": 20},
+            },
+        }
+        recipe = recipes.get(params["cuisine"])
+        return {"results": [recipe] if recipe else []}
+
+    request = AsyncMock(side_effect=catalog)
+    monkeypatch.setattr(library, "_request", request)
+
+    protein = await library.search("", cuisine="asian", goal="high_protein", suggestions=True)
+    quick = await library.search("", cuisine="asian", goal="quick")
+
+    assert [item["id"] for item in protein] == ["enwb:1", "enwb:2"]
+    assert [item["id"] for item in quick] == ["enwb:2", "enwb:3"]
+    assert {call.args[1]["cuisine"] for call in request.await_args_list} == {
+        "chinese", "indian", "japanese", "korean", "thai",
+    }
+    assert request.await_count == 5
+
+
+@pytest.mark.asyncio
+async def test_single_cuisine_search_passes_preferences_to_catalog(hass, monkeypatch):
+    library = RecipeLibrary(hass, "test")
+    request = AsyncMock(return_value={"results": []})
+    monkeypatch.setattr(library, "_request", request)
+
+    assert await library.search("  pasta  ", cuisine="italian", goal="quick") == []
+    assert request.await_args.args[1] == {
+        "limit": "12", "q": "pasta", "cuisine": "italian", "max_total_minutes": "30",
+    }
+
+
+@pytest.mark.asyncio
+async def test_grouped_suggestions_include_matches_from_second_page(hass, monkeypatch):
+    library = RecipeLibrary(hass, "test")
+
+    async def catalog(_url, params):
+        if params["cuisine"] != "italian":
+            return {"results": []}
+        if "cursor" not in params:
+            return {"results": [SOURCE], "next_cursor": "more"}
+        assert params["cursor"] == "more"
+        return {"results": [{**SOURCE, "id": "enwb:1", "tags": ["budget"]}]}
+
+    request = AsyncMock(side_effect=catalog)
+    monkeypatch.setattr(library, "_request", request)
+
+    suggestions = await library.search("", cuisine="mediterranean", goal="budget", suggestions=True)
+
+    assert [item["id"] for item in suggestions] == ["enwb:1"]
+    assert request.await_count == 5

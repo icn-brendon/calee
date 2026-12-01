@@ -4,6 +4,7 @@ from __future__ import annotations
 
 import asyncio
 import math
+from time import monotonic
 from typing import Any
 from urllib.parse import urlsplit
 
@@ -16,6 +17,16 @@ from homeassistant.helpers.storage import Store
 BASE_URL = "https://recipes.airon.app/v1/recipes"
 CHANGE_EVENT = "calee_changed"
 USER_AGENT = "Calee/2026.11 (https://github.com/icn-brendon/calee)"
+RECIPE_CUISINES = {
+    "asian": ("chinese", "indian", "japanese", "korean", "thai"),
+    "italian": ("italian",),
+    "mexican": ("mexican",),
+    "mediterranean": ("greek", "italian", "middle_eastern", "spanish"),
+}
+RECIPE_GOALS = ("high_protein", "quick", "vegetarian", "budget")
+QUICK_MINUTES = 30
+CUISINE_CACHE_SECONDS = 300
+SUGGESTION_LIMIT = 8
 
 
 def _positive_number(value: Any) -> bool:
@@ -44,6 +55,7 @@ def normalize_recipe(data: dict[str, Any]) -> dict[str, Any]:
     credit = _object(data.get("attribution"))
     photo = _object(data.get("photo"))
     minutes = _object(data.get("time_min")).get("total")
+    tags = data.get("tags")
     ingredients = []
     source_ingredients = data.get("ingredients")
     for item in source_ingredients if isinstance(source_ingredients, list) else []:
@@ -64,6 +76,9 @@ def normalize_recipe(data: dict[str, Any]) -> dict[str, Any]:
         "id": data["id"],
         "name": data["name"].strip(),
         "summary": data.get("summary") or "",
+        "category": data.get("category") or "",
+        "cuisine": data.get("cuisine") or "",
+        "tags": [tag for tag in tags if isinstance(tag, str)] if isinstance(tags, list) else [],
         "servings": data.get("servings") if _positive_number(data.get("servings")) else None,
         "minutes": minutes if _positive_number(minutes) else None,
         "ingredients": ingredients,
@@ -86,6 +101,32 @@ def normalize_recipe(data: dict[str, Any]) -> dict[str, Any]:
     }
 
 
+def _matches_goal(recipe: dict[str, Any], goal: str) -> bool:
+    if goal == "quick":
+        minutes = recipe["minutes"]
+        return minutes is not None and minutes <= QUICK_MINUTES
+    return not goal or goal in recipe["tags"]
+
+
+def _top_suggestions(recipes: list[dict[str, Any]]) -> list[dict[str, Any]]:
+    """Prioritise meals and spread the picks across different cuisines."""
+    ranked = sorted(
+        recipes,
+        key=lambda recipe: (
+            recipe["category"] not in ("dinner", "lunch"),
+            not bool(recipe["photo"]["url"]),
+            recipe["minutes"] is None,
+            (recipe["minutes"] or 0) > 60,
+        ),
+    )
+    first_by_cuisine = {}
+    for recipe in ranked:
+        first_by_cuisine.setdefault(recipe["cuisine"], recipe)
+    featured = {recipe["id"] for recipe in first_by_cuisine.values()}
+    picks = [*first_by_cuisine.values(), *(recipe for recipe in ranked if recipe["id"] not in featured)]
+    return picks[:SUGGESTION_LIMIT]
+
+
 class RecipeLibrary:
     """Keep favourites usable when the public recipe service is offline."""
 
@@ -95,6 +136,8 @@ class RecipeLibrary:
         self._lock = asyncio.Lock()
         self._favourites: dict[str, dict] | None = None
         self._opened: dict[str, dict] = {}
+        self._cuisine_lock = asyncio.Lock()
+        self._cuisine_cache: dict[tuple[str, str], tuple[float, list[dict[str, Any]]]] = {}
 
     async def _request(self, url: str, params: dict[str, str]) -> dict[str, Any]:
         session = async_get_clientsession(self.hass)
@@ -118,22 +161,76 @@ class RecipeLibrary:
         except (ClientError, TimeoutError, ValueError) as err:
             raise HomeAssistantError("Could not reach the open recipe catalog. Try again.") from err
 
-    async def search(self, query: str) -> list[dict[str, Any]]:
-        params = {"limit": "12"}
-        if query.strip():
-            params["q"] = query.strip()
-        else:
-            params["has_photo"] = "true"
+    async def _search_page(self, params: dict[str, str]) -> tuple[list[dict[str, Any]], str | None]:
         payload = await self._request(BASE_URL, params)
         results = payload.get("results")
         if not isinstance(results, list):
             raise HomeAssistantError("The open recipe catalog returned an unexpected response.")
-        return [
+        recipes = [
             normalize_recipe(item)
             for item in results
             if isinstance(item, dict) and isinstance(item.get("id"), str)
             and isinstance(item.get("name"), str) and item["name"].strip()
         ]
+        cursor = payload.get("next_cursor")
+        return recipes, cursor if isinstance(cursor, str) else None
+
+    async def _cuisine_results(self, cuisine: str, query: str) -> list[dict[str, Any]]:
+        key = (cuisine, query)
+        cached = self._cuisine_cache.get(key)
+        if cached and monotonic() < cached[0]:
+            return cached[1]
+        params = {"limit": "50", "cuisine": cuisine}
+        if query:
+            params["q"] = query
+        results, cursor = await self._search_page(params)
+        # Two pages cover the current catalogue's largest cuisine in either group.
+        if cursor:
+            extra, _ = await self._search_page({**params, "cursor": cursor})
+            results.extend(extra)
+        if key not in self._cuisine_cache and len(self._cuisine_cache) >= 32:
+            self._cuisine_cache.pop(next(iter(self._cuisine_cache)))
+        self._cuisine_cache[key] = (monotonic() + CUISINE_CACHE_SECONDS, results)
+        return results
+
+    async def search(
+        self, query: str, *, cuisine: str = "", goal: str = "", suggestions: bool = False,
+    ) -> list[dict[str, Any]]:
+        """Search the catalogue or choose a short set of dishes matching the preferences."""
+        query = query.strip()
+        cuisines = RECIPE_CUISINES.get(cuisine, ())
+
+        # The provider accepts one cuisine per request. Cache the individual lists
+        # so changing the cooking goal does not repeat the group requests.
+        if len(cuisines) > 1:
+            async with self._cuisine_lock:
+                results_by_cuisine = await asyncio.gather(
+                    *(self._cuisine_results(value, query) for value in cuisines)
+                )
+            results = {
+                recipe["id"]: recipe
+                for matches in results_by_cuisine
+                for recipe in matches
+                if _matches_goal(recipe, goal)
+            }
+            return _top_suggestions(list(results.values())) if suggestions else list(results.values())[:12]
+
+        params = {"limit": "24" if suggestions else "12"}
+        if query:
+            params["q"] = query
+        elif not (cuisine or goal):
+            params["has_photo"] = "true"
+            if suggestions:
+                params["category"] = "dinner"
+        if cuisines:
+            params["cuisine"] = cuisines[0]
+        if goal == "quick":
+            params["max_total_minutes"] = str(QUICK_MINUTES)
+        elif goal:
+            params["tags"] = goal
+
+        results, _ = await self._search_page(params)
+        return _top_suggestions(results) if suggestions else results
 
     async def get(self, recipe_id: str) -> dict[str, Any]:
         async with self._lock:

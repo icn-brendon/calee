@@ -2,6 +2,14 @@
 
 All notable changes to Calee are documented here.
 
+## 2026.12.2
+
+### Added
+
+- Browse recipes in a responsive card gallery. A recipe opens in its own view, and Back restores your place in the gallery.
+- Choose a cuisine and a meal goal for Top suggestions. Calee remembers these choices on the current browser or app. High-protein suggestions use the recipe catalogue's tag.
+- The recipe gallery identifies source photos and AI illustrations.
+
 ## 2026.12.1
 
 ### Added
