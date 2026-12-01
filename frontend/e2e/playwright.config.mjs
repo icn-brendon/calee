@@ -3,7 +3,11 @@ import { defineConfig, devices } from "@playwright/test";
 // Both projects are DESKTOP engines with iPhone metrics. Neither is an
 // iPhone WKWebView: chromium gives real compositor touch-scroll gestures
 // (via CDP), webkit gives WebKit layout plus wheel scrolling and taps.
-const iphone = devices["iPhone 14"];
+const iphone = {
+  ...devices["iPhone 14"],
+  viewport: { width: 402, height: 874 },
+  screen: { width: 402, height: 874 },
+};
 
 export default defineConfig({
   testDir: ".",

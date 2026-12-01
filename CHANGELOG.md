@@ -2,6 +2,18 @@
 
 All notable changes to Calee are documented here.
 
+## 2026.12.3
+
+### Added
+
+- Plan a week of lunches, dinners, or both from Recipes or Calendar. Pick meals for the household, review the plan, and send your choices to the calendar and shopping list.
+- Schedule a batch cook-up before the week starts. The review and calendar prep block show which dishes to make and how many servings to prepare.
+
+### Fixed
+
+- Fit the panel to the visible viewport on iPhone so bottom navigation stays reachable below top insets.
+- Use a release-specific frontend URL so a normal reload can pick up new code after updating.
+
 ## 2026.12.2
 
 ### Added

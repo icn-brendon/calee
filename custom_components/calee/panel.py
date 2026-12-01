@@ -15,6 +15,7 @@ from pathlib import Path
 from homeassistant.components import frontend as hass_frontend
 from homeassistant.components.http import StaticPathConfig
 from homeassistant.core import HomeAssistant
+from homeassistant.loader import async_get_integration
 
 from .const import DOMAIN, PANEL_ICON, PANEL_TITLE, PANEL_URL
 
@@ -30,10 +31,12 @@ _STATIC_URL = f"/api/{DOMAIN}/panel"
 
 async def async_register_panel(hass: HomeAssistant) -> None:
     """Register the Planner sidebar panel."""
-    # Serve the panel JS through HA's HTTP server.
-    await hass.http.async_register_static_paths(
-        [StaticPathConfig(_STATIC_URL, str(_PANEL_JS), cache_headers=False)]
-    )
+    integration = await async_get_integration(hass, DOMAIN)
+    module_url = f"{_STATIC_URL}/{integration.version}.js"
+    await hass.http.async_register_static_paths([
+        StaticPathConfig(module_url, str(_PANEL_JS), cache_headers=False),
+        StaticPathConfig(_STATIC_URL, str(_PANEL_JS), cache_headers=False),
+    ])
 
     hass_frontend.async_register_built_in_panel(
         hass,
@@ -45,7 +48,7 @@ async def async_register_panel(hass: HomeAssistant) -> None:
         config={
             "_panel_custom": {
                 "name": "calee-panel",
-                "module_url": _STATIC_URL,
+                "module_url": module_url,
             }
         },
     )

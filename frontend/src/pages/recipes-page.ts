@@ -94,7 +94,7 @@ export class CaleeRecipesPage extends LitElement {
       margin: auto;
       padding: clamp(14px, 3vw, 36px);
     }
-    header { margin-bottom: 16px; }
+    header { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 8px; margin-bottom: 16px; }
     h1, h2, h3, p { margin: 0; }
     h1 { font-size: clamp(24px, 4vw, 34px); letter-spacing: -.025em; }
     h2 { font-size: clamp(20px, 3vw, 26px); }
@@ -544,7 +544,12 @@ export class CaleeRecipesPage extends LitElement {
     const resultsHeading = showingFavourites ? "Saved recipes" : this._showSuggestions ? "Top suggestions" : "Search results";
     return html`
       <main class="shell">
-        <header><h1 class="gallery-title" tabindex="-1">Recipes</h1></header>
+        <header>
+          <h1 class="gallery-title" tabindex="-1">Recipes</h1>
+          <button class="primary" @click=${() => this.dispatchEvent(new CustomEvent("nav-change", {
+            detail: { view: "meal-plan" }, bubbles: true, composed: true,
+          }))}>Plan my week</button>
+        </header>
         <section class="browse" aria-label="Find recipes">
           <div class="browse-controls">
             <div class="switcher">

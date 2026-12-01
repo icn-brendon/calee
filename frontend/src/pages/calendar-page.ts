@@ -151,6 +151,19 @@ export class CaleeCalendarPage extends LitElement {
       margin-right: 4px;
     }
 
+    .meal-plan {
+      min-height: 44px;
+      border: 1px solid var(--divider-color, #ddd);
+      border-radius: 10px;
+      background: var(--card-background-color, #fff);
+      color: var(--primary-text-color, #212121);
+      padding: 0 9px;
+      cursor: pointer;
+      font: inherit;
+      font-size: 12px;
+      white-space: nowrap;
+    }
+
     .segment {
       display: inline-flex;
       align-items: center;
@@ -277,7 +290,7 @@ export class CaleeCalendarPage extends LitElement {
         padding: 8px 10px;
       }
 
-      .title {
+      .title, .spacer {
         display: none;
       }
 
@@ -416,6 +429,9 @@ export class CaleeCalendarPage extends LitElement {
           )}
         </div>
         <div class="spacer"></div>
+        <button class="meal-plan" @click=${() => this.dispatchEvent(new CustomEvent("nav-change", {
+          detail: { view: "meal-plan" }, bubbles: true, composed: true,
+        }))}>Meal plan</button>
         ${showDateNav
           ? html`
               <div class="date-nav">

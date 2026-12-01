@@ -47,6 +47,7 @@ from .ws_events import (
     ws_handle_restore_event,
     ws_handle_update_event,
 )
+from .ws_meal_plans import COMMANDS as MEAL_PLAN_COMMANDS
 from .ws_read import (
     ws_handle_audit_log,
     ws_handle_calendars,
@@ -87,7 +88,7 @@ def async_register_websocket_commands(hass: HomeAssistant) -> None:
     if hass.data.get(_REGISTERED):
         return
 
-    for command in RECIPE_COMMANDS:
+    for command in (*RECIPE_COMMANDS, *MEAL_PLAN_COMMANDS):
         websocket_api.async_register_command(hass, command)
 
     websocket_api.async_register_command(hass, ws_handle_calendars)
