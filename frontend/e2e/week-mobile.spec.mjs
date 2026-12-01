@@ -85,6 +85,28 @@ test.beforeEach(async ({ page }) => {
   await openWeek(page);
 });
 
+test("iPhone navigation remains visible below a native top inset", async ({ page }) => {
+  await page.addInitScript((tokens) => localStorage.setItem("hassTokens", JSON.stringify(tokens)), state.hassTokens);
+  await page.goto("/calee#/home");
+  const panel = page.locator("calee-panel");
+  await expect(panel).toBeVisible();
+  await expect(page.locator("#ha-launch-screen")).toHaveCount(0, { timeout: 30_000 });
+  await panel.evaluate(element => {
+    element.style.marginTop = "62px";
+    window.dispatchEvent(new Event("resize"));
+  });
+  const nav = page.locator("calee-bottom-nav");
+  for (const title of ["Home", "Calendar", "Add", "Tasks", "Shop"]) {
+    const tab = nav.getByRole("button", { name: title, exact: true });
+    await expect(tab).toBeVisible();
+    await expect.poll(() => tab.evaluate(element => {
+      const viewport = window.visualViewport;
+      const bottom = viewport ? viewport.height + viewport.offsetTop : window.innerHeight;
+      return element.getBoundingClientRect().bottom <= bottom;
+    })).toBe(true);
+  }
+});
+
 test("panel is bounded by the HA host and the page itself does not scroll", async ({ page }) => {
   const info = await page.locator("calee-panel").evaluate((panel) => {
     const chain = [];

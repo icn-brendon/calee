@@ -26,6 +26,10 @@ RECIPE_CUISINES = {
 RECIPE_GOALS = ("high_protein", "quick", "vegetarian", "budget")
 QUICK_MINUTES = 30
 CUISINE_CACHE_SECONDS = 300
+
+
+class RecipeRateLimited(HomeAssistantError):
+    """The public catalogue's rate limit was reached."""
 SUGGESTION_LIMIT = 8
 
 
@@ -77,6 +81,7 @@ def normalize_recipe(data: dict[str, Any]) -> dict[str, Any]:
         "name": data["name"].strip(),
         "summary": data.get("summary") or "",
         "category": data.get("category") or "",
+        "dish_type": data.get("dish_type") or "",
         "cuisine": data.get("cuisine") or "",
         "tags": [tag for tag in tags if isinstance(tag, str)] if isinstance(tags, list) else [],
         "servings": data.get("servings") if _positive_number(data.get("servings")) else None,
@@ -150,7 +155,7 @@ class RecipeLibrary:
                 allow_redirects=False,
             ) as response:
                 if response.status == 429:
-                    raise HomeAssistantError("Recipe search is busy. Try again in a few seconds.")
+                    raise RecipeRateLimited("Recipe search is busy. Try again in a few seconds.")
                 if response.status == 404:
                     raise HomeAssistantError("That recipe is no longer available.")
                 response.raise_for_status()

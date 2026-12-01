@@ -26,6 +26,7 @@ const OPTIONS = { cuisine: CUISINES, goal: GOALS };
 @customElement("calee-recipe-preferences")
 export class CaleeRecipePreferences extends LitElement {
   @property({ attribute: false }) selection?: RecipePreferences;
+  @property({ type: Boolean }) disabled = false;
 
   @state() private _preferences: RecipePreferences = { cuisine: "", goal: "" };
 
@@ -42,6 +43,7 @@ export class CaleeRecipePreferences extends LitElement {
     h2 { margin: 0; font-size: 15px; }
     fieldset { min-width: 0; border: 0; padding: 0; margin: 0; }
     legend { margin-bottom: 5px; padding: 0; font-size: 12px; color: var(--recipe-muted, #5c6e64); }
+    input:disabled + .chip { opacity: .6; cursor: default; }
     .choices { display: flex; flex-wrap: wrap; gap: 5px 7px; }
     label { position: relative; cursor: pointer; }
     input {
@@ -132,7 +134,7 @@ export class CaleeRecipePreferences extends LitElement {
         <div class="choices">
           ${OPTIONS[key].map(({ value, label }) => html`
             <label>
-              <input type="radio" name=${key} value=${value}
+              <input type="radio" name=${key} value=${value} ?disabled=${this.disabled}
                 .checked=${this._preferences[key] === value}
                 @change=${() => this._update({ ...this._preferences, [key]: value })} />
               <span class="chip">${label}</span>
@@ -149,7 +151,7 @@ export class CaleeRecipePreferences extends LitElement {
         <div class="header">
           <h2 id="recipe-preferences-heading">Food preferences</h2>
           ${this._preferences.cuisine || this._preferences.goal
-            ? html`<button @click=${() => this._update({ cuisine: "", goal: "" })}>Reset</button>` : nothing}
+            ? html`<button ?disabled=${this.disabled} @click=${() => this._update({ cuisine: "", goal: "" })}>Reset</button>` : nothing}
         </div>
         <div class="groups">
           ${this._renderGroup("cuisine", "Cuisine")}

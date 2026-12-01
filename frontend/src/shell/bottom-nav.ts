@@ -40,8 +40,9 @@ export class CaleeBottomNav extends LitElement {
       display: flex;
       align-items: center;
       justify-content: space-around;
-      height: 52px;
-      min-height: 52px;
+      flex: 0 0 auto;
+      min-height: calc(52px + env(safe-area-inset-bottom, 0px));
+      box-sizing: border-box;
       background: var(--card-background-color, #fff);
       border-top: 1px solid var(--divider-color, #e0e0e0);
       z-index: 4;

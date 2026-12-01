@@ -28,6 +28,7 @@ from .const import (
     CONF_STORAGE_BACKEND,
     DOMAIN,
 )
+from .meal_plans import MealPlanner
 from .notify import async_setup_shift_reminders
 from .panel import async_register_panel, async_unregister_panel
 from .recipes import RecipeLibrary
@@ -181,10 +182,12 @@ async def async_setup_entry(hass: HomeAssistant, entry: CaleeConfigEntry) -> boo
     api = PlannerAPI(hass, store)
 
     hass.data.setdefault(DOMAIN, {})
+    recipes = RecipeLibrary(hass, entry.entry_id)
     hass.data[DOMAIN][entry.entry_id] = {
         "store": store,
         "api": api,
-        "recipes": RecipeLibrary(hass, entry.entry_id),
+        "recipes": recipes,
+        "meal_planner": MealPlanner(recipes),
     }
 
     # Process recurring tasks on startup (non-fatal if it fails).

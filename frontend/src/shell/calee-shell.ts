@@ -62,6 +62,7 @@ import "../pages/calendar-page.js";
 import "../pages/tasks-page.js";
 import "../pages/shopping-page.js";
 import "../pages/recipes-page.js";
+import "../pages/meal-plan-page.js";
 import "../pages/more-page.js";
 import "../components/task-edit-sheet.js";
 import "../components/undo-snackbar.js";
@@ -76,7 +77,7 @@ interface CalendarToggle {
 }
 
 // All top-level views for routing
-const ALL_VIEWS: ViewType[] = ["home", "calendar", "tasks", "shopping", "recipes", "more"];
+const ALL_VIEWS: ViewType[] = ["home", "calendar", "tasks", "shopping", "recipes", "meal-plan", "more"];
 
 // ── Helpers ────────────────────────────────────────────────────────
 
@@ -115,8 +116,8 @@ function parseHash(): { view: ViewType; date: string; sub?: string } {
   return { view, date, sub: rawView };
 }
 
-function buildHash(view: ViewType, _date?: string): string {
-  return `#/${view}`;
+function buildHash(view: ViewType, date?: string): string {
+  return `#/${view}${view === "calendar" && date ? `/${date}` : ""}`;
 }
 
 // ── Component ──────────────────────────────────────────────────────
@@ -201,6 +202,7 @@ export class CaleePanel extends LitElement {
   // ── Shopping toast ─────────────────────────────────────────────────
   @state() private _shoppingToast = "";
   @state() private _favouritesVersion = 0;
+  @state() private _mealEventsVersion = 0;
 
   // ── Task edit sheet ───────────────────────────────────────────────
   @state() private _editSheetTask: PlannerTask | null = null;
@@ -222,7 +224,19 @@ export class CaleePanel extends LitElement {
       void this._reloadPresets();
       void this._loadSettings();
       if (this._currentView === "recipes") this._favouritesVersion++;
+      if (this._currentView === "meal-plan") this._mealEventsVersion++;
     }
+  };
+  private _viewportFrame = 0;
+  private _fitViewport = () => {
+    cancelAnimationFrame(this._viewportFrame);
+    this._viewportFrame = requestAnimationFrame(() => {
+      const viewport = window.visualViewport;
+      if (viewport && viewport.scale !== 1) return;
+      const bottom = viewport ? viewport.height + viewport.offsetTop : window.innerHeight;
+      const height = Math.floor(bottom - this.getBoundingClientRect().top);
+      if (height > 0) this.style.setProperty("--calee-visible-height", `${height}px`);
+    });
   };
   private _hashHandler = this._onHashChange.bind(this);
   private _keyHandler = this._handleKeydown.bind(this);
@@ -253,6 +267,11 @@ export class CaleePanel extends LitElement {
 
   connectedCallback(): void {
     super.connectedCallback();
+    window.addEventListener("resize", this._fitViewport);
+    window.addEventListener("pageshow", this._fitViewport);
+    window.visualViewport?.addEventListener("resize", this._fitViewport);
+    window.visualViewport?.addEventListener("scroll", this._fitViewport);
+    this._fitViewport();
     window.addEventListener("hashchange", this._hashHandler);
     window.addEventListener("keydown", this._keyHandler);
     document.addEventListener("visibilitychange", this._refreshWhileVisible);
@@ -263,6 +282,11 @@ export class CaleePanel extends LitElement {
 
   disconnectedCallback(): void {
     super.disconnectedCallback();
+    cancelAnimationFrame(this._viewportFrame);
+    window.removeEventListener("resize", this._fitViewport);
+    window.removeEventListener("pageshow", this._fitViewport);
+    window.visualViewport?.removeEventListener("resize", this._fitViewport);
+    window.visualViewport?.removeEventListener("scroll", this._fitViewport);
     window.removeEventListener("hashchange", this._hashHandler);
     window.removeEventListener("keydown", this._keyHandler);
     document.removeEventListener("visibilitychange", this._refreshWhileVisible);
@@ -301,21 +325,19 @@ export class CaleePanel extends LitElement {
     const { view, date } = parseHash();
     this._currentView = view;
     this._currentDate = date;
-    if (!originalHash || originalHash !== buildHash(this._currentView)) {
-      window.location.hash = buildHash(this._currentView, this._currentDate);
-    }
+    const dateInRoute = /^#\/calendar\/\d{4}-\d{2}-\d{2}$/.test(originalHash);
+    const canonical = buildHash(view, dateInRoute ? date : undefined);
+    if (originalHash !== canonical) window.location.hash = canonical;
   }
 
   private _onHashChange(): void {
     this._applyHash();
   }
 
-  private _navigate(view: ViewType): void {
-    if (view === "home") {
-      this._currentDate = todayISO();
-    }
+  private _navigate(view: ViewType, date?: string): void {
+    if (view === "home" || date) this._currentDate = date ?? todayISO();
     this._currentView = view;
-    window.location.hash = buildHash(view);
+    window.location.hash = buildHash(view, date);
   }
 
   // ── Data Loading ─────────────────────────────────────────────────
@@ -500,7 +522,10 @@ export class CaleePanel extends LitElement {
     // Calendar/list deletes also soft-delete child events/tasks,
     // so reload both the parent and children.
     const reloadMap: Record<string, () => Promise<void>> = {
-      event: () => this._loadEvents(),
+      event: async () => {
+        await this._loadEvents();
+        if (this._currentView === "meal-plan") this._mealEventsVersion++;
+      },
       task: () => this._loadTasks(),
       calendar: async () => { await this._reloadCalendars(); await this._loadEvents(); },
       list: async () => { await this._reloadLists(); await this._loadTasks(); },
@@ -802,7 +827,7 @@ export class CaleePanel extends LitElement {
        * each page owns one bounded scroll region.
        */
       height: 100vh;
-      height: 100dvh;
+      height: min(100dvh, var(--calee-visible-height, 100dvh));
       box-sizing: border-box;
       overflow: hidden;
       font-family: var(--paper-font-body1_-_font-family, Roboto, sans-serif);
@@ -843,17 +868,6 @@ export class CaleePanel extends LitElement {
       min-height: 0;
       overflow: hidden;
       position: relative;
-    }
-
-    .bounded-body {
-      height: calc(100vh - 45px);
-      height: calc(100dvh - 45px);
-      flex: 0 1 auto;
-    }
-
-    :host([narrow]) .bounded-body {
-      height: calc(100vh - 97px - env(safe-area-inset-bottom, 0px));
-      height: calc(100dvh - 97px - env(safe-area-inset-bottom, 0px));
     }
 
     .main {
@@ -996,7 +1010,7 @@ export class CaleePanel extends LitElement {
         <div class="spacer"></div>
       </div>
 
-      <div class="body ${["shopping", "recipes", "home"].includes(this._currentView) ? "bounded-body" : ""}">
+      <div class="body">
         <calee-left-rail
           .activeView=${this._currentView}
           .calendars=${this._calendars}
@@ -1227,6 +1241,10 @@ export class CaleePanel extends LitElement {
       case "recipes":
         return html`<calee-recipes-page .hass=${this.hass} .favouritesVersion=${this._favouritesVersion}></calee-recipes-page>`;
 
+      case "meal-plan":
+        return html`<calee-meal-plan-page .hass=${this.hass} .calendars=${this._rawCalendars}
+          .lists=${this._lists} .eventsVersion=${this._mealEventsVersion}></calee-meal-plan-page>`;
+
       case "more":
         return html`<calee-more-page
           .events=${this._events}
@@ -1257,8 +1275,8 @@ export class CaleePanel extends LitElement {
 
   // ── Navigation Event Handlers ──────────────────────────────────
 
-  private _onNavChange(e: CustomEvent<{ view: ViewType }>): void {
-    this._navigate(e.detail.view);
+  private _onNavChange(e: CustomEvent<{ view: ViewType; date?: string }>): void {
+    this._navigate(e.detail.view, e.detail.date);
   }
 
   private _onToggleCalendar(e: CustomEvent<{ id: string }>): void {
@@ -1766,8 +1784,7 @@ export class CaleePanel extends LitElement {
   // ── Year View ────────────────────────────────────────────────────
 
   private _onYearDayClick(e: CustomEvent<{ date: string }>): void {
-    this._currentDate = e.detail.date;
-    this._navigate("calendar");
+    this._navigate("calendar", e.detail.date);
   }
 
   // ── Settings ────────────────────────────────────────────────────

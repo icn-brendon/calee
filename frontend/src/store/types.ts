@@ -217,6 +217,7 @@ export type ViewType =
   | "tasks"
   | "shopping"
   | "recipes"
+  | "meal-plan"
   | "more";
 
 /** Sub-views within the calendar page. */
