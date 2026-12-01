@@ -56,6 +56,9 @@ export class CaleeSettingsDialog extends LitElement {
   @state() private _newCategoryText = "";
   @state() private _strictPrivacy = false;
   @state() private _showPresence = true;
+  @state() private _foodCountry = "";
+  @state() private _homeCountry = "";
+  @state() private _preferSeasonal = true;
   @state() private _hiddenPeople: string[] = [];
   @state() private _settingsError = "";
   @state() private _settingsLoaded = false;
@@ -152,6 +155,18 @@ export class CaleeSettingsDialog extends LitElement {
       margin-top: 2px;
     }
 
+    .food-select {
+      min-width: 0;
+      max-width: 65%;
+      min-height: 44px;
+      padding: 5px 8px;
+      border: 1px solid var(--divider-color, #ddd);
+      border-radius: 8px;
+      background: var(--card-background-color, #fff);
+      color: var(--primary-text-color, #212121);
+      font: inherit;
+    }
+    .setting-desc a { color: var(--primary-color, #087f6d); }
     .presence-person {
       display: flex;
       align-items: center;
@@ -424,6 +439,9 @@ export class CaleeSettingsDialog extends LitElement {
         this._budgetAmount = result.budget > 0 ? result.budget : null;
         this._strictPrivacy = result.strict_privacy ?? false;
         this._showPresence = result.show_presence ?? true;
+        this._foodCountry = result.food_country ?? "";
+        this._homeCountry = result.home_country ?? "";
+        this._preferSeasonal = result.prefer_seasonal ?? true;
         this._hiddenPeople = result.hidden_people ?? [];
         this._settingsLoaded = true;
         this._notificationsEnabled = result.notifications_enabled ?? true;
@@ -517,6 +535,8 @@ export class CaleeSettingsDialog extends LitElement {
           time_format: this._timeFormat,
           strict_privacy: this._strictPrivacy,
           show_presence: this._showPresence,
+          food_country: this._foodCountry,
+          prefer_seasonal: this._preferSeasonal,
           hidden_people: this._hiddenPeople,
           notifications_enabled: this._notificationsEnabled,
           morning_summary_enabled: this._morningSummaryEnabled,
@@ -562,6 +582,10 @@ export class CaleeSettingsDialog extends LitElement {
   render() {
     if (!this.open) return nothing;
     const people = presencePeople(this.hass?.states ?? {});
+    const homeCountryName = /^[A-Z]{2}$/.test(this._homeCountry)
+      ? new Intl.DisplayNames(undefined, { type: "region" }).of(this._homeCountry)
+      : undefined;
+    const supportedFoodLocale = (this._foodCountry || this._homeCountry) === "AU";
 
     return html`
       <div data-motion-backdrop class="backdrop" @click=${this._close}>
@@ -636,6 +660,26 @@ export class CaleeSettingsDialog extends LitElement {
                 </label>
               `) : html`<p class="setting-desc">Add people in Home Assistant to choose who appears here.</p>`}
             ` : nothing}
+          </section>
+
+          <section class="section" aria-labelledby="food-settings-title">
+            <div class="section-title" id="food-settings-title">Food locale</div>
+            <label class="setting-row">
+              <span class="setting-label">Country</span>
+              <select class="food-select" .value=${this._foodCountry}
+                @change=${(event: Event) => { this._foodCountry = (event.target as HTMLSelectElement).value; }}>
+                <option value="">Use Home Assistant${homeCountryName ? ` (${homeCountryName})` : ""}</option>
+                <option value="AU">Australia</option>
+              </select>
+            </label>
+            <label class="presence-person">
+              <input type="checkbox" .checked=${this._preferSeasonal} ?disabled=${!supportedFoodLocale}
+                @change=${(event: Event) => { this._preferSeasonal = (event.target as HTMLInputElement).checked; }} />
+              Prefer seasonal produce
+            </label>
+            <p class="setting-desc">${supportedFoodLocale
+              ? html`Uses the <a href="https://www.sustainabletable.org.au/journal/seasonal-produce-guide" target="_blank" rel="noopener noreferrer">Australian seasonal produce guide</a>. Local availability may vary.`
+              : "Seasonal suggestions are available for Australia. This household can still browse and plan meals."}</p>
           </section>
 
           <!-- Data -->

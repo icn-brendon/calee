@@ -14,6 +14,7 @@ type Recipe = {
   servings: number | null;
   minutes: number | null;
   ingredients: Ingredient[];
+  seasonal_matches?: string[];
   photo: { url: string; credit: string; license: string; illustration: boolean };
   attribution: {
     credit: string;
@@ -50,6 +51,7 @@ function recipeMeta(recipe: Recipe): string {
 export class CaleeRecipesPage extends LitElement {
   @property({ attribute: false }) hass!: HomeAssistant;
   @property({ type: Number }) favouritesVersion = 0;
+  @property() foodLocaleKey = "";
 
   @state() private _tab: "browse" | "favourites" = "browse";
   @state() private _query = "";
@@ -189,6 +191,7 @@ export class CaleeRecipesPage extends LitElement {
     }
     .thumbnail[hidden] { display: none; }
     .tile-text { min-width: 0; flex: 1; display: grid; gap: 4px; overflow-wrap: anywhere; }
+    .seasonal { color: var(--success-color, #20774f); font-size: 12px; }
     .tile-arrow { color: var(--recipe-accent); }
     .meta, .muted, .attribution { color: var(--recipe-muted); font-size: 13px; font-weight: normal; }
     .muted, .error { margin-top: 10px; }
@@ -289,6 +292,10 @@ export class CaleeRecipesPage extends LitElement {
   }
 
   protected updated(changed: PropertyValues): void {
+    if (changed.has("foodLocaleKey") && changed.get("foodLocaleKey") !== undefined
+        && this._showSuggestions && this._tab === "browse" && this._preferences) {
+      void this._search();
+    }
     if (changed.has("favouritesVersion") && changed.get("favouritesVersion") !== undefined) {
       void this._loadFavourites();
     }
@@ -590,6 +597,7 @@ export class CaleeRecipesPage extends LitElement {
                     ${this._renderThumbnail(recipe)}
                     <span class="tile-text">${recipe.name}
                       ${recipeMeta(recipe) ? html`<span class="meta">${recipeMeta(recipe)}</span>` : nothing}
+                      ${recipe.seasonal_matches?.length ? html`<span class="seasonal">In season in Australia · ${recipe.seasonal_matches.join(", ")}</span>` : nothing}
                       ${recipe.photo.url ? html`<span class="meta">${recipe.photo.illustration ? "AI illustration" : "Source photo"}</span>` : nothing}
                     </span>
                     <span class="tile-arrow" aria-hidden="true">›</span>

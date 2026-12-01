@@ -14,6 +14,8 @@ from homeassistant.exceptions import HomeAssistantError
 from homeassistant.helpers.aiohttp_client import async_get_clientsession
 from homeassistant.helpers.storage import Store
 
+from .seasonal_food import SeasonalProduce
+
 BASE_URL = "https://recipes.airon.app/v1/recipes"
 CHANGE_EVENT = "calee_changed"
 USER_AGENT = "Calee/2026.11 (https://github.com/icn-brendon/calee)"
@@ -60,6 +62,7 @@ def normalize_recipe(data: dict[str, Any]) -> dict[str, Any]:
     photo = _object(data.get("photo"))
     minutes = _object(data.get("time_min")).get("total")
     tags = data.get("tags")
+    names = data.get("ingredient_names")
     ingredients = []
     source_ingredients = data.get("ingredients")
     for item in source_ingredients if isinstance(source_ingredients, list) else []:
@@ -87,6 +90,8 @@ def normalize_recipe(data: dict[str, Any]) -> dict[str, Any]:
         "servings": data.get("servings") if _positive_number(data.get("servings")) else None,
         "minutes": minutes if _positive_number(minutes) else None,
         "ingredients": ingredients,
+        "ingredient_names": [name for name in names if isinstance(name, str)]
+        if isinstance(names, list) else [item["name"] for item in ingredients],
         "photo": {
             "url": _https_url(photo.get("url")),
             "credit": photo.get("credit") or photo.get("author") or "",
@@ -113,12 +118,20 @@ def _matches_goal(recipe: dict[str, Any], goal: str) -> bool:
     return not goal or goal in recipe["tags"]
 
 
-def _top_suggestions(recipes: list[dict[str, Any]]) -> list[dict[str, Any]]:
+def _top_suggestions(
+    recipes: list[dict[str, Any]], produce: SeasonalProduce | None = None,
+) -> list[dict[str, Any]]:
     """Prioritise meals and spread the picks across different cuisines."""
+    if produce:
+        recipes = [
+            {**recipe, "seasonal_matches": produce.matches(recipe.get("ingredient_names", []))}
+            for recipe in recipes
+        ]
     ranked = sorted(
         recipes,
         key=lambda recipe: (
             recipe["category"] not in ("dinner", "lunch"),
+            -len(recipe.get("seasonal_matches", [])),
             not bool(recipe["photo"]["url"]),
             recipe["minutes"] is None,
             (recipe["minutes"] or 0) > 60,
@@ -129,6 +142,13 @@ def _top_suggestions(recipes: list[dict[str, Any]]) -> list[dict[str, Any]]:
         first_by_cuisine.setdefault(recipe["cuisine"], recipe)
     featured = {recipe["id"] for recipe in first_by_cuisine.values()}
     picks = [*first_by_cuisine.values(), *(recipe for recipe in ranked if recipe["id"] not in featured)]
+    if produce:
+        # Preserve variety among matched (and unmatched) meals without
+        # giving a marginal cuisine pick more weight than seasonal matches.
+        picks.sort(key=lambda recipe: (
+            recipe["category"] not in ("dinner", "lunch"),
+            not recipe["seasonal_matches"],
+        ))
     return picks[:SUGGESTION_LIMIT]
 
 
@@ -200,6 +220,7 @@ class RecipeLibrary:
 
     async def search(
         self, query: str, *, cuisine: str = "", goal: str = "", suggestions: bool = False,
+        produce: SeasonalProduce | None = None,
     ) -> list[dict[str, Any]]:
         """Search the catalogue or choose a short set of dishes matching the preferences."""
         query = query.strip()
@@ -218,13 +239,14 @@ class RecipeLibrary:
                 for recipe in matches
                 if _matches_goal(recipe, goal)
             }
-            return _top_suggestions(list(results.values())) if suggestions else list(results.values())[:12]
+            return _top_suggestions(list(results.values()), produce) if suggestions else list(results.values())[:12]
 
-        params = {"limit": "24" if suggestions else "12"}
+        params = {"limit": ("50" if produce else "24") if suggestions else "12"}
         if query:
             params["q"] = query
         elif not (cuisine or goal):
-            params["has_photo"] = "true"
+            if not (suggestions and produce):
+                params["has_photo"] = "true"
             if suggestions:
                 params["category"] = "dinner"
         if cuisines:
@@ -235,7 +257,7 @@ class RecipeLibrary:
             params["tags"] = goal
 
         results, _ = await self._search_page(params)
-        return _top_suggestions(results) if suggestions else results
+        return _top_suggestions(results, produce) if suggestions else results
 
     async def get(self, recipe_id: str) -> dict[str, Any]:
         async with self._lock:

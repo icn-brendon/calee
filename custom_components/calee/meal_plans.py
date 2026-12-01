@@ -12,6 +12,7 @@ from zoneinfo import ZoneInfo
 from homeassistant.exceptions import HomeAssistantError
 
 from .recipes import RecipeLibrary, RecipeRateLimited
+from .seasonal_food import SeasonalProduce
 
 SOURCE = "calee_meal_plan"
 MEAL_TIMES = {"lunch": time(12, 0), "dinner": time(18, 0)}
@@ -74,11 +75,11 @@ class MealPlanner:
     def __init__(self, recipes: RecipeLibrary) -> None:
         self.recipes = recipes
         self._drafts: dict[str, dict] = {}
-        self._choices: dict[tuple[str, str], tuple[float, list[dict]]] = {}
+        self._choices: dict[tuple[str, str, str], tuple[float, list[dict]]] = {}
         self._lock = asyncio.Lock()
         self._catalog_lock = asyncio.Lock()
 
-    async def draft(self, user_id: str, options: dict) -> dict:
+    async def draft(self, user_id: str, options: dict, *, produce: SeasonalProduce | None = None) -> dict:
         kinds = [kind for kind in MEAL_TIMES if options[kind]]
         if not kinds:
             raise HomeAssistantError("Choose lunch, dinner, or both.")
@@ -87,13 +88,15 @@ class MealPlanner:
             raise HomeAssistantError("Choose a prep day on or before the first day of the plan.")
         if start.year > 9998:
             raise HomeAssistantError("Choose an earlier week.")
-        key = (options["cuisine"], options["goal"])
+        key = (options["cuisine"], options["goal"], produce.season if produce else "")
         async with self._catalog_lock:
             cached = self._choices.get(key)
             if cached and monotonic() < cached[0]:
                 choices = cached[1]
             else:
-                choices = await self.recipes.search("", cuisine=key[0], goal=key[1], suggestions=True)
+                choices = await self.recipes.search(
+                    "", cuisine=key[0], goal=key[1], suggestions=True, produce=produce,
+                )
                 choices = [recipe for recipe in choices if recipe.get("category") in ("lunch", "dinner")]
                 self._choices[key] = (monotonic() + 300, choices)
         if not choices:
@@ -101,8 +104,18 @@ class MealPlanner:
         if prep:
             choices = sorted(choices, key=lambda recipe: (
                 recipe.get("dish_type") not in ("main", "soup"),
+                -len(recipe.get("seasonal_matches", [])),
                 not recipe.get("servings") or recipe["servings"] < 2,
             ))
+        if prep and produce and choices[0].get("seasonal_matches"):
+            # Prefer overlap with the first dish so produce can be shared.
+            first, *rest = choices
+            cooked = set(first["seasonal_matches"])
+            rest.sort(key=lambda recipe: (
+                recipe.get("dish_type") not in ("main", "soup"),
+                -len(cooked.intersection(recipe.get("seasonal_matches", []))),
+            ))
+            choices = [first, *rest]
         rotate = options["variation"] % len(choices)
         rows = build_week(start, choices[rotate:] + choices[:rotate], kinds, bool(prep))
         for row in rows:
@@ -119,6 +132,7 @@ class MealPlanner:
                 {
                     "date": row["date"], "kind": row["kind"], "key": row["key"],
                     "title": row["recipe"]["name"], "url": _recipe_link(row["recipe"]),
+                    "seasonal_matches": row["recipe"].get("seasonal_matches", []),
                 }
                 for row in rows
             ],
