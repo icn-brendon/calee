@@ -17260,7 +17260,7 @@ let CaleeCookingDialog = class extends i$3 {
   _sourceLinks(event) {
     return [...new Set(event.note.match(/https:\/\/[^\s]+/g) ?? [])];
   }
-  _renderDish(dish, mode) {
+  _renderDish(dish, guide) {
     const { recipe, portions } = dish;
     const { photo, attribution } = recipe;
     const method = b`<calee-recipe-method .recipe=${recipe} .portions=${portions ?? void 0} showIngredients></calee-recipe-method>`;
@@ -17277,8 +17277,8 @@ let CaleeCookingDialog = class extends i$3 {
     }} />
         <figcaption class="meta">${[photo.illustration ? "AI illustration" : "Source photo", photo.credit, photo.license].filter(Boolean).join(" · ")}</figcaption>
       </figure>` : A}
-      ${mode === "serve" ? b`
-        <p>Use the portions set aside at the cook-up.</p>
+      ${guide.mode === "serve" ? b`
+        <p>${guide.from_meal ? `Use the portions set aside from ${guide.from_meal}.` : "Use the portions set aside at the cook-up."}</p>
         <details><summary>Original recipe and ingredients</summary>${method}</details>
       ` : method}
       <p class="source">${attribution.credit}${attribution.translated ? " · Machine translated" : ""}</p>
@@ -17318,7 +17318,7 @@ let CaleeCookingDialog = class extends i$3 {
                 `)}
               </div>
             ` : A}
-            ${dish && guide ? i3(dish.recipe.id, this._renderDish(dish, guide.mode)) : A}
+            ${dish && guide ? i3(dish.recipe.id, this._renderDish(dish, guide)) : A}
             ${!dish && (guide || this._error) ? b`
               ${!this._error ? b`<p>No cooking method is linked to this event.</p>` : A}
               ${this._sourceLinks(event).map((url, index) => b`
@@ -17424,6 +17424,7 @@ let CaleeMealPlanPage = class extends i$3 {
     this._start = nextMonday();
     this._lunch = true;
     this._dinner = true;
+    this._leftovers = true;
     this._portions = 2;
     this._batch = true;
     this._prepDate = dateOffset(this._start, -1);
@@ -17438,6 +17439,7 @@ let CaleeMealPlanPage = class extends i$3 {
     this._error = "";
     this._savedError = "";
     this._selected = /* @__PURE__ */ new Set();
+    this._locked = /* @__PURE__ */ new Set();
     this._saved = [];
     this._preferences = { cuisine: "", goal: "", complexity: "" };
     this._variation = 0;
@@ -17457,6 +17459,8 @@ let CaleeMealPlanPage = class extends i$3 {
   }
   _invalidate() {
     this._draft = void 0;
+    this._locked = /* @__PURE__ */ new Set();
+    this._swapMenu = void 0;
     this._receipt = void 0;
     this._error = "";
   }
@@ -17492,11 +17496,14 @@ let CaleeMealPlanPage = class extends i$3 {
       }
     }
   }
-  async _generate(event) {
+  async _generate(event, regenerate = false) {
     event?.preventDefault();
     if (this._busy || !this._start || !this._lunch && !this._dinner) return;
     this._busy = true;
-    this._invalidate();
+    const previous = regenerate ? this._draft : void 0;
+    if (!previous) this._invalidate();
+    this._swapMenu = void 0;
+    this._error = "";
     const { cuisine, goal, complexity } = this._preferences;
     try {
       const draft = await this.hass.callWS({
@@ -17513,10 +17520,12 @@ let CaleeMealPlanPage = class extends i$3 {
         cuisine,
         goal,
         ...complexity ? { complexity } : {},
-        variation: this._variation++
+        leftovers: this._leftovers,
+        variation: this._variation++,
+        ...previous ? { previous_id: previous.id, locked_keys: [...this._locked] } : {}
       });
       this._draft = draft;
-      this._selected = new Set(draft.rows.map((row) => row.key));
+      if (!previous) this._selected = new Set(draft.rows.map((row) => row.key));
       await this.updateComplete;
       this.renderRoot.querySelector("#meal-review")?.focus();
     } catch (error) {
@@ -17550,6 +17559,41 @@ let CaleeMealPlanPage = class extends i$3 {
     else next.delete(key);
     this._selected = next;
   }
+  _toggleLock(key) {
+    const next = new Set(this._locked);
+    if (next.has(key)) next.delete(key);
+    else next.add(key);
+    if (this._swapMenu?.key === key) this._swapMenu = void 0;
+    this._locked = next;
+  }
+  async _swap(key, recipeId) {
+    if (this._busy || !this._draft || this._locked.has(key)) return;
+    if (!recipeId && this._swapMenu?.key === key) {
+      this._swapMenu = void 0;
+      return;
+    }
+    this._busy = true;
+    this._error = "";
+    try {
+      const result = await this.hass.callWS({
+        type: "calee/meal_plan/swap",
+        draft_id: this._draft.id,
+        key,
+        ...recipeId ? { recipe_id: recipeId } : {}
+      });
+      if ("rows" in result) {
+        this._draft = result;
+        this._swapMenu = void 0;
+      } else {
+        this._swapMenu = { key, choices: result.choices };
+      }
+    } catch (error) {
+      this._error = errorMessage(error);
+      this._swapMenu = void 0;
+    } finally {
+      this._busy = false;
+    }
+  }
   _friendlyDate(date) {
     const [day] = date.split("T");
     return new Intl.DateTimeFormat(void 0, { weekday: "short", month: "short", day: "numeric" }).format(/* @__PURE__ */ new Date(day + "T12:00:00"));
@@ -17557,36 +17601,72 @@ let CaleeMealPlanPage = class extends i$3 {
   _renderReview(draft) {
     const dates = [...new Set(draft.rows.map((row) => row.date))];
     const shoppingLists = this.lists.filter((list) => list.list_type === "shopping");
+    const selectedRows = draft.rows.filter((row) => this._selected.has(row.key));
+    const byKey = new Map(selectedRows.map((row) => [row.key, row]));
+    const dinners = selectedRows.filter((row) => row.kind === "dinner");
+    const distinctDinners = new Set(dinners.map((row) => row.title)).size;
     const dishes = /* @__PURE__ */ new Map();
-    for (const row of draft.rows) {
-      if (this._selected.has(row.key)) dishes.set(row.title, (dishes.get(row.title) ?? 0) + this._portions);
+    const reserved = /* @__PURE__ */ new Map();
+    for (const row of selectedRows) {
+      const source = row.leftover_of ? byKey.get(row.leftover_of) : void 0;
+      if (source) reserved.set(source.key, (reserved.get(source.key) ?? 0) + this._portions);
+      if ((source ?? row).prep) dishes.set(row.title, (dishes.get(row.title) ?? 0) + this._portions);
     }
     return b`
       <section class="surface" aria-labelledby="meal-review">
         <h2 id="meal-review" tabindex="-1">Review your week</h2>
-        ${this._batch ? b`
+        ${distinctDinners < dinners.length ? b`
+          <p class="muted">${distinctDinners} different dinners across ${dinners.length} nights. Broaden your filters for more options.</p>
+        ` : A}
+        ${dishes.size ? b`
           <div class="prep-summary">
             <h3>${this._friendlyDate(this._prepDate)} cook-up</h3>
             <p class="muted">${this._prepTime} · ${this._prepMinutes} minutes</p>
             <ul>${[...dishes].map(([title, servings]) => b`<li>${title} · ${servings} servings</li>`)}</ul>
-          </div>` : b`<p class="muted">Cooking is included in each meal’s calendar block.</p>`}
+          </div>` : A}
         <fieldset ?disabled=${this._busy || !!this._receipt}>
           <div class="days">
             ${dates.map((date) => b`<div class="day">
               <h3>${this._friendlyDate(date)}</h3>
-              ${draft.rows.filter((row) => row.date === date).map((row) => b`
+              ${draft.rows.filter((row) => row.date === date).map((row) => {
+      const source = row.leftover_of ? byKey.get(row.leftover_of) : void 0;
+      const extra = reserved.get(row.key) ?? 0;
+      const status = source ? `Leftovers from ${this._friendlyDate(source.date)} dinner` : row.prep ? `From the cook-up${extra ? ` · set aside ${extra} portions` : ""}` : extra ? `Cook ${this._portions + extra} portions · save ${extra} for lunch` : "";
+      const swap = this._swapMenu?.key === row.key ? this._swapMenu : void 0;
+      return b`
                 <div class="meal">
                   <label class="toggle">
                     <input type="checkbox" aria-label=${`${date} ${row.kind}: ${row.title}`}
                       .checked=${this._selected.has(row.key)}
                       @change=${(e2) => this._setMeal(row.key, e2.target.checked)} />
                     <span><span class="meal-kind">${row.kind}${row.complexity ? ` · ${COMPLEXITY_LABELS[row.complexity.level]}` : ""}</span>${row.title}
+                      ${status ? b`<span class="meal-status">${status}</span>` : A}
                       ${row.seasonal_matches?.length ? b`<span class="seasonal">In season in Australia · ${row.seasonal_matches.join(", ")}</span>` : A}
                     </span>
                   </label>
                   ${row.url ? b`<a href=${row.url} target="_blank" rel="noopener noreferrer" aria-label=${`Open original recipe for ${row.title}`}>↗</a>` : A}
                 </div>
-              `)}
+                ${!this._receipt ? b`
+                  <div class="slot-actions">
+                    <button aria-label=${`Swap ${date} ${row.kind}`} aria-expanded=${!!swap}
+                      ?disabled=${this._locked.has(row.key)}
+                      @click=${() => this._swap(row.key)}>Swap</button>
+                    <button aria-label=${`Keep ${date} ${row.kind}`} aria-pressed=${this._locked.has(row.key)}
+                      @click=${() => this._toggleLock(row.key)}>${this._locked.has(row.key) ? "Kept" : "Keep"}</button>
+                  </div>
+                  ${swap ? b`
+                    <div class="swap-options" role="group" aria-label=${`Alternatives for ${date} ${row.kind}`}>
+                      ${swap.choices.length ? swap.choices.map((choice) => b`
+                        <button class="swap-choice" @click=${() => this._swap(row.key, choice.id)}>
+                          ${choice.photo?.url ? b`<img src=${choice.photo.url} alt="" loading="lazy" referrerpolicy="no-referrer">` : A}
+                          <span>${choice.title}<small>${[choice.minutes ? `${choice.minutes} min` : "", choice.complexity ? COMPLEXITY_LABELS[choice.complexity.level] : "", choice.photo?.illustration ? "AI illustration" : ""].filter(Boolean).join(" · ")}</small></span>
+                        </button>
+                      `) : b`<p class="muted">No other dishes match these filters.</p>`}
+                    </div>
+                  ` : A}
+                ` : A}
+                `;
+    })}
             </div>`)}
           </div>
           <div class="fields targets">
@@ -17613,12 +17693,15 @@ let CaleeMealPlanPage = class extends i$3 {
     }} /> Add ingredients to shopping</label>` : A}
           <div class="actions">
             ${!this._receipt ? b`
-              <button @click=${() => this._generate()}>Try different suggestions</button>
+              <button ?disabled=${this._locked.size === draft.rows.length} @click=${() => this._generate(void 0, true)}>
+                ${this._locked.size ? `Regenerate unlocked meals · ${this._locked.size} kept` : "Try different suggestions"}
+              </button>
               <button class="primary" ?disabled=${!this._selected.size || !this._calendarId} @click=${this._publish}>
                 ${this._busy ? "Working…" : this._groceries && this._shoppingId ? "Add to calendar and shopping" : "Add to calendar"}
               </button>` : A}
           </div>
         </fieldset>
+        ${this._error ? b`<p role="alert" class="error">${this._error}</p>` : A}
         ${this._receipt ? b`
           <div role="status">
             <p>${this._receipt.meals_added} meals added${this._receipt.prep_added ? " · Prep block added" : ""}${this._receipt.meals_kept ? ` · ${this._receipt.meals_kept} existing meals kept` : ""}</p>
@@ -17665,6 +17748,13 @@ let CaleeMealPlanPage = class extends i$3 {
       this._batch = e2.target.checked;
       this._invalidate();
     }} /> Batch cook</label>
+                ${this._lunch && this._dinner ? b`
+                  <label class="toggle"><input type="checkbox" .checked=${this._leftovers}
+                    @change=${(e2) => {
+      this._leftovers = e2.target.checked;
+      this._invalidate();
+    }} /> Plan leftover lunches</label>
+                ` : A}
               </div>
               ${this._batch ? b`
                 <div class="fields">
@@ -17705,7 +17795,7 @@ let CaleeMealPlanPage = class extends i$3 {
             </fieldset>
           </form>
         </section>
-        ${this._error ? b`<p role="alert" class="error">${this._error}</p>` : A}
+        ${this._error && !this._draft ? b`<p role="alert" class="error">${this._error}</p>` : A}
         ${this._draft ? this._renderReview(this._draft) : A}
         ${this._saved.length || this._savedError ? b`
           <section class="surface" aria-label="Already on the calendar">
@@ -17753,6 +17843,14 @@ CaleeMealPlanPage.styles = i$6`
     .prep-summary ul { margin: 4px 0 0; padding-inline-start: 20px; }
     .day { padding: 10px; border: 1px solid var(--line); border-radius: 10px; }
     .meal { display: flex; align-items: center; gap: 4px; min-width: 0; }
+    .meal + .slot-actions { display: flex; align-items: center; flex-wrap: wrap; gap: 5px; margin: 2px 0 9px; }
+    .slot-actions button { min-height: 44px; padding: 4px 9px; font-size: 13px; }
+    .slot-actions button[aria-pressed="true"] { border-color: var(--accent); }
+    .swap-options { display: grid; gap: 6px; margin: 6px 0 11px; }
+    .swap-choice { display: flex; align-items: center; gap: 8px; width: 100%; text-align: start; }
+    .swap-choice img { width: 42px; height: 42px; object-fit: cover; border-radius: 6px; }
+    .swap-choice small { display: block; color: var(--muted); }
+    .meal-status { color: var(--muted); font-size: 13px; display: block; }
     .meal .toggle { flex: 1; min-width: 0; overflow-wrap: anywhere; }
     .meal-kind, .muted { color: var(--muted); font-size: 13px; }
     .seasonal { display: block; color: var(--success-color, #20774f); font-size: 12px; }
@@ -17783,6 +17881,9 @@ __decorateClass$4([
 __decorateClass$4([
   r()
 ], CaleeMealPlanPage.prototype, "_dinner", 2);
+__decorateClass$4([
+  r()
+], CaleeMealPlanPage.prototype, "_leftovers", 2);
 __decorateClass$4([
   r()
 ], CaleeMealPlanPage.prototype, "_portions", 2);
@@ -17828,6 +17929,12 @@ __decorateClass$4([
 __decorateClass$4([
   r()
 ], CaleeMealPlanPage.prototype, "_selected", 2);
+__decorateClass$4([
+  r()
+], CaleeMealPlanPage.prototype, "_locked", 2);
+__decorateClass$4([
+  r()
+], CaleeMealPlanPage.prototype, "_swapMenu", 2);
 __decorateClass$4([
   r()
 ], CaleeMealPlanPage.prototype, "_receipt", 2);

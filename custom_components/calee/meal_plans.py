@@ -15,25 +15,12 @@ from zoneinfo import ZoneInfo
 from homeassistant.exceptions import HomeAssistantError
 from homeassistant.helpers.storage import Store
 
+from .meal_schedule import alternatives, build_week, can_prep, cooking_allocation, resolve_leftovers
 from .recipes import RecipeLibrary, RecipeRateLimited
 from .seasonal_food import SeasonalProduce
 
 SOURCE = "calee_meal_plan"
 MEAL_TIMES = {"lunch": time(12, 0), "dinner": time(18, 0)}
-
-
-def build_week(start: date, recipes: list[dict], kinds: list[str], batch: bool) -> list[dict]:
-    """Assign a dish to every meal, reusing a few batches if prep is on."""
-    count = min(len(recipes), 4 if batch else 7)
-    return [
-        {
-            "date": (start + timedelta(days=day)).isoformat(),
-            "kind": kind,
-            "recipe": recipes[((day // 2 if batch else day * len(kinds)) + index * ((count + 1) // 2 if batch else 1)) % count],
-        }
-        for day in range(7)
-        for index, kind in enumerate(kinds)
-    ]
 
 
 def grocery_items(recipes: dict[str, dict], portions: Counter[str], group_size: int) -> list[dict]:
@@ -101,36 +88,41 @@ class MealPlanner:
             else:
                 choices = await self.recipes.search(
                     "", cuisine=key[0], goal=key[1], complexity=key[2], suggestions=True, produce=produce,
+                    suggestion_limit=24,
                 )
                 choices = [recipe for recipe in choices if recipe.get("category") in ("lunch", "dinner")]
                 self._choices[key] = (monotonic() + 300, choices)
         if not choices:
             raise HomeAssistantError("No matching lunch or dinner was found in the recipes checked. Try different filters.")
-        if prep:
-            choices = sorted(choices, key=lambda recipe: (
-                recipe.get("dish_type") not in ("main", "soup"),
-                -len(recipe.get("seasonal_matches", [])),
-                not recipe.get("servings") or recipe["servings"] < 2,
-            ))
-        if prep and produce and choices[0].get("seasonal_matches"):
-            # Prefer overlap with the first dish so produce can be shared.
-            first, *rest = choices
-            cooked = set(first["seasonal_matches"])
-            rest.sort(key=lambda recipe: (
-                recipe.get("dish_type") not in ("main", "soup"),
-                -len(cooked.intersection(recipe.get("seasonal_matches", []))),
-            ))
-            choices = [first, *rest]
         rotate = options["variation"] % len(choices)
-        rows = build_week(start, choices[rotate:] + choices[:rotate], kinds, bool(prep))
-        for row in rows:
-            row["key"] = f"{row['date']}:{row['kind']}"
-        draft_id = uuid4().hex
-        if len(self._drafts) >= 32:
-            self._drafts.pop(next(iter(self._drafts)))
-        self._drafts[draft_id] = {
-            "user": user_id, "rows": rows, "options": options, "written": {},
-        }
+        choices = choices[rotate:] + choices[:rotate]
+        async with self._lock:
+            locked = []
+            if previous_id := options.get("previous_id"):
+                previous = self._editable_draft(user_id, previous_id)
+                keys = set(options.get("locked_keys", []))
+                locked = [row for row in previous["rows"] if row["key"] in keys]
+                settings = ("start", "lunch", "dinner", "portions", "prep_date", "cuisine", "goal", "complexity", "leftovers")
+                if len(keys) != len(locked) or any(previous["options"].get(key) != options.get(key) for key in settings):
+                    raise HomeAssistantError("The planning options changed. Start a new draft.")
+            rows = build_week(start, choices, kinds, prep, leftovers=options.get("leftovers", True), locked=locked)
+            draft_id = uuid4().hex
+            if len(self._drafts) >= 32:
+                self._drafts.pop(next(iter(self._drafts)))
+            self._drafts[draft_id] = {
+                "user": user_id, "rows": rows, "options": options, "written": {}, "choices": choices,
+            }
+            return self._preview(draft_id, rows)
+
+    def _editable_draft(self, user_id: str, draft_id: str) -> dict:
+        draft = self._drafts.get(draft_id)
+        if not draft or draft["user"] != user_id:
+            raise HomeAssistantError("This draft has expired. Generate a new plan.")
+        if draft.get("target"):
+            raise HomeAssistantError("This plan has been sent for publishing. Start a new draft to make changes.")
+        return draft
+
+    def _preview(self, draft_id: str, rows: list[dict]) -> dict:
         return {
             "id": draft_id,
             "rows": [
@@ -139,10 +131,44 @@ class MealPlanner:
                     "title": row["recipe"]["name"], "url": _recipe_link(row["recipe"]),
                     "complexity": row["recipe"].get("complexity"),
                     "seasonal_matches": row["recipe"].get("seasonal_matches", []),
+                    "prep": row["prep"], "leftover_of": row.get("leftover_of"),
                 }
                 for row in rows
             ],
         }
+
+    async def swap(self, user_id: str, draft_id: str, key: str, recipe_id: str | None = None) -> dict:
+        """Offer alternatives or replace the specified meal, retaining all other dishes."""
+        async with self._lock:
+            draft = self._editable_draft(user_id, draft_id)
+            rows = draft["rows"]
+            target = next((row for row in rows if row["key"] == key), None)
+            if not target:
+                raise HomeAssistantError("That meal was not found.")
+            options = alternatives(draft["choices"], rows, target)
+            if not recipe_id:
+                return {"choices": [
+                    {"id": recipe["id"], "title": recipe["name"], "minutes": recipe.get("minutes"),
+                     "url": _recipe_link(recipe), "complexity": recipe.get("complexity"),
+                     "photo": recipe.get("photo")}
+                    for recipe in options
+                ]}
+            replacement = next((recipe for recipe in options if recipe["id"] == recipe_id), None)
+            if not replacement:
+                raise HomeAssistantError("That option changed. Open Swap again.")
+            # Keep everybody else's dish and cooking assignment. If a source
+            # changes, its leftover dish remains on the plan as a fresh cook.
+            preferred_prep = target["prep"]
+            new_target = {**target, "recipe": replacement, "leftover_of": None, "prep": preferred_prep}
+            from_draft = resolve_leftovers([new_target if row is target else row for row in rows])
+            if preferred_prep:
+                from_draft = [
+                    {**row, "prep": False}
+                    if row["key"] == key and not can_prep(replacement) else row
+                    for row in from_draft
+                ]
+            draft["rows"] = from_draft
+            return self._preview(draft_id, from_draft)
 
     async def cooking_guide(self, event) -> dict:
         """Resolve published references and recognise the previous note format."""
@@ -154,7 +180,10 @@ class MealPlanner:
             for ref in guide["dishes"]:
                 recipe = snapshots.get(ref.get("snapshot")) or await self.recipes.get(ref["recipe_id"])
                 dishes.append({"recipe": recipe, "portions": ref["portions"]})
-            return {"mode": guide["mode"], "dishes": dishes}
+            result = {"mode": guide["mode"], "dishes": dishes}
+            if guide.get("from_meal"):
+                result["from_meal"] = guide["from_meal"]
+            return result
 
         prep = (event.external_id or "").endswith("|prep")
         note = event.note or ""
@@ -204,6 +233,16 @@ class MealPlanner:
                 else:
                     pending.append(row)
 
+            pending = resolve_leftovers(pending)
+            prep_token = f"{calendar.id}|{opts['start']}|prep"
+            existing_prep = store.find_event_by_source(SOURCE, prep_token)
+            if existing_prep and not existing_prep.deleted_at and draft["written"].get(prep_token) != existing_prep.id:
+                # A previously published prep block belongs to its original meals.
+                # New meals must not claim portions that were never scheduled.
+                pending = [{**row, "prep": False} for row in pending]
+            dependents, prep_counts = cooking_allocation(pending)
+            by_key = {row["key"]: row for row in pending}
+            servings = opts["portions"]
             portions = Counter(row["recipe"]["id"] for row in pending)
             detail = {}
             groceries = []
@@ -221,21 +260,27 @@ class MealPlanner:
                         detail[recipe_id] = await self.recipes.get(recipe_id)
                 groceries = grocery_items(detail, portions, opts["portions"])
 
-            prep_token = f"{calendar.id}|{opts['start']}|prep"
-            references = {
-                f"{calendar.id}|{row['key']}": {
-                    "mode": "serve" if opts["prep_date"] else "cook",
-                    "dishes": [{"recipe_id": row["recipe"]["id"], "portions": opts["portions"]}],
+            def planned_meal(row):
+                source_key = row.get("leftover_of")
+                prepared = bool(row["prep"] or source_key)
+                amount = servings if prepared else servings * (1 + len(dependents[row["key"]]))
+                guide = {
+                    "mode": "serve" if prepared else "cook",
+                    "dishes": [{"recipe_id": row["recipe"]["id"], "portions": amount}],
                 }
-                for row in pending
-            }
-            existing_prep = store.find_event_by_source(SOURCE, prep_token)
-            if opts["prep_date"] and pending and (not existing_prep or existing_prep.deleted_at):
+                if source_key:
+                    source = by_key[source_key]
+                    day = date.fromisoformat(source["date"])
+                    guide["from_meal"] = f"{day:%a %d %b} {source['kind']}"
+                return guide
+
+            references = {f"{calendar.id}|{row['key']}": planned_meal(row) for row in pending}
+            if prep_counts and (not existing_prep or existing_prep.deleted_at):
                 references[prep_token] = {
                     "mode": "prep",
                     "dishes": [
-                        {"recipe_id": rid, "portions": count * opts["portions"]}
-                        for rid, count in portions.items()
+                        {"recipe_id": rid, "portions": count * servings}
+                        for rid, count in prep_counts.items()
                     ],
                 }
             if references:
@@ -275,35 +320,41 @@ class MealPlanner:
                 )
                 draft["written"][token] = event.id
 
-            if opts["prep_date"] and pending:
+            if prep_counts:
                 dishes = {row["recipe"]["id"]: row["recipe"] for row in pending}
                 lines = [
-                    f"{portions[rid] * opts['portions']} servings · {recipe['name']}\n{_recipe_link(recipe)}".strip()
-                    for rid, recipe in dishes.items()
+                    f"{count * servings} servings · {dishes[rid]['name']}\n{_recipe_link(dishes[rid])}".strip()
+                    for rid, count in prep_counts.items()
                 ]
                 await add_event(
-                    prep_token, "Meal prep for the week",
-                    opts["prep_date"], opts["prep_time"], opts["prep_minutes"],
-                    "\n\n".join(lines) + "\n\nPortion the meals and freeze suitable dishes for later in the week. "
-                    "Check the storage guidance for each recipe.",
+                    prep_token, "Meal prep for the week", opts["prep_date"],
+                    opts["prep_time"], opts["prep_minutes"],
+                    "\n\n".join(lines) + "\n\nPortion the meals for their planned dates. Check storage guidance for each recipe.",
                 )
 
             for row in pending:
                 recipe = row["recipe"]
                 kind = row["kind"]
-                cook = not opts["prep_date"]
+                token = f"{calendar.id}|{row['key']}"
+                guide = references[token]
+                cook = guide["mode"] == "cook"
                 title = f"{kind.title()} · {recipe['name']}"
-                note = (
-                    f"Cook and serve {opts['portions']} portions." if cook else
-                    f"{opts['portions']} portions from meal prep on {opts['prep_date']:%a %d %b}."
-                )
+                if guide.get("from_meal"):
+                    note = f"Serve {servings} leftover portions set aside from {guide['from_meal']}."
+                elif row["prep"]:
+                    note = f"{servings} portions from meal prep on {opts['prep_date']:%a %d %b}."
+                else:
+                    note = f"Cook {guide['dishes'][0]['portions']} portions and serve {servings}."
+                if dependents[row["key"]]:
+                    dates = ", ".join(
+                        f"{date.fromisoformat(dependent['date']):%a %d %b} {dependent['kind']}"
+                        for dependent in dependents[row["key"]]
+                    )
+                    note += f" Set aside {len(dependents[row['key']]) * servings} portions for {dates}."
                 if _recipe_link(recipe):
                     note += f"\n\nOriginal recipe: {_recipe_link(recipe)}"
                 minutes = min(240, max(30, round(recipe.get("minutes") or 30))) if cook else 30
-                await add_event(
-                    f"{calendar.id}|{row['key']}", title, date.fromisoformat(row["date"]),
-                    opts[f"{kind}_time"], minutes, note,
-                )
+                await add_event(token, title, date.fromisoformat(row["date"]), opts[f"{kind}_time"], minutes, note)
 
             added = existing_items = 0
             if shopping:

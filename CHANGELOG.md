@@ -2,6 +2,14 @@
 
 All notable changes to Calee are documented here.
 
+## 2026.12.6
+
+### Added
+
+- Swap individual draft meals. Keep favourites in place when regenerating the rest of the week.
+- Plan distinct dinners when enough dishes match. Optional leftover lunches point back to a specific dinner and count the portions to reserve.
+- Sunday prep focuses on a couple of early meals. Recipe changes recalculate the planned cooking portions and groceries before publishing.
+
 ## 2026.12.5
 
 ### Added

@@ -126,7 +126,7 @@ def _matches_goal(recipe: dict[str, Any], goal: str) -> bool:
 
 
 def _top_suggestions(
-    recipes: list[dict[str, Any]], produce: SeasonalProduce | None = None,
+    recipes: list[dict[str, Any]], produce: SeasonalProduce | None = None, limit: int = SUGGESTION_LIMIT,
 ) -> list[dict[str, Any]]:
     """Prioritise meals and spread the picks across different cuisines."""
     if produce:
@@ -156,7 +156,7 @@ def _top_suggestions(
             recipe["category"] not in ("dinner", "lunch"),
             not recipe["seasonal_matches"],
         ))
-    return picks[:SUGGESTION_LIMIT]
+    return picks[:limit]
 
 
 class RecipeLibrary:
@@ -240,7 +240,7 @@ class RecipeLibrary:
 
     async def search(
         self, query: str, *, cuisine: str = "", goal: str = "", complexity: str = "", suggestions: bool = False,
-        produce: SeasonalProduce | None = None,
+        produce: SeasonalProduce | None = None, suggestion_limit: int = SUGGESTION_LIMIT,
     ) -> list[dict[str, Any]]:
         """Search the catalogue or choose a short set of dishes matching the preferences."""
         query = query.strip()
@@ -260,7 +260,7 @@ class RecipeLibrary:
                 if _matches_goal(recipe, goal)
             }
             matches = await self._filter_complexity(list(results.values()), complexity, suggestions)
-            return _top_suggestions(matches, produce) if suggestions else matches[:12]
+            return _top_suggestions(matches, produce, suggestion_limit) if suggestions else matches[:12]
 
         params = {"limit": ("50" if produce else "24") if suggestions else "12"}
         if query:
@@ -281,7 +281,7 @@ class RecipeLibrary:
             params["category"] = "dinner"
         results, _ = await self._search_page(params)
         results = await self._filter_complexity(results, complexity, suggestions)
-        return _top_suggestions(results, produce) if suggestions else results
+        return _top_suggestions(results, produce, suggestion_limit) if suggestions else results
 
     async def _filter_complexity(self, results: list[dict], complexity: str, suggestions: bool) -> list[dict]:
         if not complexity:

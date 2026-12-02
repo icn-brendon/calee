@@ -17,6 +17,8 @@ from ..recipes import RECIPE_CUISINES, RECIPE_GOALS
 from .helpers import _get_api, _get_store, _seasonal_produce
 
 CLOCK = vol.All(vol.Match(r"^(?:[01][0-9]|2[0-3]):[0-5][0-9]\Z"), time.fromisoformat)
+DRAFT_ID = vol.Match(r"^[a-f0-9]{32}\Z")
+RECIPE_ID = vol.Match(r"^[a-zA-Z0-9][a-zA-Z0-9:_-]{0,120}\Z")
 PLAN_KEY = vol.Match(r"^\d{4}-\d{2}-\d{2}:(?:lunch|dinner)\Z")
 
 
@@ -41,6 +43,9 @@ def _planner(hass: HomeAssistant) -> MealPlanner:
     vol.Optional("cuisine", default=""): vol.In(("", *RECIPE_CUISINES)),
     vol.Optional("complexity", default=""): vol.In(("", *COMPLEXITIES)),
     vol.Optional("goal", default=""): vol.In(("", *RECIPE_GOALS)),
+    vol.Optional("leftovers", default=True): bool,
+    vol.Optional("previous_id"): DRAFT_ID,
+    vol.Optional("locked_keys", default=list): vol.All([PLAN_KEY], vol.Length(max=14)),
     vol.Optional("variation", default=0): vol.All(int, vol.Range(min=0)),
 })
 @websocket_api.async_response
@@ -92,7 +97,7 @@ async def week(hass: HomeAssistant, connection, msg) -> None:
 
 @websocket_api.websocket_command({
     vol.Required("type"): "calee/meal_plan/publish",
-    vol.Required("draft_id"): vol.Match(r"^[a-f0-9]{32}\Z"),
+    vol.Required("draft_id"): DRAFT_ID,
     vol.Required("calendar_id"): str,
     vol.Optional("shopping_id"): str,
     vol.Required("keys"): vol.All([PLAN_KEY], vol.Length(min=1, max=14)),
@@ -150,4 +155,19 @@ async def cooking_guide(hass: HomeAssistant, connection, msg) -> None:
         connection.send_error(msg["id"], "meal_guide_failed", str(error))
 
 
-COMMANDS = (draft, week, publish, cooking_guide)
+@websocket_api.websocket_command({
+    vol.Required("type"): "calee/meal_plan/swap",
+    vol.Required("draft_id"): DRAFT_ID,
+    vol.Required("key"): PLAN_KEY,
+    vol.Optional("recipe_id"): RECIPE_ID,
+})
+@websocket_api.async_response
+async def swap(hass: HomeAssistant, connection, msg) -> None:
+    try:
+        result = await _planner(hass).swap(connection.user.id, msg["draft_id"], msg["key"], msg.get("recipe_id"))
+        connection.send_result(msg["id"], result)
+    except HomeAssistantError as error:
+        connection.send_error(msg["id"], "meal_plan_swap_failed", str(error))
+
+
+COMMANDS = (draft, week, publish, cooking_guide, swap)

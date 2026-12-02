@@ -7,7 +7,7 @@ import type { Recipe } from "../store/recipes.js";
 import type { HomeAssistant, PlannerEvent } from "../store/types.js";
 
 type Dish = { recipe: Recipe; portions: number | null };
-type CookingGuide = { mode: "cook" | "serve" | "prep"; dishes: Dish[] };
+type CookingGuide = { mode: "cook" | "serve" | "prep"; dishes: Dish[]; from_meal?: string };
 
 @customElement("calee-cooking-dialog")
 export class CaleeCookingDialog extends LitElement {
@@ -110,7 +110,7 @@ export class CaleeCookingDialog extends LitElement {
     return [...new Set(event.note.match(/https:\/\/[^\s]+/g) ?? [])];
   }
 
-  private _renderDish(dish: Dish, mode: CookingGuide["mode"]) {
+  private _renderDish(dish: Dish, guide: CookingGuide) {
     const { recipe, portions } = dish;
     const { photo, attribution } = recipe;
     const method = html`<calee-recipe-method .recipe=${recipe} .portions=${portions ?? undefined} showIngredients></calee-recipe-method>`;
@@ -125,8 +125,8 @@ export class CaleeCookingDialog extends LitElement {
           @error=${(event: Event) => { (event.currentTarget as HTMLImageElement).closest("figure")?.setAttribute("hidden", ""); }} />
         <figcaption class="meta">${[photo.illustration ? "AI illustration" : "Source photo", photo.credit, photo.license].filter(Boolean).join(" · ")}</figcaption>
       </figure>` : nothing}
-      ${mode === "serve" ? html`
-        <p>Use the portions set aside at the cook-up.</p>
+      ${guide.mode === "serve" ? html`
+        <p>${guide.from_meal ? `Use the portions set aside from ${guide.from_meal}.` : "Use the portions set aside at the cook-up."}</p>
         <details><summary>Original recipe and ingredients</summary>${method}</details>
       ` : method}
       <p class="source">${attribution.credit}${attribution.translated ? " · Machine translated" : ""}</p>
@@ -165,7 +165,7 @@ export class CaleeCookingDialog extends LitElement {
                 `)}
               </div>
             ` : nothing}
-            ${dish && guide ? keyed(dish.recipe.id, this._renderDish(dish, guide.mode)) : nothing}
+            ${dish && guide ? keyed(dish.recipe.id, this._renderDish(dish, guide)) : nothing}
             ${!dish && (guide || this._error) ? html`
               ${!this._error ? html`<p>No cooking method is linked to this event.</p>` : nothing}
               ${this._sourceLinks(event).map((url, index) => html`
