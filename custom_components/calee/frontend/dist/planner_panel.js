@@ -14440,6 +14440,53 @@ let CaleeHomePage = class extends i$3 {
   _toggleTimeline() {
     this.timelineExpanded = !this.timelineExpanded;
   }
+  _completeTask(task) {
+    this.dispatchEvent(new CustomEvent("task-complete", {
+      detail: { taskId: task.id },
+      bubbles: true,
+      composed: true
+    }));
+  }
+  _renderTonight() {
+    const timeZone = this.hass?.config?.time_zone;
+    const todayFormat = new Intl.DateTimeFormat(void 0, { timeZone, year: "numeric", month: "numeric", day: "numeric" });
+    const clock = new Intl.DateTimeFormat(void 0, { timeZone, hour: "numeric", minute: "2-digit" });
+    const today = todayFormat.format(/* @__PURE__ */ new Date());
+    const dinners = this.events.filter((event) => event.source === "calee_meal_plan" && event.external_id?.endsWith(":dinner") && !event.deleted_at && (!this.enabledCalendarIds.size || this.enabledCalendarIds.has(event.calendar_id)) && todayFormat.format(new Date(event.start)) === today).sort((a2, b2) => Date.parse(a2.start) - Date.parse(b2.start) || a2.title.localeCompare(b2.title));
+    const task = this._dueTasks[0];
+    if (!dinners.length && !task) return A;
+    return b`
+      <section class="tonight" aria-labelledby="tonight-title">
+        <h2 id="tonight-title">Tonight</h2>
+        ${dinners.map((event) => {
+      const firstLine = event.note.split("\n", 1)[0];
+      const served = /^Serve .*leftover portions set aside from |^\d+ portions from meal prep on /u.test(firstLine);
+      return b`
+            <div class="tonight-row">
+              <div class="tonight-copy">
+                <strong>${event.title.replace(/^Dinner · /u, "")}</strong>
+                <div class="tonight-sub">${event.all_day ? "Dinner" : clock.format(new Date(event.start))}${served ? ` · ${firstLine}` : ""}</div>
+              </div>
+              <button class="done-button tonight-action" @click=${() => this.dispatchEvent(new CustomEvent("start-cooking", {
+        detail: { event },
+        bubbles: true,
+        composed: true
+      }))}>${served ? "Open serving guide" : "Start cooking"}</button>
+            </div>
+          `;
+    })}
+        ${task ? b`
+          <div class="tonight-row ${dinners.length ? "tonight-task" : ""}">
+            <div class="tonight-copy">
+              <div class="tonight-sub">Up next</div>
+              <strong>${task.title}</strong>
+            </div>
+            <button class="done-button" aria-label=${`Mark ${task.title} done`} @click=${() => this._completeTask(task)}>Done</button>
+          </div>
+        ` : A}
+      </section>
+    `;
+  }
   render() {
     const shopping = this._shoppingSummary;
     const weather = this._weatherSurface;
@@ -14453,6 +14500,7 @@ let CaleeHomePage = class extends i$3 {
             <div class="hero-top">
               <div class="hero-kicker">Home</div>
               <h1 class="hero-title">${formatShortDate(this.currentDate)}</h1>
+              ${this._renderTonight()}
               ${this.showPresence ? b`
                 <calee-presence-card .states=${this.hass?.states ?? {}} .hiddenPeople=${this.hiddenPeople}></calee-presence-card>
               ` : A}
@@ -14596,11 +14644,8 @@ let CaleeHomePage = class extends i$3 {
                                 <div class="task-sub">${listName}${task.due ? b` · ${task.due.slice(0, 10) === todayISO$2() ? "Today" : formatShortDate(task.due)}` : A}</div>
                               </div>
                             </button>
-                            <button class="done-button" aria-label=${`Mark ${task.title} done`} @click=${() => this.dispatchEvent(new CustomEvent("task-complete", {
-          detail: { taskId: task.id },
-          bubbles: true,
-          composed: true
-        }))}>Done</button>
+                            <button class="done-button" aria-label=${`Mark ${task.title} done`}
+                              @click=${() => this._completeTask(task)}>Done</button>
                           </div>
                         `;
       }
@@ -15126,6 +15171,26 @@ CaleeHomePage.styles = [iconMotionStyles, i$6`
       cursor: pointer;
       color: var(--primary-text-color, #212121);
       background: var(--card-background-color, #fff);
+    }
+
+    .tonight {
+      display: grid;
+      gap: 8px;
+      border: 1px solid var(--divider-color, #ddd);
+      border-radius: 14px;
+      padding: 12px;
+      background: var(--card-background-color, #fff);
+    }
+    .tonight h2 { margin: 0; font-size: 1.1rem; }
+    .tonight-row { display: flex; flex-wrap: wrap; align-items: center; gap: 8px 12px; }
+    .tonight-copy { flex: 1 1 180px; min-width: 0; overflow-wrap: anywhere; }
+    .tonight-sub { color: var(--secondary-text-color, #555); font-size: 0.875rem; }
+    .tonight-task { border-block-start: 1px solid var(--divider-color, #ddd); padding-top: 8px; }
+    .tonight-action {
+      background: var(--primary-color, #6750a4);
+      border-color: transparent;
+      color: var(--text-primary-color, #fff);
+      font-weight: 600;
     }
 
     .section-chip,
@@ -17440,6 +17505,8 @@ let CaleeMealPlanPage = class extends i$3 {
     this._savedError = "";
     this._selected = /* @__PURE__ */ new Set();
     this._locked = /* @__PURE__ */ new Set();
+    this._pantry = /* @__PURE__ */ new Set();
+    this._topUps = /* @__PURE__ */ new Set();
     this._saved = [];
     this._preferences = { cuisine: "", goal: "", complexity: "" };
     this._variation = 0;
@@ -17447,9 +17514,11 @@ let CaleeMealPlanPage = class extends i$3 {
   }
   updated(changed) {
     if (changed.has("calendars") && !this.calendars.some((item) => item.id === this._calendarId)) {
+      this._clearShoppingReview();
       this._calendarId = this.calendars.find((item) => item.id === "family_shared")?.id ?? this.calendars[0]?.id ?? "";
     }
     if (changed.has("lists") && !this.lists.some((item) => item.id === this._shoppingId && item.list_type === "shopping")) {
+      this._clearShoppingReview();
       this._shoppingId = this.lists.find((item) => item.list_type === "shopping")?.id ?? "";
     }
     if (changed.has("_start") || changed.has("_calendarId") || changed.has("eventsVersion")) void this._loadSaved();
@@ -17457,7 +17526,13 @@ let CaleeMealPlanPage = class extends i$3 {
   _navigate(view) {
     this.dispatchEvent(new CustomEvent("nav-change", { detail: { view, date: view === "calendar" ? this._start : void 0 }, bubbles: true, composed: true }));
   }
+  _clearShoppingReview() {
+    this._shoppingReview = void 0;
+    this._pantry = /* @__PURE__ */ new Set();
+    this._topUps = /* @__PURE__ */ new Set();
+  }
   _invalidate() {
+    this._clearShoppingReview();
     this._draft = void 0;
     this._locked = /* @__PURE__ */ new Set();
     this._swapMenu = void 0;
@@ -17525,6 +17600,7 @@ let CaleeMealPlanPage = class extends i$3 {
         ...previous ? { previous_id: previous.id, locked_keys: [...this._locked] } : {}
       });
       this._draft = draft;
+      this._clearShoppingReview();
       if (!previous) this._selected = new Set(draft.rows.map((row) => row.key));
       await this.updateComplete;
       this.renderRoot.querySelector("#meal-review")?.focus();
@@ -17534,8 +17610,34 @@ let CaleeMealPlanPage = class extends i$3 {
       this._busy = false;
     }
   }
+  async _reviewShopping() {
+    if (this._busy || !this._draft || !this._selected.size || !this._calendarId || !this._shoppingId) return;
+    this._busy = true;
+    this._error = "";
+    this._clearShoppingReview();
+    try {
+      this._shoppingReview = await this.hass.callWS({
+        type: "calee/meal_plan/shopping_review",
+        draft_id: this._draft.id,
+        keys: [...this._selected],
+        calendar_id: this._calendarId,
+        shopping_id: this._shoppingId
+      });
+      await this.updateComplete;
+      this.renderRoot.querySelector("#grocery-review")?.focus();
+    } catch (error) {
+      this._error = errorMessage(error);
+    } finally {
+      this._busy = false;
+    }
+  }
   async _publish() {
     if (this._busy || !this._draft || !this._selected.size || !this._calendarId) return;
+    const withShopping = this._groceries && this._shoppingId;
+    if (withShopping && !this._shoppingReview) {
+      await this._reviewShopping();
+      return;
+    }
     this._busy = true;
     this._error = "";
     try {
@@ -17544,11 +17646,17 @@ let CaleeMealPlanPage = class extends i$3 {
         draft_id: this._draft.id,
         keys: [...this._selected],
         calendar_id: this._calendarId,
-        ...this._groceries && this._shoppingId ? { shopping_id: this._shoppingId } : {}
+        ...withShopping && this._shoppingReview ? {
+          shopping_id: this._shoppingId,
+          review_id: this._shoppingReview.id,
+          pantry_keys: [...this._pantry],
+          top_up_keys: [...this._topUps]
+        } : {}
       });
       await this._loadSaved();
     } catch (error) {
       this._error = errorMessage(error);
+      if (this._error === "The plan changed. Review shopping again.") this._clearShoppingReview();
     } finally {
       this._busy = false;
     }
@@ -17558,6 +17666,7 @@ let CaleeMealPlanPage = class extends i$3 {
     if (checked) next.add(key);
     else next.delete(key);
     this._selected = next;
+    this._clearShoppingReview();
   }
   _toggleLock(key) {
     const next = new Set(this._locked);
@@ -17583,6 +17692,7 @@ let CaleeMealPlanPage = class extends i$3 {
       });
       if ("rows" in result) {
         this._draft = result;
+        this._clearShoppingReview();
         this._swapMenu = void 0;
       } else {
         this._swapMenu = { key, choices: result.choices };
@@ -17597,6 +17707,52 @@ let CaleeMealPlanPage = class extends i$3 {
   _friendlyDate(date) {
     const [day] = date.split("T");
     return new Intl.DateTimeFormat(void 0, { weekday: "short", month: "short", day: "numeric" }).format(/* @__PURE__ */ new Date(day + "T12:00:00"));
+  }
+  _chooseGrocery(item, choice, checked) {
+    const pantry = new Set(this._pantry);
+    const topUps = new Set(this._topUps);
+    const selected = choice === "pantry" ? pantry : topUps;
+    if (checked) {
+      pantry.delete(item.key);
+      topUps.delete(item.key);
+      selected.add(item.key);
+    } else {
+      selected.delete(item.key);
+    }
+    this._pantry = pantry;
+    this._topUps = topUps;
+  }
+  _renderShoppingReview(review) {
+    return b`
+      <section class="grocery-review" aria-labelledby="grocery-review">
+        <h3 id="grocery-review" tabindex="-1">Review shopping</h3>
+        ${review.items.length ? b`
+          <ul class="grocery-list">
+            ${review.items.map((item) => b`
+              <li class="grocery-item">
+                <div class="grocery-copy">
+                  <strong>${item.title}</strong>
+                  <small>${item.note ? item.note.slice(3) : `${item.quantity} ${item.unit}`.trim()}</small>
+                  ${item.existing_quantity !== void 0 ? b`<small>On list · ${item.existing_quantity} ${item.existing_unit}</small>` : A}
+                  ${item.status === "check" ? b`<small>Check the amount on your list</small>` : A}
+                </div>
+                ${item.status !== "covered" ? b`
+                  <label class="toggle"><input type="checkbox" aria-label=${`Already have ${item.title}`}
+                    .checked=${this._pantry.has(item.key)}
+                    @change=${(event) => this._chooseGrocery(item, "pantry", event.target.checked)} /> Already have</label>
+                ` : A}
+                ${item.status === "top_up" ? b`
+                  <label class="toggle"><input type="checkbox" aria-label=${`Add the missing ${item.title}`}
+                    .checked=${this._topUps.has(item.key)}
+                    @change=${(event) => this._chooseGrocery(item, "top-up", event.target.checked)} />
+                    Add missing ${item.add_quantity} ${item.existing_unit}</label>
+                ` : A}
+              </li>
+            `)}
+          </ul>
+        ` : b`<p class="muted">No ingredients to add for the selected meals.</p>`}
+      </section>
+    `;
   }
   _renderReview(draft) {
     const dates = [...new Set(draft.rows.map((row) => row.date))];
@@ -17673,6 +17829,7 @@ let CaleeMealPlanPage = class extends i$3 {
             <label>Calendar
               <select .value=${this._calendarId} @change=${(e2) => {
       this._calendarId = e2.target.value;
+      this._clearShoppingReview();
     }}>
                 <option value="">Choose a calendar</option>
                 ${this.calendars.map((item) => b`<option value=${item.id} ?selected=${this._calendarId === item.id}>${item.name}</option>`)}
@@ -17682,6 +17839,7 @@ let CaleeMealPlanPage = class extends i$3 {
               <label>Shopping list
                 <select .value=${this._shoppingId} @change=${(e2) => {
       this._shoppingId = e2.target.value;
+      this._clearShoppingReview();
     }}>
                   ${shoppingLists.map((item) => b`<option value=${item.id} ?selected=${this._shoppingId === item.id}>${item.name}</option>`)}
                 </select>
@@ -17690,14 +17848,16 @@ let CaleeMealPlanPage = class extends i$3 {
           ${shoppingLists.length ? b`<label class="toggle"><input type="checkbox" .checked=${this._groceries}
             @change=${(e2) => {
       this._groceries = e2.target.checked;
+      this._clearShoppingReview();
     }} /> Add ingredients to shopping</label>` : A}
+          ${this._shoppingReview && !this._receipt ? this._renderShoppingReview(this._shoppingReview) : A}
           <div class="actions">
             ${!this._receipt ? b`
               <button ?disabled=${this._locked.size === draft.rows.length} @click=${() => this._generate(void 0, true)}>
                 ${this._locked.size ? `Regenerate unlocked meals · ${this._locked.size} kept` : "Try different suggestions"}
               </button>
               <button class="primary" ?disabled=${!this._selected.size || !this._calendarId} @click=${this._publish}>
-                ${this._busy ? "Working…" : this._groceries && this._shoppingId ? "Add to calendar and shopping" : "Add to calendar"}
+                ${this._busy ? "Working…" : this._groceries && this._shoppingId ? this._shoppingReview ? "Add to calendar and shopping" : "Review shopping" : "Add to calendar"}
               </button>` : A}
           </div>
         </fieldset>
@@ -17706,7 +17866,10 @@ let CaleeMealPlanPage = class extends i$3 {
           <div role="status">
             <p>${this._receipt.meals_added} meals added${this._receipt.prep_added ? " · Prep block added" : ""}${this._receipt.meals_kept ? ` · ${this._receipt.meals_kept} existing meals kept` : ""}</p>
             ${this._groceries && this._shoppingId ? b`
-              <p>${this._receipt.groceries_added} groceries added · ${this._receipt.groceries_already_on_list} already on the list</p>
+              <p>${this._receipt.groceries_added} groceries added · ${this._receipt.groceries_already_on_list} already on the list
+                ${this._receipt.groceries_topped_up ? ` · ${this._receipt.groceries_topped_up} topped up` : ""}
+                ${this._receipt.groceries_skipped ? ` · ${this._receipt.groceries_skipped} already in your pantry` : ""}</p>
+              ${this._receipt.groceries_changed ? b`<p>Check ${this._receipt.groceries_changed} shopping items that changed during review.</p>` : A}
             ` : A}
           </div>
           <div class="actions">
@@ -17859,6 +18022,12 @@ CaleeMealPlanPage.styles = i$6`
     .error { color: var(--error-color, #b42332); margin: 8px 0; }
     .saved { margin: 8px 0 0; padding-inline-start: 20px; }
     .saved li { margin: 5px 0; }
+    .grocery-review { margin: 16px 0; padding: clamp(12px, 2vw, 20px); border: 1px solid var(--line); border-radius: 12px; }
+    .grocery-list { list-style: none; padding: 0; margin: 0; }
+    .grocery-item { display: flex; flex-wrap: wrap; align-items: center; gap: 0 16px; padding: 6px 0; border-block-start: 1px solid var(--line); }
+    .grocery-copy { flex: 1 1 180px; min-width: 0; overflow-wrap: anywhere; }
+    .grocery-copy small { display: block; color: var(--muted); }
+    .grocery-item .toggle { min-height: 44px; align-items: center; }
   `;
 __decorateClass$4([
   n2({ attribute: false })
@@ -17938,6 +18107,15 @@ __decorateClass$4([
 __decorateClass$4([
   r()
 ], CaleeMealPlanPage.prototype, "_receipt", 2);
+__decorateClass$4([
+  r()
+], CaleeMealPlanPage.prototype, "_shoppingReview", 2);
+__decorateClass$4([
+  r()
+], CaleeMealPlanPage.prototype, "_pantry", 2);
+__decorateClass$4([
+  r()
+], CaleeMealPlanPage.prototype, "_topUps", 2);
 __decorateClass$4([
   r()
 ], CaleeMealPlanPage.prototype, "_saved", 2);
@@ -19624,6 +19802,9 @@ let CaleePanel = class extends i$3 {
 
         <div class="main"
           @event-click=${this._onEventClick}
+          @start-cooking=${(e2) => {
+      this._cookingEvent = e2.detail.event;
+    }}
           @cell-click=${this._onCellClick}
           @task-click=${this._onTaskClick}
           @task-complete=${this._onTaskComplete}

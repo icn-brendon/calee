@@ -16,12 +16,27 @@ type Meal = {
 type Draft = { id: string; rows: Meal[] };
 type SwapChoice = { id: string; title: string; minutes?: number; complexity?: Recipe["complexity"]; photo?: Recipe["photo"] };
 type SwapMenu = { key: string; choices: SwapChoice[] };
+type ShoppingItem = {
+  key: string;
+  title: string;
+  quantity: number;
+  unit: string;
+  note: string;
+  status: "new" | "covered" | "check" | "top_up";
+  existing_quantity?: number;
+  existing_unit?: string;
+  add_quantity?: number;
+};
+type ShoppingReview = { id: string; items: ShoppingItem[] };
 type Receipt = {
   meals_added: number;
   meals_kept: number;
   prep_added: boolean;
   groceries_added: number;
   groceries_already_on_list: number;
+  groceries_topped_up?: number;
+  groceries_skipped?: number;
+  groceries_changed?: number;
 };
 
 function dateKey(date: Date): string {
@@ -73,6 +88,9 @@ export class CaleeMealPlanPage extends LitElement {
   @state() private _locked = new Set<string>();
   @state() private _swapMenu?: SwapMenu;
   @state() private _receipt?: Receipt;
+  @state() private _shoppingReview?: ShoppingReview;
+  @state() private _pantry = new Set<string>();
+  @state() private _topUps = new Set<string>();
   @state() private _saved: PlannerEvent[] = [];
   private _preferences: RecipePreferences = { cuisine: "", goal: "", complexity: "" };
   private _variation = 0;
@@ -127,13 +145,21 @@ export class CaleeMealPlanPage extends LitElement {
     .error { color: var(--error-color, #b42332); margin: 8px 0; }
     .saved { margin: 8px 0 0; padding-inline-start: 20px; }
     .saved li { margin: 5px 0; }
+    .grocery-review { margin: 16px 0; padding: clamp(12px, 2vw, 20px); border: 1px solid var(--line); border-radius: 12px; }
+    .grocery-list { list-style: none; padding: 0; margin: 0; }
+    .grocery-item { display: flex; flex-wrap: wrap; align-items: center; gap: 0 16px; padding: 6px 0; border-block-start: 1px solid var(--line); }
+    .grocery-copy { flex: 1 1 180px; min-width: 0; overflow-wrap: anywhere; }
+    .grocery-copy small { display: block; color: var(--muted); }
+    .grocery-item .toggle { min-height: 44px; align-items: center; }
   `;
 
   protected updated(changed: PropertyValues): void {
     if (changed.has("calendars") && !this.calendars.some(item => item.id === this._calendarId)) {
+      this._clearShoppingReview();
       this._calendarId = this.calendars.find(item => item.id === "family_shared")?.id ?? this.calendars[0]?.id ?? "";
     }
     if (changed.has("lists") && !this.lists.some(item => item.id === this._shoppingId && item.list_type === "shopping")) {
+      this._clearShoppingReview();
       this._shoppingId = this.lists.find(item => item.list_type === "shopping")?.id ?? "";
     }
     if (changed.has("_start") || changed.has("_calendarId") || changed.has("eventsVersion")) void this._loadSaved();
@@ -143,7 +169,14 @@ export class CaleeMealPlanPage extends LitElement {
     this.dispatchEvent(new CustomEvent("nav-change", { detail: { view, date: view === "calendar" ? this._start : undefined }, bubbles: true, composed: true }));
   }
 
+  private _clearShoppingReview(): void {
+    this._shoppingReview = undefined;
+    this._pantry = new Set();
+    this._topUps = new Set();
+  }
+
   private _invalidate(): void {
+    this._clearShoppingReview();
     this._draft = undefined;
     this._locked = new Set();
     this._swapMenu = undefined;
@@ -204,6 +237,7 @@ export class CaleeMealPlanPage extends LitElement {
         ...(previous ? { previous_id: previous.id, locked_keys: [...this._locked] } : {}),
       });
       this._draft = draft;
+      this._clearShoppingReview();
       if (!previous) this._selected = new Set(draft.rows.map(row => row.key));
       await this.updateComplete;
       this.renderRoot.querySelector<HTMLElement>("#meal-review")?.focus();
@@ -214,18 +248,47 @@ export class CaleeMealPlanPage extends LitElement {
     }
   }
 
+  private async _reviewShopping(): Promise<void> {
+    if (this._busy || !this._draft || !this._selected.size || !this._calendarId || !this._shoppingId) return;
+    this._busy = true;
+    this._error = "";
+    this._clearShoppingReview();
+    try {
+      this._shoppingReview = await this.hass.callWS<ShoppingReview>({
+        type: "calee/meal_plan/shopping_review", draft_id: this._draft.id, keys: [...this._selected],
+        calendar_id: this._calendarId, shopping_id: this._shoppingId,
+      });
+      await this.updateComplete;
+      this.renderRoot.querySelector<HTMLElement>("#grocery-review")?.focus();
+    } catch (error) {
+      this._error = errorMessage(error);
+    } finally {
+      this._busy = false;
+    }
+  }
+
   private async _publish(): Promise<void> {
     if (this._busy || !this._draft || !this._selected.size || !this._calendarId) return;
+    const withShopping = this._groceries && this._shoppingId;
+    if (withShopping && !this._shoppingReview) {
+      await this._reviewShopping();
+      return;
+    }
     this._busy = true;
     this._error = "";
     try {
       this._receipt = await this.hass.callWS<Receipt>({
         type: "calee/meal_plan/publish", draft_id: this._draft.id, keys: [...this._selected],
-        calendar_id: this._calendarId, ...(this._groceries && this._shoppingId ? { shopping_id: this._shoppingId } : {}),
+        calendar_id: this._calendarId,
+        ...(withShopping && this._shoppingReview ? {
+          shopping_id: this._shoppingId, review_id: this._shoppingReview.id,
+          pantry_keys: [...this._pantry], top_up_keys: [...this._topUps],
+        } : {}),
       });
       await this._loadSaved();
     } catch (error) {
       this._error = errorMessage(error);
+      if (this._error === "The plan changed. Review shopping again.") this._clearShoppingReview();
     } finally {
       this._busy = false;
     }
@@ -236,6 +299,7 @@ export class CaleeMealPlanPage extends LitElement {
     if (checked) next.add(key);
     else next.delete(key);
     this._selected = next;
+    this._clearShoppingReview();
   }
 
   private _toggleLock(key: string): void {
@@ -261,6 +325,7 @@ export class CaleeMealPlanPage extends LitElement {
       });
       if ("rows" in result) {
         this._draft = result;
+        this._clearShoppingReview();
         this._swapMenu = undefined;
       } else {
         this._swapMenu = { key, choices: result.choices };
@@ -276,6 +341,54 @@ export class CaleeMealPlanPage extends LitElement {
   private _friendlyDate(date: string): string {
     const [day] = date.split("T");
     return new Intl.DateTimeFormat(undefined, { weekday: "short", month: "short", day: "numeric" }).format(new Date(day + "T12:00:00"));
+  }
+
+  private _chooseGrocery(item: ShoppingItem, choice: "pantry" | "top-up", checked: boolean): void {
+    const pantry = new Set(this._pantry);
+    const topUps = new Set(this._topUps);
+    const selected = choice === "pantry" ? pantry : topUps;
+    if (checked) {
+      pantry.delete(item.key);
+      topUps.delete(item.key);
+      selected.add(item.key);
+    } else {
+      selected.delete(item.key);
+    }
+    this._pantry = pantry;
+    this._topUps = topUps;
+  }
+
+  private _renderShoppingReview(review: ShoppingReview) {
+    return html`
+      <section class="grocery-review" aria-labelledby="grocery-review">
+        <h3 id="grocery-review" tabindex="-1">Review shopping</h3>
+        ${review.items.length ? html`
+          <ul class="grocery-list">
+            ${review.items.map(item => html`
+              <li class="grocery-item">
+                <div class="grocery-copy">
+                  <strong>${item.title}</strong>
+                  <small>${item.note ? item.note.slice(3) : `${item.quantity} ${item.unit}`.trim()}</small>
+                  ${item.existing_quantity !== undefined ? html`<small>On list · ${item.existing_quantity} ${item.existing_unit}</small>` : nothing}
+                  ${item.status === "check" ? html`<small>Check the amount on your list</small>` : nothing}
+                </div>
+                ${item.status !== "covered" ? html`
+                  <label class="toggle"><input type="checkbox" aria-label=${`Already have ${item.title}`}
+                    .checked=${this._pantry.has(item.key)}
+                    @change=${(event: Event) => this._chooseGrocery(item, "pantry", (event.target as HTMLInputElement).checked)} /> Already have</label>
+                ` : nothing}
+                ${item.status === "top_up" ? html`
+                  <label class="toggle"><input type="checkbox" aria-label=${`Add the missing ${item.title}`}
+                    .checked=${this._topUps.has(item.key)}
+                    @change=${(event: Event) => this._chooseGrocery(item, "top-up", (event.target as HTMLInputElement).checked)} />
+                    Add missing ${item.add_quantity} ${item.existing_unit}</label>
+                ` : nothing}
+              </li>
+            `)}
+          </ul>
+        ` : html`<p class="muted">No ingredients to add for the selected meals.</p>`}
+      </section>
+    `;
   }
 
   private _renderReview(draft: Draft) {
@@ -353,27 +466,28 @@ export class CaleeMealPlanPage extends LitElement {
           </div>
           <div class="fields targets">
             <label>Calendar
-              <select .value=${this._calendarId} @change=${(e: Event) => { this._calendarId = (e.target as HTMLSelectElement).value; }}>
+              <select .value=${this._calendarId} @change=${(e: Event) => { this._calendarId = (e.target as HTMLSelectElement).value; this._clearShoppingReview(); }}>
                 <option value="">Choose a calendar</option>
                 ${this.calendars.map(item => html`<option value=${item.id} ?selected=${this._calendarId === item.id}>${item.name}</option>`)}
               </select>
             </label>
             ${this._groceries && shoppingLists.length ? html`
               <label>Shopping list
-                <select .value=${this._shoppingId} @change=${(e: Event) => { this._shoppingId = (e.target as HTMLSelectElement).value; }}>
+                <select .value=${this._shoppingId} @change=${(e: Event) => { this._shoppingId = (e.target as HTMLSelectElement).value; this._clearShoppingReview(); }}>
                   ${shoppingLists.map(item => html`<option value=${item.id} ?selected=${this._shoppingId === item.id}>${item.name}</option>`)}
                 </select>
               </label>` : nothing}
           </div>
           ${shoppingLists.length ? html`<label class="toggle"><input type="checkbox" .checked=${this._groceries}
-            @change=${(e: Event) => { this._groceries = (e.target as HTMLInputElement).checked; }} /> Add ingredients to shopping</label>` : nothing}
+            @change=${(e: Event) => { this._groceries = (e.target as HTMLInputElement).checked; this._clearShoppingReview(); }} /> Add ingredients to shopping</label>` : nothing}
+          ${this._shoppingReview && !this._receipt ? this._renderShoppingReview(this._shoppingReview) : nothing}
           <div class="actions">
             ${!this._receipt ? html`
               <button ?disabled=${this._locked.size === draft.rows.length} @click=${() => this._generate(undefined, true)}>
                 ${this._locked.size ? `Regenerate unlocked meals · ${this._locked.size} kept` : "Try different suggestions"}
               </button>
               <button class="primary" ?disabled=${!this._selected.size || !this._calendarId} @click=${this._publish}>
-                ${this._busy ? "Working…" : this._groceries && this._shoppingId ? "Add to calendar and shopping" : "Add to calendar"}
+                ${this._busy ? "Working…" : this._groceries && this._shoppingId ? (this._shoppingReview ? "Add to calendar and shopping" : "Review shopping") : "Add to calendar"}
               </button>` : nothing}
           </div>
         </fieldset>
@@ -382,7 +496,10 @@ export class CaleeMealPlanPage extends LitElement {
           <div role="status">
             <p>${this._receipt.meals_added} meals added${this._receipt.prep_added ? " · Prep block added" : ""}${this._receipt.meals_kept ? ` · ${this._receipt.meals_kept} existing meals kept` : ""}</p>
             ${this._groceries && this._shoppingId ? html`
-              <p>${this._receipt.groceries_added} groceries added · ${this._receipt.groceries_already_on_list} already on the list</p>
+              <p>${this._receipt.groceries_added} groceries added · ${this._receipt.groceries_already_on_list} already on the list
+                ${this._receipt.groceries_topped_up ? ` · ${this._receipt.groceries_topped_up} topped up` : ""}
+                ${this._receipt.groceries_skipped ? ` · ${this._receipt.groceries_skipped} already in your pantry` : ""}</p>
+              ${this._receipt.groceries_changed ? html`<p>Check ${this._receipt.groceries_changed} shopping items that changed during review.</p>` : nothing}
             ` : nothing}
           </div>
           <div class="actions">

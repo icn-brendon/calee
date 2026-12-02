@@ -2,6 +2,13 @@
 
 All notable changes to Calee are documented here.
 
+## 2026.12.7
+
+### Added
+
+- Review ingredients before publishing a week. Skip pantry staples and approve measured top-ups on your existing shopping list.
+- Open tonight's dinner or serving guide from Home and check off the next household task.
+
 ## 2026.12.6
 
 ### Added

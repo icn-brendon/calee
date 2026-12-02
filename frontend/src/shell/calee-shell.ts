@@ -1032,6 +1032,7 @@ export class CaleePanel extends LitElement {
 
         <div class="main"
           @event-click=${this._onEventClick}
+          @start-cooking=${(e: CustomEvent<{ event: PlannerEvent }>) => { this._cookingEvent = e.detail.event; }}
           @cell-click=${this._onCellClick}
           @task-click=${this._onTaskClick}
           @task-complete=${this._onTaskComplete}

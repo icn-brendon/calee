@@ -700,15 +700,18 @@ class PlannerAPI:
         if task is None or task.deleted_at is not None:
             raise HomeAssistantError(f"Task '{task_id}' not found")
 
+        await async_require_write(
+            self._hass, self._store, user_id, "list", task.list_id
+        )
+
+        task = self._store.get_task(task_id)
+        if task is None or task.deleted_at is not None:
+            raise HomeAssistantError(f"Task '{task_id}' not found")
         if task.version != version:
             raise HomeAssistantError(
                 f"Version conflict: expected {version}, current is {task.version}. "
                 "Reload and try again."
             )
-
-        await async_require_write(
-            self._hass, self._store, user_id, "list", task.list_id
-        )
 
         # If moving to a different list, verify it exists.
         if list_id is not None and list_id != task.list_id:
