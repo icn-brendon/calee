@@ -19,6 +19,7 @@ from .helpers import _get_api, _get_store, _seasonal_produce
 CLOCK = vol.All(vol.Match(r"^(?:[01][0-9]|2[0-3]):[0-5][0-9]\Z"), time.fromisoformat)
 DRAFT_ID = vol.Match(r"^[a-f0-9]{32}\Z")
 RECIPE_ID = vol.Match(r"^[a-zA-Z0-9][a-zA-Z0-9:_-]{0,120}\Z")
+SHOPPING_KEYS = vol.All([vol.Match(r"^[0-9]{1,5}\Z")], vol.Length(max=1000))
 PLAN_KEY = vol.Match(r"^\d{4}-\d{2}-\d{2}:(?:lunch|dinner)\Z")
 
 
@@ -95,37 +96,70 @@ async def week(hass: HomeAssistant, connection, msg) -> None:
     connection.send_result(msg["id"], sorted(events, key=lambda event: event["start"]))
 
 
+async def _publish_targets(hass, user, msg):
+    store = _get_store(hass)
+    if store is None:
+        raise HomeAssistantError("Calee isn't ready.")
+    calendar = store.get_calendar(msg["calendar_id"])
+    if not calendar:
+        raise HomeAssistantError("Choose an available Calee calendar.")
+    await async_require_write(hass, store, user, "calendar", calendar.id)
+    shopping = None
+    if msg.get("shopping_id"):
+        shopping = store.get_list(msg["shopping_id"])
+        if not shopping or shopping.list_type != "shopping":
+            raise HomeAssistantError("Choose an available shopping list.")
+        await async_require_write(hass, store, user, "list", shopping.id)
+    return store, calendar, shopping
+
+
+@websocket_api.websocket_command({
+    vol.Required("type"): "calee/meal_plan/shopping_review",
+    vol.Required("draft_id"): DRAFT_ID,
+    vol.Required("calendar_id"): str,
+    vol.Required("shopping_id"): vol.All(str, vol.Length(min=1)),
+    vol.Required("keys"): vol.All([PLAN_KEY], vol.Length(min=1, max=14)),
+})
+@websocket_api.async_response
+async def shopping_review(hass: HomeAssistant, connection, msg) -> None:
+    try:
+        user = connection.user.id
+        store, calendar, shopping = await _publish_targets(hass, user, msg)
+        result = await _planner(hass).shopping_review(
+            store, user, msg["draft_id"], msg["keys"], calendar, shopping,
+        )
+        connection.send_result(msg["id"], result)
+    except HomeAssistantError as error:
+        connection.send_error(msg["id"], "meal_plan_shopping_review_failed", str(error))
+    except OSError:
+        connection.send_error(msg["id"], "meal_plan_shopping_review_failed", "Could not load ingredients. Try again.")
+
+
 @websocket_api.websocket_command({
     vol.Required("type"): "calee/meal_plan/publish",
     vol.Required("draft_id"): DRAFT_ID,
     vol.Required("calendar_id"): str,
     vol.Optional("shopping_id"): str,
     vol.Required("keys"): vol.All([PLAN_KEY], vol.Length(min=1, max=14)),
+    vol.Optional("review_id"): DRAFT_ID,
+    vol.Optional("pantry_keys", default=list): SHOPPING_KEYS,
+    vol.Optional("top_up_keys", default=list): SHOPPING_KEYS,
 })
 @websocket_api.async_response
 async def publish(hass: HomeAssistant, connection, msg) -> None:
     try:
-        store = _get_store(hass)
-        api = _get_api(hass)
-        if store is None or api is None:
-            raise HomeAssistantError("Calee isn't ready.")
-        calendar = store.get_calendar(msg["calendar_id"])
-        if not calendar:
-            raise HomeAssistantError("Choose an available Calee calendar.")
         user = connection.user.id
-        await async_require_write(hass, store, user, "calendar", calendar.id)
-        shopping = None
-        if msg.get("shopping_id"):
-            shopping = store.get_list(msg["shopping_id"])
-            if not shopping or shopping.list_type != "shopping":
-                raise HomeAssistantError("Choose an available shopping list.")
-            await async_require_write(hass, store, user, "list", shopping.id)
+        store, calendar, shopping = await _publish_targets(hass, user, msg)
+        api = _get_api(hass)
+        if api is None:
+            raise HomeAssistantError("Calee isn't ready.")
         try:
             zone = ZoneInfo(calendar.timezone or hass.config.time_zone)
         except ZoneInfoNotFoundError as error:
             raise HomeAssistantError("The calendar time zone is invalid.") from error
         result = await _planner(hass).publish(
             api, store, user, msg["draft_id"], msg["keys"], calendar, shopping, zone,
+            review_id=msg.get("review_id"), pantry_keys=msg["pantry_keys"], top_up_keys=msg["top_up_keys"],
         )
         connection.send_result(msg["id"], result)
     except HomeAssistantError as error:
@@ -170,4 +204,4 @@ async def swap(hass: HomeAssistant, connection, msg) -> None:
         connection.send_error(msg["id"], "meal_plan_swap_failed", str(error))
 
 
-COMMANDS = (draft, week, publish, cooking_guide, swap)
+COMMANDS = (draft, week, shopping_review, publish, cooking_guide, swap)

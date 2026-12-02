@@ -669,6 +669,26 @@ export class CaleeHomePage extends LitElement {
       background: var(--card-background-color, #fff);
     }
 
+    .tonight {
+      display: grid;
+      gap: 8px;
+      border: 1px solid var(--divider-color, #ddd);
+      border-radius: 14px;
+      padding: 12px;
+      background: var(--card-background-color, #fff);
+    }
+    .tonight h2 { margin: 0; font-size: 1.1rem; }
+    .tonight-row { display: flex; flex-wrap: wrap; align-items: center; gap: 8px 12px; }
+    .tonight-copy { flex: 1 1 180px; min-width: 0; overflow-wrap: anywhere; }
+    .tonight-sub { color: var(--secondary-text-color, #555); font-size: 0.875rem; }
+    .tonight-task { border-block-start: 1px solid var(--divider-color, #ddd); padding-top: 8px; }
+    .tonight-action {
+      background: var(--primary-color, #6750a4);
+      border-color: transparent;
+      color: var(--text-primary-color, #fff);
+      font-weight: 600;
+    }
+
     .section-chip,
     .section-chip-link {
       display: inline-flex;
@@ -1177,6 +1197,56 @@ export class CaleeHomePage extends LitElement {
     this.timelineExpanded = !this.timelineExpanded;
   }
 
+  private _completeTask(task: PlannerTask): void {
+    this.dispatchEvent(new CustomEvent("task-complete", {
+      detail: { taskId: task.id }, bubbles: true, composed: true,
+    }));
+  }
+
+  private _renderTonight() {
+    const timeZone = this.hass?.config?.time_zone;
+    const todayFormat = new Intl.DateTimeFormat(undefined, { timeZone, year: "numeric", month: "numeric", day: "numeric" });
+    const clock = new Intl.DateTimeFormat(undefined, { timeZone, hour: "numeric", minute: "2-digit" });
+    const today = todayFormat.format(new Date());
+    const dinners = this.events
+      .filter(event => event.source === "calee_meal_plan" && event.external_id?.endsWith(":dinner")
+        && !event.deleted_at && (!this.enabledCalendarIds.size || this.enabledCalendarIds.has(event.calendar_id))
+        && todayFormat.format(new Date(event.start)) === today)
+      .sort((a, b) => Date.parse(a.start) - Date.parse(b.start) || a.title.localeCompare(b.title));
+    const task = this._dueTasks[0];
+    if (!dinners.length && !task) return nothing;
+
+    return html`
+      <section class="tonight" aria-labelledby="tonight-title">
+        <h2 id="tonight-title">Tonight</h2>
+        ${dinners.map(event => {
+          const firstLine = event.note.split("\n", 1)[0];
+          const served = /^Serve .*leftover portions set aside from |^\d+ portions from meal prep on /u.test(firstLine);
+          return html`
+            <div class="tonight-row">
+              <div class="tonight-copy">
+                <strong>${event.title.replace(/^Dinner · /u, "")}</strong>
+                <div class="tonight-sub">${event.all_day ? "Dinner" : clock.format(new Date(event.start))}${served ? ` · ${firstLine}` : ""}</div>
+              </div>
+              <button class="done-button tonight-action" @click=${() => this.dispatchEvent(new CustomEvent("start-cooking", {
+                detail: { event }, bubbles: true, composed: true,
+              }))}>${served ? "Open serving guide" : "Start cooking"}</button>
+            </div>
+          `;
+        })}
+        ${task ? html`
+          <div class="tonight-row ${dinners.length ? "tonight-task" : ""}">
+            <div class="tonight-copy">
+              <div class="tonight-sub">Up next</div>
+              <strong>${task.title}</strong>
+            </div>
+            <button class="done-button" aria-label=${`Mark ${task.title} done`} @click=${() => this._completeTask(task)}>Done</button>
+          </div>
+        ` : nothing}
+      </section>
+    `;
+  }
+
   render() {
     const shopping = this._shoppingSummary;
     const weather = this._weatherSurface;
@@ -1191,6 +1261,7 @@ export class CaleeHomePage extends LitElement {
             <div class="hero-top">
               <div class="hero-kicker">Home</div>
               <h1 class="hero-title">${formatShortDate(this.currentDate)}</h1>
+              ${this._renderTonight()}
               ${this.showPresence ? html`
                 <calee-presence-card .states=${this.hass?.states ?? {}} .hiddenPeople=${this.hiddenPeople}></calee-presence-card>
               ` : nothing}
@@ -1339,11 +1410,8 @@ export class CaleeHomePage extends LitElement {
                                 <div class="task-sub">${listName}${task.due ? html` · ${task.due.slice(0, 10) === todayISO() ? "Today" : formatShortDate(task.due)}` : nothing}</div>
                               </div>
                             </button>
-                            <button class="done-button" aria-label=${`Mark ${task.title} done`} @click=${() =>
-                              this.dispatchEvent(new CustomEvent("task-complete", {
-                                detail: { taskId: task.id }, bubbles: true, composed: true,
-                              }))
-                            }>Done</button>
+                            <button class="done-button" aria-label=${`Mark ${task.title} done`}
+                              @click=${() => this._completeTask(task)}>Done</button>
                           </div>
                         `;
                       },

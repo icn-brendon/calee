@@ -242,6 +242,7 @@ export interface HassEntity {
 }
 
 export interface HomeAssistant {
+  config?: { time_zone?: string };
   callWS: <T>(msg: Record<string, unknown>) => Promise<T>;
   connection: {
     addEventListener?: (event: "ready", callback: () => void) => void;

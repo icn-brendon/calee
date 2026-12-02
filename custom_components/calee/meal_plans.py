@@ -56,6 +56,35 @@ def grocery_items(recipes: dict[str, dict], portions: Counter[str], group_size: 
     return sorted(result, key=lambda item: item["title"].casefold())
 
 
+def _shopping_rows(groceries: list[dict], tasks) -> list[dict]:
+    pending = defaultdict(list)
+    for task in tasks:
+        if not task.completed:
+            pending[task.title.strip().casefold()].append(task)
+    scales = {"g": ("mass", 1), "kg": ("mass", 1000), "ml": ("volume", 1), "l": ("volume", 1000)}
+    rows = []
+    for index, item in enumerate(groceries):
+        matches = pending[item["title"].strip().casefold()]
+        row = {**item, "key": str(index), "status": "new"}
+        if matches:
+            task = matches[0]
+            unit = item["unit"].strip().casefold()
+            existing_unit = task.unit.strip().casefold()
+            dimension, factor = scales.get(unit, (unit, 1))
+            existing_dimension, existing_factor = scales.get(existing_unit, (existing_unit, 1))
+            row["status"] = "check"
+            if len(matches) == 1:
+                row.update(existing_quantity=task.quantity, existing_unit=task.unit)
+                if not item["note"] and dimension == existing_dimension:
+                    target = round(item["quantity"] * factor / existing_factor, 8)
+                    missing = round(target - task.quantity, 8)
+                    row["status"] = "top_up" if missing > 0 else "covered"
+                    if missing > 0:
+                        row.update(add_quantity=missing, target_quantity=target, task_id=task.id, version=task.version)
+        rows.append(row)
+    return rows
+
+
 def _recipe_link(recipe: dict) -> str:
     return recipe.get("attribution", {}).get("url", "")
 
@@ -168,6 +197,7 @@ class MealPlanner:
                     for row in from_draft
                 ]
             draft["rows"] = from_draft
+            draft.pop("shopping_review", None)
             return self._preview(draft_id, from_draft)
 
     async def cooking_guide(self, event) -> dict:
@@ -204,9 +234,61 @@ class MealPlanner:
                 dishes.append({"recipe": await self.recipes.get(recipe["id"]), "portions": int(quantity)})
         return {"mode": mode, "dishes": dishes}
 
+    @staticmethod
+    def _selected_meals(draft, store, calendar_id, keys):
+        selected = set(keys)
+        selection = [row for row in draft["rows"] if row["key"] in selected]
+        if not selection or len(selection) != len(selected):
+            raise HomeAssistantError("Select at least one meal from this draft.")
+        kept, pending = [], []
+        for row in selection:
+            token = f"{calendar_id}|{row['key']}"
+            event = store.find_event_by_source(SOURCE, token)
+            if event and not event.deleted_at and draft["written"].get(token) != event.id:
+                kept.append(row)
+            else:
+                pending.append(row)
+        return selection, kept, pending
+
+    async def _groceries(self, rows, servings):
+        portions = Counter(row["recipe"]["id"] for row in rows)
+        detail = {}
+        retry_available = True
+        for recipe_id in portions:
+            try:
+                detail[recipe_id] = await self.recipes.get(recipe_id)
+            except RecipeRateLimited:
+                if not retry_available:
+                    raise
+                retry_available = False
+                await asyncio.sleep(10)
+                detail[recipe_id] = await self.recipes.get(recipe_id)
+        return grocery_items(detail, portions, servings), detail
+
+    async def shopping_review(self, store, user_id, draft_id, keys, calendar, shopping):
+        async with self._lock:
+            draft = self._editable_draft(user_id, draft_id)
+            _, _, pending = self._selected_meals(draft, store, calendar.id, keys)
+            groceries, detail = await self._groceries(pending, draft["options"]["portions"])
+            rows = _shopping_rows(groceries, store.get_active_tasks(list_id=shopping.id))
+            review_id = uuid4().hex
+            draft["shopping_review"] = {
+                "id": review_id,
+                "scope": (calendar.id, shopping.id, frozenset(keys)),
+                "pending": {row["key"] for row in pending},
+                "items": rows,
+                "detail": detail,
+            }
+            return {
+                "id": review_id,
+                "items": [{key: value for key, value in row.items()
+                           if key not in {"task_id", "version", "target_quantity"}} for row in rows],
+            }
+
     async def publish(
         self, api, store, user_id: str, draft_id: str, keys: list[str],
-        calendar, shopping, zone: ZoneInfo,
+        calendar, shopping, zone: ZoneInfo, *, review_id: str | None = None,
+        pantry_keys: list[str] | tuple[str, ...] = (), top_up_keys: list[str] | tuple[str, ...] = (),
     ) -> dict:
         async with self._lock:
             draft = self._drafts.get(draft_id)
@@ -214,24 +296,32 @@ class MealPlanner:
                 raise HomeAssistantError("This draft has expired. Generate a new plan.")
             if draft.get("receipt"):
                 return draft["receipt"]
-            selected = set(keys)
-            selection = [row for row in draft["rows"] if row["key"] in selected]
-            if not selection or len(selection) != len(selected):
-                raise HomeAssistantError("Select at least one meal from this draft.")
+            selection, kept, pending = self._selected_meals(draft, store, calendar.id, keys)
             opts = draft["options"]
-            signature = (calendar.id, shopping.id if shopping else None, frozenset(selected))
+            scope = (calendar.id, shopping.id if shopping else None, frozenset(keys))
+            pantry, top_ups = set(pantry_keys), set(top_up_keys)
+            signature = (*scope, review_id, frozenset(pantry), frozenset(top_ups))
             if draft.get("target", signature) != signature:
-                raise HomeAssistantError("Retry with the original meals and destinations.")
+                raise HomeAssistantError("Retry with the original meals, destinations and shopping choices.")
+
+            groceries, detail = [], {}
+            if review_id:
+                review = draft.get("shopping_review")
+                if (not shopping or not review or review["id"] != review_id or review["scope"] != scope
+                        or review["pending"] != {row["key"] for row in pending}):
+                    raise HomeAssistantError("The plan changed. Review shopping again.")
+                groceries, detail = review["items"], review["detail"]
+                if (
+                    pantry - {item["key"] for item in groceries}
+                    or top_ups - {item["key"] for item in groceries if item["status"] == "top_up"}
+                    or pantry & top_ups
+                ):
+                    raise HomeAssistantError("Review the shopping selections again.")
+            elif pantry or top_ups:
+                raise HomeAssistantError("Review shopping before choosing which items to buy.")
+            elif shopping:
+                groceries, detail = await self._groceries(pending, opts["portions"])
             draft["target"] = signature
-            kept = []
-            pending = []
-            for row in selection:
-                token = f"{calendar.id}|{row['key']}"
-                existing = store.find_event_by_source(SOURCE, token)
-                if existing and not existing.deleted_at and draft["written"].get(token) != existing.id:
-                    kept.append(row)
-                else:
-                    pending.append(row)
 
             pending = resolve_leftovers(pending)
             prep_token = f"{calendar.id}|{opts['start']}|prep"
@@ -243,22 +333,6 @@ class MealPlanner:
             dependents, prep_counts = cooking_allocation(pending)
             by_key = {row["key"]: row for row in pending}
             servings = opts["portions"]
-            portions = Counter(row["recipe"]["id"] for row in pending)
-            detail = {}
-            groceries = []
-            if shopping:
-                # Fetch one detail per dish. If a fetch fails no calendar writes have happened.
-                retry_available = True
-                for recipe_id in portions:
-                    try:
-                        detail[recipe_id] = await self.recipes.get(recipe_id)
-                    except RecipeRateLimited:
-                        if not retry_available:
-                            raise
-                        retry_available = False
-                        await asyncio.sleep(10)
-                        detail[recipe_id] = await self.recipes.get(recipe_id)
-                groceries = grocery_items(detail, portions, opts["portions"])
 
             def planned_meal(row):
                 source_key = row.get("leftover_of")
@@ -356,7 +430,9 @@ class MealPlanner:
                 minutes = min(240, max(30, round(recipe.get("minutes") or 30))) if cook else 30
                 await add_event(token, title, date.fromisoformat(row["date"]), opts[f"{kind}_time"], minutes, note)
 
-            added = existing_items = 0
+            added = existing_items = changed = 0
+            topped_up = draft.setdefault("topped_up", set())
+            bought = draft.setdefault("groceries_written", set())
             if shopping:
                 marker = f"Meal plan {opts['start']}"
                 marked = {
@@ -365,7 +441,30 @@ class MealPlanner:
                     if task.note.startswith(marker)
                 }
                 for item in groceries:
-                    if item["title"].casefold() in marked:
+                    key = item.get("key")
+                    if key in pantry or key in topped_up:
+                        continue
+                    if key in top_ups:
+                        task = store.get_task(item["task_id"])
+                        if (
+                            task and not task.deleted_at and not task.completed and task.list_id == shopping.id
+                            and task.version == item["version"]
+                            and task.quantity == item["existing_quantity"] and task.unit == item["existing_unit"]
+                        ):
+                            await api.async_update_task(
+                                task_id=task.id, version=task.version, quantity=item["target_quantity"], user_id=user_id,
+                            )
+                            topped_up.add(key)
+                        else:
+                            changed += 1
+                        continue
+                    if item["title"] in bought:
+                        added += 1
+                        continue
+                    if key is None and item["title"].casefold() in marked:
+                        continue
+                    if key is not None and item["status"] != "new":
+                        existing_items += 1
                         continue
                     task = await api.async_add_task(
                         list_id=shopping.id, title=item["title"], quantity=item["quantity"],
@@ -375,11 +474,14 @@ class MealPlanner:
                     if getattr(task, "_already_on_list", False):
                         existing_items += 1
                     else:
+                        bought.add(item["title"])
                         added += 1
             receipt = {
                 "meals_added": sum(f"{calendar.id}|{row['key']}" in draft["written"] for row in selection),
                 "meals_kept": len(kept), "prep_added": prep_token in draft["written"],
                 "groceries_added": added, "groceries_already_on_list": existing_items,
             }
+            if review_id:
+                receipt.update(groceries_topped_up=len(topped_up), groceries_skipped=len(pantry), groceries_changed=changed)
             draft["receipt"] = receipt
             return receipt

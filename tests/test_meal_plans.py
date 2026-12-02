@@ -230,3 +230,62 @@ async def test_filling_a_saved_week_does_not_reuse_unallocated_prep_portions():
     assert stored[prep_key] == guides[prep_key]
     assert stored["family|2026-12-07:lunch"]["mode"] == "cook"
     assert "Cook 2 portions" in api.async_upsert_shift.await_args.kwargs["note"]
+
+
+@pytest.mark.asyncio
+async def test_shopping_review_preserves_pantry_and_tops_up_only_approved_quantities():
+    source = recipe("chicken", "Brown rice")
+    source["ingredients"] += [
+        {"name": "Salt", "quantity": None, "unit": "to_taste"},
+        {"name": "Chicken", "quantity": 1, "unit": "kg"},
+        {"name": "Olive oil", "quantity": 500, "unit": "ml"},
+    ]
+    library = Mock(search=AsyncMock(return_value=[source]), get=AsyncMock(return_value=source),
+                   cached_detail=AsyncMock(return_value=None))
+    guide_store = AsyncMock()
+    guide_store.async_load.return_value = {}
+    planner = MealPlanner(library, guide_store)
+    draft = await planner.draft("cook", {
+        "start": date(2026, 12, 7), "lunch": False, "dinner": True, "portions": 2,
+        "prep_date": None, "dinner_time": time(18), "cuisine": "", "goal": "", "variation": 0,
+    })
+    tasks = {
+        key: SimpleNamespace(id=key, title=title, quantity=quantity, unit=unit, version=1,
+                             note="", completed=False, deleted_at=None, list_id="shopping")
+        for key, title, quantity, unit in (
+            ("rice", "brown rice", 300, "g"), ("chicken", "Chicken", 1, "pack"),
+            ("oil", "Olive oil", 0.25, "L"),
+        )
+    }
+    store = Mock(find_event_by_source=Mock(return_value=None),
+                 get_active_tasks=lambda **_: list(tasks.values()), get_task=tasks.get)
+    api = Mock(async_upsert_shift=AsyncMock(return_value=SimpleNamespace(id="id")),
+               async_update_task=AsyncMock(), async_add_task=AsyncMock())
+    keys = [draft["rows"][0]["key"]]
+    calendar, shopping = SimpleNamespace(id="family"), SimpleNamespace(id="shopping")
+    review = await planner.shopping_review(store, "cook", draft["id"], keys, calendar, shopping)
+    rows = {row["title"]: row for row in review["items"]}
+    assert rows["Brown rice"]["add_quantity"] == 100
+    assert rows["Olive oil"]["add_quantity"] == 0.25
+    assert rows["Chicken"]["status"] == "check"
+    assert rows["Salt"]["status"] == "new"
+    assert "version" not in rows["Brown rice"]
+    args = (api, store, "cook", draft["id"], keys, calendar, shopping, ZoneInfo("UTC"))
+    with pytest.raises(HomeAssistantError, match="Review the shopping selections"):
+        await planner.publish(*args, review_id=review["id"], top_up_keys=[rows["Chicken"]["key"]])
+    api.async_upsert_shift.assert_not_awaited()
+
+    tasks["oil"].version = 2  # Someone edited the list while the review was open.
+    choices = {
+        "review_id": review["id"], "pantry_keys": [rows["Salt"]["key"]],
+        "top_up_keys": [rows["Brown rice"]["key"], rows["Olive oil"]["key"]],
+    }
+    receipt = await planner.publish(*args, **choices)
+    assert await planner.publish(*args, **choices) == receipt
+    assert receipt["groceries_topped_up"] == 1
+    assert receipt["groceries_skipped"] == 1
+    assert receipt["groceries_already_on_list"] == 1
+    assert receipt["groceries_changed"] == 1
+    library.get.assert_awaited_once()
+    api.async_add_task.assert_not_awaited()
+    api.async_update_task.assert_awaited_once_with(task_id="rice", version=1, quantity=400, user_id="cook")
