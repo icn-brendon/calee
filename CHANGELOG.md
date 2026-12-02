@@ -2,6 +2,17 @@
 
 All notable changes to Calee are documented here.
 
+## 2026.12.8
+
+### Added
+
+- Browse and Plan my week search a local English catalogue with UniTools World Recipes and Open Recipe Corpus. Browse prioritises photographed mains and lets you show more results.
+- UniTools dishes include measured ingredients, serving sizes and cooking steps. Existing favourites and published guides retain their recipe references.
+
+### Fixed
+
+- Complexity and cuisine filters search the entire catalogue before limiting results.
+
 ## 2026.12.7
 
 ### Added

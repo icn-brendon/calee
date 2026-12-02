@@ -117,7 +117,7 @@ class MealPlanner:
             else:
                 choices = await self.recipes.search(
                     "", cuisine=key[0], goal=key[1], complexity=key[2], suggestions=True, produce=produce,
-                    suggestion_limit=24,
+                    suggestion_limit=24, meal_plan=True,
                 )
                 choices = [recipe for recipe in choices if recipe.get("category") in ("lunch", "dinner")]
                 self._choices[key] = (monotonic() + 300, choices)

@@ -16637,6 +16637,7 @@ var __decorateClass$6 = (decorators, target, key, kind) => {
   if (kind && result) __defProp$6(target, key, result);
   return result;
 };
+const RECIPES_PER_PAGE = 12;
 function message(error, fallback) {
   return error && typeof error === "object" && "message" in error && typeof error.message === "string" ? error.message : fallback;
 }
@@ -16655,6 +16656,7 @@ let CaleeRecipesPage = class extends i$3 {
     this._query = "";
     this._showSuggestions = true;
     this._results = [];
+    this._visibleRecipes = RECIPES_PER_PAGE;
     this._favourites = [];
     this._selected = /* @__PURE__ */ new Set();
     this._searching = true;
@@ -16715,11 +16717,13 @@ let CaleeRecipesPage = class extends i$3 {
     const request = ++this._searchRequest;
     const { cuisine, goal, complexity } = this._preferences ?? {};
     this._showSuggestions = !query;
+    this._visibleRecipes = RECIPES_PER_PAGE;
     this._searching = true;
     this._searchError = "";
     try {
       const results = await this.hass.callWS({
         type: "calee/recipes/search",
+        limit: 48,
         ...query ? { query } : { suggestions: true },
         ...cuisine ? { cuisine } : {},
         ...goal ? { goal } : {},
@@ -16875,10 +16879,14 @@ let CaleeRecipesPage = class extends i$3 {
                   @error=${(event) => {
       event.currentTarget.closest("figure")?.setAttribute("hidden", "");
     }} />
-                <figcaption class="meta">${[photo.illustration ? "AI illustration" : "Source photo", photo.credit, photo.license].filter(Boolean).join(" · ")}</figcaption>
+                <figcaption class="meta">
+                  ${photo.source_url ? b`<a href=${photo.source_url} target="_blank" rel="noopener noreferrer">Dish photo</a>` : photo.illustration ? "AI illustration" : "Dish photo"}
+                  ${photo.credit ? ` · ${photo.credit}` : ""}
+                  ${photo.license_url ? b` · <a href=${photo.license_url} target="_blank" rel="noopener noreferrer">${photo.license}</a>` : photo.license ? ` · ${photo.license}` : ""}
+                </figcaption>
               </figure>` : A}
             ${attribution.url ? b`
-              <p class="source-method"><a href=${attribution.url} target="_blank" rel="noopener noreferrer">Read the original recipe and method</a></p>
+              <p class="source-method"><a href=${attribution.url} target="_blank" rel="noopener noreferrer">${attribution.credit === "UniTools" ? "View the UniTools dataset" : "Read the original recipe and method"}</a></p>
             ` : A}
           </div>
           <div class="ingredients-section">
@@ -16936,6 +16944,7 @@ let CaleeRecipesPage = class extends i$3 {
     if (this._recipe) return b`<main class="shell">${this._renderDetail(this._recipe)}</main>`;
     const showingFavourites = this._tab === "favourites";
     const list = showingFavourites ? this._favourites : this._results;
+    const visible = showingFavourites ? list : list.slice(0, this._visibleRecipes);
     const error = showingFavourites ? this._libraryError : this._searchError;
     const resultsHeading = showingFavourites ? "Saved recipes" : this._showSuggestions ? "Top suggestions" : "Search results";
     return b`
@@ -16978,9 +16987,9 @@ let CaleeRecipesPage = class extends i$3 {
           </div>
           ${error ? b`<p class="error" role="alert">${error}</p>` : A}
           ${this._detailError ? b`<p class="error" role="alert">${this._detailError}</p>` : A}
-          ${this._searching && !showingFavourites ? b`<p class="muted" role="status">${this._preferences?.complexity ? "Checking cooking methods…" : "Finding recipes…"}</p>` : list.length ? b`
+          ${this._searching && !showingFavourites ? b`<p class="muted" role="status">Finding recipes…</p>` : list.length ? b`
               <ul class="recipe-list">
-                ${list.map((recipe) => b`
+                ${visible.map((recipe) => b`
                   <li><button class="recipe-tile" data-recipe-id=${recipe.id}
                     ?disabled=${this._opening === recipe.id} aria-busy=${this._opening === recipe.id}
                     @click=${() => this._selectRecipe(recipe.id)}>
@@ -16989,13 +16998,18 @@ let CaleeRecipesPage = class extends i$3 {
                       ${recipeMeta(recipe) ? b`<span class="meta">${recipeMeta(recipe)}</span>` : A}
                       ${recipe.complexity ? b`<span class="meta">${COMPLEXITY_LABELS[recipe.complexity.level]}</span>` : A}
                       ${recipe.seasonal_matches?.length ? b`<span class="seasonal">In season in Australia · ${recipe.seasonal_matches.join(", ")}</span>` : A}
-                      ${recipe.photo.url ? b`<span class="meta">${recipe.photo.illustration ? "AI illustration" : "Source photo"}</span>` : A}
+                      ${recipe.photo.url ? b`<span class="meta">${recipe.photo.illustration ? "AI illustration" : "Dish photo"}</span>` : A}
                     </span>
                     <span class="tile-arrow" aria-hidden="true">›</span>
                   </button></li>
                 `)}
-              </ul>` : !error ? b`
-                <p class="muted">${showingFavourites ? "Save a recipe to find it here." : this._preferences?.complexity ? "No confirmed matches in the recipes checked." : "No matching recipes."}</p>` : A}
+              </ul>
+              ${list.length > visible.length ? b`<div class="result-header">
+                <button @click=${() => {
+      this._visibleRecipes += RECIPES_PER_PAGE;
+    }}>Show more recipes</button>
+              </div>` : A}` : !error ? b`
+                <p class="muted">${showingFavourites ? "Save a recipe to find it here." : "No recipes match these filters."}</p>` : A}
         </section>
       </main>
     `;
@@ -17225,6 +17239,9 @@ __decorateClass$6([
 __decorateClass$6([
   r()
 ], CaleeRecipesPage.prototype, "_results", 2);
+__decorateClass$6([
+  r()
+], CaleeRecipesPage.prototype, "_visibleRecipes", 2);
 __decorateClass$6([
   r()
 ], CaleeRecipesPage.prototype, "_favourites", 2);
@@ -17800,7 +17817,7 @@ let CaleeMealPlanPage = class extends i$3 {
                       ${row.seasonal_matches?.length ? b`<span class="seasonal">In season in Australia · ${row.seasonal_matches.join(", ")}</span>` : A}
                     </span>
                   </label>
-                  ${row.url ? b`<a href=${row.url} target="_blank" rel="noopener noreferrer" aria-label=${`Open original recipe for ${row.title}`}>↗</a>` : A}
+                  ${row.url ? b`<a href=${row.url} target="_blank" rel="noopener noreferrer" aria-label=${`Open recipe source for ${row.title}`}>↗</a>` : A}
                 </div>
                 ${!this._receipt ? b`
                   <div class="slot-actions">

@@ -10,6 +10,8 @@ import type { HomeAssistant } from "../store/types.js";
 import { COMPLEXITY_LABELS, measure } from "../store/recipes.js";
 import type { Recipe } from "../store/recipes.js";
 
+const RECIPES_PER_PAGE = 12;
+
 type Transfer = { added: string[]; already_on_list: string[]; failed: string[] };
 
 function message(error: unknown, fallback: string): string {
@@ -35,6 +37,7 @@ export class CaleeRecipesPage extends LitElement {
   @state() private _query = "";
   @state() private _showSuggestions = true;
   @state() private _results: Recipe[] = [];
+  @state() private _visibleRecipes = RECIPES_PER_PAGE;
   @state() private _favourites: Recipe[] = [];
   @state() private _recipe?: Recipe;
   @state() private _selected = new Set<number>();
@@ -311,11 +314,12 @@ export class CaleeRecipesPage extends LitElement {
     const request = ++this._searchRequest;
     const { cuisine, goal, complexity } = this._preferences ?? {};
     this._showSuggestions = !query;
+    this._visibleRecipes = RECIPES_PER_PAGE;
     this._searching = true;
     this._searchError = "";
     try {
       const results = await this.hass.callWS<Recipe[]>({
-        type: "calee/recipes/search",
+        type: "calee/recipes/search", limit: 48,
         ...(query ? { query } : { suggestions: true }),
         ...(cuisine ? { cuisine } : {}),
         ...(goal ? { goal } : {}),
@@ -476,10 +480,16 @@ export class CaleeRecipesPage extends LitElement {
                   @error=${(event: Event) => {
                     (event.currentTarget as HTMLImageElement).closest("figure")?.setAttribute("hidden", "");
                   }} />
-                <figcaption class="meta">${[photo.illustration ? "AI illustration" : "Source photo", photo.credit, photo.license].filter(Boolean).join(" · ")}</figcaption>
+                <figcaption class="meta">
+                  ${photo.source_url ? html`<a href=${photo.source_url} target="_blank" rel="noopener noreferrer">Dish photo</a>`
+                    : photo.illustration ? "AI illustration" : "Dish photo"}
+                  ${photo.credit ? ` · ${photo.credit}` : ""}
+                  ${photo.license_url ? html` · <a href=${photo.license_url} target="_blank" rel="noopener noreferrer">${photo.license}</a>`
+                    : photo.license ? ` · ${photo.license}` : ""}
+                </figcaption>
               </figure>` : nothing}
             ${attribution.url ? html`
-              <p class="source-method"><a href=${attribution.url} target="_blank" rel="noopener noreferrer">Read the original recipe and method</a></p>
+              <p class="source-method"><a href=${attribution.url} target="_blank" rel="noopener noreferrer">${attribution.credit === "UniTools" ? "View the UniTools dataset" : "Read the original recipe and method"}</a></p>
             ` : nothing}
           </div>
           <div class="ingredients-section">
@@ -537,6 +547,7 @@ export class CaleeRecipesPage extends LitElement {
 
     const showingFavourites = this._tab === "favourites";
     const list = showingFavourites ? this._favourites : this._results;
+    const visible = showingFavourites ? list : list.slice(0, this._visibleRecipes);
     const error = showingFavourites ? this._libraryError : this._searchError;
     const resultsHeading = showingFavourites ? "Saved recipes" : this._showSuggestions ? "Top suggestions" : "Search results";
     return html`
@@ -577,10 +588,10 @@ export class CaleeRecipesPage extends LitElement {
           </div>
           ${error ? html`<p class="error" role="alert">${error}</p>` : nothing}
           ${this._detailError ? html`<p class="error" role="alert">${this._detailError}</p>` : nothing}
-          ${this._searching && !showingFavourites ? html`<p class="muted" role="status">${this._preferences?.complexity ? "Checking cooking methods…" : "Finding recipes…"}</p>`
+          ${this._searching && !showingFavourites ? html`<p class="muted" role="status">Finding recipes…</p>`
             : list.length ? html`
               <ul class="recipe-list">
-                ${list.map((recipe) => html`
+                ${visible.map((recipe) => html`
                   <li><button class="recipe-tile" data-recipe-id=${recipe.id}
                     ?disabled=${this._opening === recipe.id} aria-busy=${this._opening === recipe.id}
                     @click=${() => this._selectRecipe(recipe.id)}>
@@ -589,14 +600,17 @@ export class CaleeRecipesPage extends LitElement {
                       ${recipeMeta(recipe) ? html`<span class="meta">${recipeMeta(recipe)}</span>` : nothing}
                       ${recipe.complexity ? html`<span class="meta">${COMPLEXITY_LABELS[recipe.complexity.level]}</span>` : nothing}
                       ${recipe.seasonal_matches?.length ? html`<span class="seasonal">In season in Australia · ${recipe.seasonal_matches.join(", ")}</span>` : nothing}
-                      ${recipe.photo.url ? html`<span class="meta">${recipe.photo.illustration ? "AI illustration" : "Source photo"}</span>` : nothing}
+                      ${recipe.photo.url ? html`<span class="meta">${recipe.photo.illustration ? "AI illustration" : "Dish photo"}</span>` : nothing}
                     </span>
                     <span class="tile-arrow" aria-hidden="true">›</span>
                   </button></li>
                 `)}
-              </ul>` : !error ? html`
+              </ul>
+              ${list.length > visible.length ? html`<div class="result-header">
+                <button @click=${() => { this._visibleRecipes += RECIPES_PER_PAGE; }}>Show more recipes</button>
+              </div>` : nothing}` : !error ? html`
                 <p class="muted">${showingFavourites ? "Save a recipe to find it here."
-                  : this._preferences?.complexity ? "No confirmed matches in the recipes checked." : "No matching recipes."}</p>` : nothing}
+                  : "No recipes match these filters."}</p>` : nothing}
         </section>
       </main>
     `;
