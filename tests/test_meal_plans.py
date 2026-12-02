@@ -9,7 +9,8 @@ from zoneinfo import ZoneInfo
 import pytest
 from homeassistant.exceptions import HomeAssistantError
 
-from custom_components.calee.meal_plans import MealPlanner, build_week, grocery_items
+from custom_components.calee.meal_plans import MealPlanner, grocery_items
+from custom_components.calee.meal_schedule import build_week, cooking_allocation, resolve_leftovers
 
 
 def recipe(key, ingredient):
@@ -21,7 +22,7 @@ def recipe(key, ingredient):
 
 def test_batch_assigns_lunch_and_dinner_across_seven_days():
     recipes = [recipe("chicken", "Chicken"), recipe("tofu", "Tofu")]
-    rows = build_week(date(2026, 12, 7), recipes, ["lunch", "dinner"], True)
+    rows = build_week(date(2026, 12, 7), recipes, ["lunch", "dinner"], date(2026, 12, 6))
 
     assert len(rows) == 14
     assert rows[0]["date"] == "2026-12-07"
@@ -126,7 +127,7 @@ async def test_calendar_only_batch_keeps_each_selected_dish_and_its_yield():
                           draft["id"], [row["key"] for row in draft["rows"][:3]],
                           SimpleNamespace(id="family"), None, ZoneInfo("Australia/Adelaide"))
     refs = guide_store.async_save.await_args.args[0]["family|2026-12-07|prep"]["dishes"]
-    assert refs == [{"recipe_id": "tofu", "portions": 6}, {"recipe_id": "rice", "portions": 3}]
+    assert {item["recipe_id"]: item["portions"] for item in refs} == {"tofu": 6, "rice": 3}
     library.get.assert_not_awaited()
 
 
@@ -156,3 +157,76 @@ async def test_shopping_and_calendar_pin_one_snapshot_per_distinct_method():
     result = await MealPlanner(library, guide_store).cooking_guide(SimpleNamespace(external_id=key))
     assert result["dishes"] == [{"recipe": source, "portions": 3}]
     library.get.assert_not_awaited()
+
+
+def test_week_keeps_dinners_distinct_and_links_only_next_day_leftovers():
+    dishes = [recipe(name, name.title()) for name in ("chicken", "tofu", "tuna nigiri", "beef", "lentils", "eggs", "prawn", "bowl")]
+    rows = build_week(date(2026, 12, 7), dishes, ["lunch", "dinner"], date(2026, 12, 6), leftovers=True)
+    assert len({row["recipe"]["id"] for row in rows if row["kind"] == "dinner"}) == 7
+    assert not any(row["recipe"]["id"] == "tuna nigiri" and (row["prep"] or row["leftover_of"]) for row in rows)
+    linked = [row for row in rows if row["leftover_of"]]
+    assert linked
+    for row in linked:
+        origin = next(source for source in rows if source["key"] == row["leftover_of"])
+        assert (date.fromisoformat(row["date"]) - date.fromisoformat(origin["date"])).days == 1
+        assert row["recipe"]["id"] == origin["recipe"]["id"]
+    assert sum(row["prep"] for row in rows) <= 2
+    dependent, prep = cooking_allocation(rows)
+    assert sum(map(len, dependent.values())) == len(linked)
+    assert sum(prep.values()) >= sum(row["prep"] for row in rows)
+
+
+@pytest.mark.asyncio
+async def test_swap_preserves_other_dishes_and_regeneration_preserves_locks():
+    dishes = [recipe(name, name.title()) for name in ("chicken", "tofu", "beef", "lentils", "eggs", "prawn", "bowl", "fish")]
+    planner = MealPlanner(Mock(search=AsyncMock(return_value=dishes)), AsyncMock())
+    opts = {
+        "start": date(2026, 12, 7), "lunch": True, "dinner": True, "portions": 2,
+        "prep_date": None, "lunch_time": time(12), "dinner_time": time(18), "cuisine": "",
+        "goal": "", "variation": 0, "leftovers": True,
+    }
+    draft = await planner.draft("cook", opts)
+    lunch = next(row for row in draft["rows"] if row["leftover_of"])
+    dinner_key = lunch["leftover_of"]
+    with pytest.raises(HomeAssistantError, match="expired"):
+        await planner.swap("someone-else", draft["id"], dinner_key)
+    options = await planner.swap("cook", draft["id"], dinner_key)
+    assert len(options["choices"]) == 3
+    swapped = await planner.swap("cook", draft["id"], dinner_key, options["choices"][0]["id"])
+    before = {row["key"]: row for row in draft["rows"]}
+    after = {row["key"]: row for row in swapped["rows"]}
+    assert before[dinner_key]["title"] != after[dinner_key]["title"]
+    assert after[lunch["key"]]["leftover_of"] is None
+    assert [key for key in before if before[key]["title"] != after[key]["title"]] == [dinner_key]
+    moved = resolve_leftovers([row for row in planner._drafts[draft["id"]]["rows"] if row["key"] != dinner_key])
+    assert all(row.get("leftover_of") != dinner_key for row in moved)
+    regenerated = await planner.draft("cook", {
+        **opts, "previous_id": draft["id"], "locked_keys": [dinner_key], "variation": 1,
+    })
+    assert next(row["title"] for row in regenerated["rows"] if row["key"] == dinner_key) == after[dinner_key]["title"]
+
+
+@pytest.mark.asyncio
+async def test_filling_a_saved_week_does_not_reuse_unallocated_prep_portions():
+    source = recipe("tofu", "Tofu")
+    library = Mock(search=AsyncMock(return_value=[source]), cached_detail=AsyncMock(return_value=None))
+    guide_store = AsyncMock()
+    prep_key = "family|2026-12-07|prep"
+    guides = {prep_key: {"mode": "prep", "dishes": [{"recipe_id": "chicken", "portions": 2}]}}
+    guide_store.async_load.return_value = guides
+    planner = MealPlanner(library, guide_store)
+    draft = await planner.draft("cook", {
+        "start": date(2026, 12, 7), "lunch": True, "dinner": False, "portions": 2,
+        "prep_date": date(2026, 12, 6), "prep_time": time(15), "prep_minutes": 120,
+        "lunch_time": time(12), "cuisine": "", "goal": "", "variation": 0,
+    })
+    earlier = SimpleNamespace(id="old-prep", deleted_at=None)
+    store = Mock(find_event_by_source=lambda _, key: earlier if key == prep_key else None)
+    api = Mock(async_upsert_shift=AsyncMock(return_value=SimpleNamespace(id="new-lunch")))
+    result = await planner.publish(api, store, "cook", draft["id"], [draft["rows"][0]["key"]],
+                                   SimpleNamespace(id="family"), None, ZoneInfo("UTC"))
+    stored = guide_store.async_save.await_args.args[0]
+    assert not result["prep_added"]
+    assert stored[prep_key] == guides[prep_key]
+    assert stored["family|2026-12-07:lunch"]["mode"] == "cook"
+    assert "Cook 2 portions" in api.async_upsert_shift.await_args.kwargs["note"]

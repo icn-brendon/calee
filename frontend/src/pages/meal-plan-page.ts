@@ -10,8 +10,12 @@ type Meal = {
   date: string; kind: "lunch" | "dinner"; key: string; title: string; url: string;
   seasonal_matches?: string[];
   complexity?: Recipe["complexity"];
+  prep: boolean;
+  leftover_of?: string | null;
 };
 type Draft = { id: string; rows: Meal[] };
+type SwapChoice = { id: string; title: string; minutes?: number; complexity?: Recipe["complexity"]; photo?: Recipe["photo"] };
+type SwapMenu = { key: string; choices: SwapChoice[] };
 type Receipt = {
   meals_added: number;
   meals_kept: number;
@@ -50,6 +54,7 @@ export class CaleeMealPlanPage extends LitElement {
   @state() private _start = nextMonday();
   @state() private _lunch = true;
   @state() private _dinner = true;
+  @state() private _leftovers = true;
   @state() private _portions = 2;
   @state() private _batch = true;
   @state() private _prepDate = dateOffset(this._start, -1);
@@ -65,6 +70,8 @@ export class CaleeMealPlanPage extends LitElement {
   @state() private _savedError = "";
   @state() private _draft?: Draft;
   @state() private _selected = new Set<string>();
+  @state() private _locked = new Set<string>();
+  @state() private _swapMenu?: SwapMenu;
   @state() private _receipt?: Receipt;
   @state() private _saved: PlannerEvent[] = [];
   private _preferences: RecipePreferences = { cuisine: "", goal: "", complexity: "" };
@@ -104,6 +111,14 @@ export class CaleeMealPlanPage extends LitElement {
     .prep-summary ul { margin: 4px 0 0; padding-inline-start: 20px; }
     .day { padding: 10px; border: 1px solid var(--line); border-radius: 10px; }
     .meal { display: flex; align-items: center; gap: 4px; min-width: 0; }
+    .meal + .slot-actions { display: flex; align-items: center; flex-wrap: wrap; gap: 5px; margin: 2px 0 9px; }
+    .slot-actions button { min-height: 44px; padding: 4px 9px; font-size: 13px; }
+    .slot-actions button[aria-pressed="true"] { border-color: var(--accent); }
+    .swap-options { display: grid; gap: 6px; margin: 6px 0 11px; }
+    .swap-choice { display: flex; align-items: center; gap: 8px; width: 100%; text-align: start; }
+    .swap-choice img { width: 42px; height: 42px; object-fit: cover; border-radius: 6px; }
+    .swap-choice small { display: block; color: var(--muted); }
+    .meal-status { color: var(--muted); font-size: 13px; display: block; }
     .meal .toggle { flex: 1; min-width: 0; overflow-wrap: anywhere; }
     .meal-kind, .muted { color: var(--muted); font-size: 13px; }
     .seasonal { display: block; color: var(--success-color, #20774f); font-size: 12px; }
@@ -130,6 +145,8 @@ export class CaleeMealPlanPage extends LitElement {
 
   private _invalidate(): void {
     this._draft = undefined;
+    this._locked = new Set();
+    this._swapMenu = undefined;
     this._receipt = undefined;
     this._error = "";
   }
@@ -168,21 +185,26 @@ export class CaleeMealPlanPage extends LitElement {
     }
   }
 
-  private async _generate(event?: SubmitEvent): Promise<void> {
+  private async _generate(event?: SubmitEvent, regenerate = false): Promise<void> {
     event?.preventDefault();
     if (this._busy || !this._start || (!this._lunch && !this._dinner)) return;
     this._busy = true;
-    this._invalidate();
+    const previous = regenerate ? this._draft : undefined;
+    if (!previous) this._invalidate();
+    this._swapMenu = undefined;
+    this._error = "";
     const { cuisine, goal, complexity } = this._preferences;
     try {
       const draft = await this.hass.callWS<Draft>({
         type: "calee/meal_plan/draft", start: this._start, lunch: this._lunch, dinner: this._dinner,
         portions: this._portions, prep_date: this._batch ? this._prepDate : null,
         prep_time: this._prepTime, prep_minutes: this._prepMinutes, lunch_time: this._lunchTime,
-        dinner_time: this._dinnerTime, cuisine, goal, ...(complexity ? { complexity } : {}), variation: this._variation++,
+        dinner_time: this._dinnerTime, cuisine, goal, ...(complexity ? { complexity } : {}),
+        leftovers: this._leftovers, variation: this._variation++,
+        ...(previous ? { previous_id: previous.id, locked_keys: [...this._locked] } : {}),
       });
       this._draft = draft;
-      this._selected = new Set(draft.rows.map(row => row.key));
+      if (!previous) this._selected = new Set(draft.rows.map(row => row.key));
       await this.updateComplete;
       this.renderRoot.querySelector<HTMLElement>("#meal-review")?.focus();
     } catch (error) {
@@ -216,6 +238,41 @@ export class CaleeMealPlanPage extends LitElement {
     this._selected = next;
   }
 
+  private _toggleLock(key: string): void {
+    const next = new Set(this._locked);
+    if (next.has(key)) next.delete(key);
+    else next.add(key);
+    if (this._swapMenu?.key === key) this._swapMenu = undefined;
+    this._locked = next;
+  }
+
+  private async _swap(key: string, recipeId?: string): Promise<void> {
+    if (this._busy || !this._draft || this._locked.has(key)) return;
+    if (!recipeId && this._swapMenu?.key === key) {
+      this._swapMenu = undefined;
+      return;
+    }
+    this._busy = true;
+    this._error = "";
+    try {
+      const result = await this.hass.callWS<Draft | { choices: SwapChoice[] }>({
+        type: "calee/meal_plan/swap", draft_id: this._draft.id, key,
+        ...(recipeId ? { recipe_id: recipeId } : {}),
+      });
+      if ("rows" in result) {
+        this._draft = result;
+        this._swapMenu = undefined;
+      } else {
+        this._swapMenu = { key, choices: result.choices };
+      }
+    } catch (error) {
+      this._error = errorMessage(error);
+      this._swapMenu = undefined;
+    } finally {
+      this._busy = false;
+    }
+  }
+
   private _friendlyDate(date: string): string {
     const [day] = date.split("T");
     return new Intl.DateTimeFormat(undefined, { weekday: "short", month: "short", day: "numeric" }).format(new Date(day + "T12:00:00"));
@@ -224,36 +281,74 @@ export class CaleeMealPlanPage extends LitElement {
   private _renderReview(draft: Draft) {
     const dates = [...new Set(draft.rows.map(row => row.date))];
     const shoppingLists = this.lists.filter(list => list.list_type === "shopping");
+    const selectedRows = draft.rows.filter(row => this._selected.has(row.key));
+    const byKey = new Map(selectedRows.map(row => [row.key, row]));
+    const dinners = selectedRows.filter(row => row.kind === "dinner");
+    const distinctDinners = new Set(dinners.map(row => row.title)).size;
     const dishes = new Map<string, number>();
-    for (const row of draft.rows) {
-      if (this._selected.has(row.key)) dishes.set(row.title, (dishes.get(row.title) ?? 0) + this._portions);
+    const reserved = new Map<string, number>();
+    for (const row of selectedRows) {
+      const source = row.leftover_of ? byKey.get(row.leftover_of) : undefined;
+      if (source) reserved.set(source.key, (reserved.get(source.key) ?? 0) + this._portions);
+      if ((source ?? row).prep) dishes.set(row.title, (dishes.get(row.title) ?? 0) + this._portions);
     }
     return html`
       <section class="surface" aria-labelledby="meal-review">
         <h2 id="meal-review" tabindex="-1">Review your week</h2>
-        ${this._batch ? html`
+        ${distinctDinners < dinners.length ? html`
+          <p class="muted">${distinctDinners} different dinners across ${dinners.length} nights. Broaden your filters for more options.</p>
+        ` : nothing}
+        ${dishes.size ? html`
           <div class="prep-summary">
             <h3>${this._friendlyDate(this._prepDate)} cook-up</h3>
             <p class="muted">${this._prepTime} · ${this._prepMinutes} minutes</p>
             <ul>${[...dishes].map(([title, servings]) => html`<li>${title} · ${servings} servings</li>`)}</ul>
-          </div>` : html`<p class="muted">Cooking is included in each meal’s calendar block.</p>`}
+          </div>` : nothing}
         <fieldset ?disabled=${this._busy || !!this._receipt}>
           <div class="days">
             ${dates.map(date => html`<div class="day">
               <h3>${this._friendlyDate(date)}</h3>
-              ${draft.rows.filter(row => row.date === date).map(row => html`
+              ${draft.rows.filter(row => row.date === date).map(row => {
+                const source = row.leftover_of ? byKey.get(row.leftover_of) : undefined;
+                const extra = reserved.get(row.key) ?? 0;
+                const status = source ? `Leftovers from ${this._friendlyDate(source.date)} dinner`
+                  : row.prep ? `From the cook-up${extra ? ` · set aside ${extra} portions` : ""}`
+                  : extra ? `Cook ${this._portions + extra} portions · save ${extra} for lunch` : "";
+                const swap = this._swapMenu?.key === row.key ? this._swapMenu : undefined;
+                return html`
                 <div class="meal">
                   <label class="toggle">
                     <input type="checkbox" aria-label=${`${date} ${row.kind}: ${row.title}`}
                       .checked=${this._selected.has(row.key)}
                       @change=${(e: Event) => this._setMeal(row.key, (e.target as HTMLInputElement).checked)} />
                     <span><span class="meal-kind">${row.kind}${row.complexity ? ` · ${COMPLEXITY_LABELS[row.complexity.level]}` : ""}</span>${row.title}
+                      ${status ? html`<span class="meal-status">${status}</span>` : nothing}
                       ${row.seasonal_matches?.length ? html`<span class="seasonal">In season in Australia · ${row.seasonal_matches.join(", ")}</span>` : nothing}
                     </span>
                   </label>
                   ${row.url ? html`<a href=${row.url} target="_blank" rel="noopener noreferrer" aria-label=${`Open original recipe for ${row.title}`}>↗</a>` : nothing}
                 </div>
-              `)}
+                ${!this._receipt ? html`
+                  <div class="slot-actions">
+                    <button aria-label=${`Swap ${date} ${row.kind}`} aria-expanded=${!!swap}
+                      ?disabled=${this._locked.has(row.key)}
+                      @click=${() => this._swap(row.key)}>Swap</button>
+                    <button aria-label=${`Keep ${date} ${row.kind}`} aria-pressed=${this._locked.has(row.key)}
+                      @click=${() => this._toggleLock(row.key)}>${this._locked.has(row.key) ? "Kept" : "Keep"}</button>
+                  </div>
+                  ${swap ? html`
+                    <div class="swap-options" role="group" aria-label=${`Alternatives for ${date} ${row.kind}`}>
+                      ${swap.choices.length ? swap.choices.map(choice => html`
+                        <button class="swap-choice" @click=${() => this._swap(row.key, choice.id)}>
+                          ${choice.photo?.url ? html`<img src=${choice.photo.url} alt="" loading="lazy" referrerpolicy="no-referrer">` : nothing}
+                          <span>${choice.title}<small>${[choice.minutes ? `${choice.minutes} min` : "", choice.complexity ? COMPLEXITY_LABELS[choice.complexity.level] : "", choice.photo?.illustration ? "AI illustration" : ""].filter(Boolean).join(" · ")}</small></span>
+                        </button>
+                      `) : html`<p class="muted">No other dishes match these filters.</p>`}
+                    </div>
+                  ` : nothing}
+                ` : nothing}
+                `;
+              })}
             </div>`)}
           </div>
           <div class="fields targets">
@@ -274,12 +369,15 @@ export class CaleeMealPlanPage extends LitElement {
             @change=${(e: Event) => { this._groceries = (e.target as HTMLInputElement).checked; }} /> Add ingredients to shopping</label>` : nothing}
           <div class="actions">
             ${!this._receipt ? html`
-              <button @click=${() => this._generate()}>Try different suggestions</button>
+              <button ?disabled=${this._locked.size === draft.rows.length} @click=${() => this._generate(undefined, true)}>
+                ${this._locked.size ? `Regenerate unlocked meals · ${this._locked.size} kept` : "Try different suggestions"}
+              </button>
               <button class="primary" ?disabled=${!this._selected.size || !this._calendarId} @click=${this._publish}>
                 ${this._busy ? "Working…" : this._groceries && this._shoppingId ? "Add to calendar and shopping" : "Add to calendar"}
               </button>` : nothing}
           </div>
         </fieldset>
+        ${this._error ? html`<p role="alert" class="error">${this._error}</p>` : nothing}
         ${this._receipt ? html`
           <div role="status">
             <p>${this._receipt.meals_added} meals added${this._receipt.prep_added ? " · Prep block added" : ""}${this._receipt.meals_kept ? ` · ${this._receipt.meals_kept} existing meals kept` : ""}</p>
@@ -315,6 +413,10 @@ export class CaleeMealPlanPage extends LitElement {
                   @change=${(e: Event) => { this._dinner = (e.target as HTMLInputElement).checked; this._invalidate(); }} /> Dinner</label>
                 <label class="toggle"><input type="checkbox" .checked=${this._batch}
                   @change=${(e: Event) => { this._batch = (e.target as HTMLInputElement).checked; this._invalidate(); }} /> Batch cook</label>
+                ${this._lunch && this._dinner ? html`
+                  <label class="toggle"><input type="checkbox" .checked=${this._leftovers}
+                    @change=${(e: Event) => { this._leftovers = (e.target as HTMLInputElement).checked; this._invalidate(); }} /> Plan leftover lunches</label>
+                ` : nothing}
               </div>
               ${this._batch ? html`
                 <div class="fields">
@@ -340,7 +442,7 @@ export class CaleeMealPlanPage extends LitElement {
             </fieldset>
           </form>
         </section>
-        ${this._error ? html`<p role="alert" class="error">${this._error}</p>` : nothing}
+        ${this._error && !this._draft ? html`<p role="alert" class="error">${this._error}</p>` : nothing}
         ${this._draft ? this._renderReview(this._draft) : nothing}
         ${this._saved.length || this._savedError ? html`
           <section class="surface" aria-label="Already on the calendar">
