@@ -46,9 +46,12 @@ async def search(hass: HomeAssistant, connection, msg) -> None:
             produce=_seasonal_produce(hass, dt_util.now().date()) if msg["suggestions"] else None,
             **({"suggestion_limit": msg["limit"], "result_limit": msg["limit"]} if "limit" in msg else {}),
         )
-        summaries = [{key: value for key, value in recipe.items() if key not in ("steps", "ingredients")}
-                     for recipe in recipes]
-        connection.send_result(msg["id"], summaries)
+        if "limit" in msg or not msg["complexity"]:
+            recipes = [
+                {**{key: value for key, value in recipe.items() if key != "steps"}, "ingredients": []}
+                for recipe in recipes
+            ]
+        connection.send_result(msg["id"], recipes)
     except HomeAssistantError as error:
         connection.send_error(msg["id"], "recipe_search_failed", str(error))
 
