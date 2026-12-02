@@ -36,6 +36,7 @@ def _library(hass: HomeAssistant) -> RecipeLibrary:
     vol.Optional("complexity", default=""): vol.In(("", *COMPLEXITIES)),
     vol.Optional("goal", default=""): vol.In(("", *RECIPE_GOALS)),
     vol.Optional("suggestions", default=False): bool,
+    vol.Optional("limit"): vol.All(int, vol.Range(min=1, max=48)),
 })
 @websocket_api.async_response
 async def search(hass: HomeAssistant, connection, msg) -> None:
@@ -43,8 +44,11 @@ async def search(hass: HomeAssistant, connection, msg) -> None:
         recipes = await _library(hass).search(
             msg["query"], cuisine=msg["cuisine"], goal=msg["goal"], complexity=msg["complexity"], suggestions=msg["suggestions"],
             produce=_seasonal_produce(hass, dt_util.now().date()) if msg["suggestions"] else None,
+            **({"suggestion_limit": msg["limit"], "result_limit": msg["limit"]} if "limit" in msg else {}),
         )
-        connection.send_result(msg["id"], recipes)
+        summaries = [{key: value for key, value in recipe.items() if key not in ("steps", "ingredients")}
+                     for recipe in recipes]
+        connection.send_result(msg["id"], summaries)
     except HomeAssistantError as error:
         connection.send_error(msg["id"], "recipe_search_failed", str(error))
 

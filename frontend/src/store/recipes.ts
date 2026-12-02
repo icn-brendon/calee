@@ -19,7 +19,7 @@ export interface Recipe {
   steps?: string[];
   complexity?: { level: ComplexityLevel; reason: string };
   seasonal_matches?: string[];
-  photo: { url: string; credit: string; license: string; illustration: boolean };
+  photo: { url: string; credit: string; license: string; illustration: boolean; license_url?: string; source_url?: string };
   attribution: {
     credit: string;
     url: string;

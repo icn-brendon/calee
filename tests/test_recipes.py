@@ -43,6 +43,7 @@ async def test_favourites_survive_catalog_outage(monkeypatch):
     monkeypatch.setattr("custom_components.calee.recipes.Store", Mock(return_value=storage))
     hass = Mock()
     library = RecipeLibrary(hass, "test")
+    library._catalogue = {}
     request = AsyncMock(return_value={"recipe": SOURCE})
     monkeypatch.setattr(library, "_request", request)
 
@@ -63,117 +64,27 @@ async def test_favourites_survive_catalog_outage(monkeypatch):
 
 
 @pytest.mark.asyncio
-async def test_browse_requests_images_and_text_search_includes_all_recipes(hass, monkeypatch):
+async def test_local_catalogue_ranks_photographed_mains_and_applies_filters(hass, monkeypatch):
     library = RecipeLibrary(hass, "test")
-    photo = {
-        "url": "https://recipes.airon.app/photos/pancakes.webp",
-        "ai_generated": True,
-        "license": "CC0-1.0",
-    }
-    request = AsyncMock(return_value={"results": [{**SOURCE, "photo": photo}]})
-    monkeypatch.setattr(library, "_request", request)
+    offline = AsyncMock(side_effect=HomeAssistantError("Offline"))
+    monkeypatch.setattr(library, "_request", offline)
 
-    browse = await library.search("")
-    assert request.await_args.args[1] == {"limit": "12", "has_photo": "true"}
-    assert browse[0]["photo"] == {
-        "url": photo["url"], "illustration": True, "license": "CC0-1.0", "credit": "",
-    }
+    recipes = await library.search("", suggestions=True, complexity="easy", suggestion_limit=24)
+    assert len(recipes) == 24
+    assert all(recipe["dish_type"] == "main" and recipe["photo"]["url"] for recipe in recipes)
+    assert all(not recipe["photo"]["illustration"] and recipe["complexity"]["level"] == "easy" for recipe in recipes)
 
-    await library.search("  Pancakes  ")
-    assert request.await_args.args[1] == {"limit": "12", "q": "Pancakes"}
-
-
-@pytest.mark.asyncio
-async def test_suggestions_are_limited_and_prioritise_varied_meals(hass, monkeypatch):
-    library = RecipeLibrary(hass, "test")
-    recipes = [
-        {
-            **SOURCE,
-            "id": f"enwb:{index}",
-            "category": "dessert" if index == 0 else "dinner",
-            "cuisine": "mexican" if index == 9 else "italian",
-        }
-        for index in range(10)
-    ]
-    request = AsyncMock(return_value={"results": recipes})
-    monkeypatch.setattr(library, "_request", request)
-
-    suggestions = await library.search("", suggestions=True)
-
-    assert request.await_args.args[1] == {"limit": "24", "category": "dinner", "has_photo": "true"}
-    assert len(suggestions) == 8
-    assert [item["id"] for item in suggestions[:2]] == ["enwb:1", "enwb:9"]
-    assert "enwb:0" not in {item["id"] for item in suggestions}
-
-
-@pytest.mark.asyncio
-async def test_grouped_suggestions_reuse_cuisine_results_and_keep_preferences(hass, monkeypatch):
-    library = RecipeLibrary(hass, "test")
-
-    async def catalog(_url, params):
-        assert params["limit"] == "50"
-        recipes = {
-            "chinese": {
-                "id": "enwb:1", "name": "Chicken", "cuisine": "chinese",
-                "tags": ["high_protein"], "time_min": {"total": 45},
-            },
-            "japanese": {
-                "id": "enwb:2", "name": "Tofu", "cuisine": "japanese",
-                "tags": ["high_protein", "vegetarian"], "time_min": {"total": 30},
-            },
-            "thai": {
-                "id": "enwb:3", "name": "Soup", "cuisine": "thai",
-                "tags": ["vegetarian"], "time_min": {"total": 20},
-            },
-        }
-        recipe = recipes.get(params["cuisine"])
-        return {"results": [recipe] if recipe else []}
-
-    request = AsyncMock(side_effect=catalog)
-    monkeypatch.setattr(library, "_request", request)
-
-    protein = await library.search("", cuisine="asian", goal="high_protein", suggestions=True)
-    quick = await library.search("", cuisine="asian", goal="quick")
-
-    assert [item["id"] for item in protein] == ["enwb:1", "enwb:2"]
-    assert [item["id"] for item in quick] == ["enwb:2", "enwb:3"]
-    assert {call.args[1]["cuisine"] for call in request.await_args_list} == {
-        "chinese", "indian", "japanese", "korean", "thai",
-    }
-    assert request.await_count == 5
-
-
-@pytest.mark.asyncio
-async def test_single_cuisine_search_passes_preferences_to_catalog(hass, monkeypatch):
-    library = RecipeLibrary(hass, "test")
-    request = AsyncMock(return_value={"results": []})
-    monkeypatch.setattr(library, "_request", request)
-
-    assert await library.search("  pasta  ", cuisine="italian", goal="quick") == []
-    assert request.await_args.args[1] == {
-        "limit": "12", "q": "pasta", "cuisine": "italian", "max_total_minutes": "30",
-    }
-
-
-@pytest.mark.asyncio
-async def test_grouped_suggestions_include_matches_from_second_page(hass, monkeypatch):
-    library = RecipeLibrary(hass, "test")
-
-    async def catalog(_url, params):
-        if params["cuisine"] != "italian":
-            return {"results": []}
-        if "cursor" not in params:
-            return {"results": [SOURCE], "next_cursor": "more"}
-        assert params["cursor"] == "more"
-        return {"results": [{**SOURCE, "id": "enwb:1", "tags": ["budget"]}]}
-
-    request = AsyncMock(side_effect=catalog)
-    monkeypatch.setattr(library, "_request", request)
-
-    suggestions = await library.search("", cuisine="mediterranean", goal="budget", suggestions=True)
-
-    assert [item["id"] for item in suggestions] == ["enwb:1"]
-    assert request.await_count == 5
+    quick = await library.search("", cuisine="asian", goal="quick", complexity="easy", suggestions=True)
+    assert {row["id"] for row in quick} >= {"unitools:pad-krapow-moo", "unitools:yangzhou-fried-rice"}
+    assert all(row["minutes"] <= 30 for row in quick)
+    assert (await library.search("gyūdon"))[0]["id"] == "unitools:gyudon"
+    recipe = await library.get("unitools:pad-krapow-moo")
+    assert recipe["servings"] == 2
+    assert recipe["steps"] and recipe["ingredients"][0]["quantity"] == 300
+    assert recipe["photo"]["source_url"].endswith("Kraphao_moo.jpg")
+    assert recipe["attribution"]["license"] == "CC BY-SA 4.0"
+    assert not (await library.get("plwb:10140"))["id"].startswith("unitools:")
+    offline.assert_not_awaited()
 
 
 @pytest.mark.parametrize(("steps", "level"), [
@@ -191,23 +102,22 @@ def test_method_estimate_uses_steps_and_keeps_elapsed_time_separate(steps, level
 
 
 @pytest.mark.asyncio
-async def test_complexity_checks_detail_once_for_each_bounded_candidate(hass, monkeypatch):
+async def test_complexity_filters_the_full_snapshot_before_limiting(hass):
     library = RecipeLibrary(hass, "test")
-    rows = [{**SOURCE, "id": f"enwb:{i}"} for i in range(20)]
-
-    async def catalog(url, params):
-        if params:
-            return {"results": rows}
-        recipe_id = url.rsplit("/", 1)[1]
-        steps = ["Mix the flour and milk until smooth, then cook each pancake."]
-        return {"recipe": {**SOURCE, "id": recipe_id, "steps": steps if recipe_id == "enwb:3" else []}}
-
-    request = AsyncMock(side_effect=catalog)
-    monkeypatch.setattr(library, "_request", request)
-    assert [r["id"] for r in await library.search("cake", complexity="easy")] == ["enwb:3"]
-    assert request.await_count == 13
-    assert len(await library.search("cake", complexity="unrated")) == 11
-    assert request.await_count == 14
+    rows = [
+        normalize_recipe({
+            **SOURCE, "id": f"test:{index}", "category": "dinner",
+            "name": f"Recipe {index:02d}", "servings": 2,
+            "steps": ["Mix the flour and milk until smooth, then cook each pancake."] if index >= 18 else [],
+        })
+        for index in range(24)
+    ]
+    library._catalogue = {row["id"]: row for row in rows}
+    matches = await library.search("recipe", complexity="easy", result_limit=3)
+    assert [recipe["id"] for recipe in matches] == ["test:18", "test:19", "test:20"]
+    plan = await library.search("", meal_plan=True, suggestions=True)
+    assert len(plan) == 6
+    assert all(recipe["complexity"]["level"] == "easy" for recipe in plan)
 
 
 @pytest.mark.asyncio
@@ -218,6 +128,7 @@ async def test_legacy_favourite_survives_outage_then_persists_recovered_method(m
     storage.async_load.return_value = {old["id"]: old}
     monkeypatch.setattr("custom_components.calee.recipes.Store", Mock(return_value=storage))
     library = RecipeLibrary(Mock(), "test")
+    library._catalogue = {}
     steps = ["Mix all four ingredients and cook in a hot pan."]
     monkeypatch.setattr(library, "_request", AsyncMock(side_effect=[
         HomeAssistantError("Offline"), {"recipe": {**SOURCE, "steps": steps}},

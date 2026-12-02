@@ -1,11 +1,16 @@
-"""Open Recipe Corpus client and saved household recipes."""
+"""Local recipe catalogue, legacy lookups and saved household recipes."""
 
 from __future__ import annotations
 
 import asyncio
+import gzip
+import json
 import math
 import re
-from collections import deque
+import unicodedata
+from collections import Counter, deque
+from functools import lru_cache
+from pathlib import Path
 from time import monotonic
 from typing import Any
 from urllib.parse import urlsplit
@@ -16,26 +21,26 @@ from homeassistant.exceptions import HomeAssistantError
 from homeassistant.helpers.aiohttp_client import async_get_clientsession
 from homeassistant.helpers.storage import Store
 
-from .recipe_method import estimate_complexity
+from .recipe_method import COMPLEXITIES, estimate_complexity
 from .seasonal_food import SeasonalProduce
 
 BASE_URL = "https://recipes.airon.app/v1/recipes"
 CHANGE_EVENT = "calee_changed"
 USER_AGENT = "Calee/2026.11 (https://github.com/icn-brendon/calee)"
 RECIPE_CUISINES = {
-    "asian": ("chinese", "indian", "japanese", "korean", "thai"),
+    "asian": ("chinese", "filipino", "indian", "indonesian", "japanese", "korean", "malaysian", "singaporean", "thai", "vietnamese"),
     "italian": ("italian",),
     "mexican": ("mexican",),
-    "mediterranean": ("greek", "italian", "middle_eastern", "spanish"),
+    "mediterranean": ("greek", "italian", "middle_eastern", "portuguese", "spanish", "turkish"),
 }
 RECIPE_GOALS = ("high_protein", "quick", "vegetarian", "budget")
 QUICK_MINUTES = 30
-CUISINE_CACHE_SECONDS = 300
+SUGGESTION_LIMIT = 8
+CATALOGUE_PATH = Path(__file__).with_name("recipe_data") / "catalogue.json.gz"
 
 
 class RecipeRateLimited(HomeAssistantError):
-    """The public catalogue's rate limit was reached."""
-SUGGESTION_LIMIT = 8
+    """The legacy recipe service's rate limit was reached."""
 
 
 def _positive_number(value: Any) -> bool:
@@ -84,9 +89,12 @@ def normalize_recipe(data: dict[str, Any]) -> dict[str, Any]:
 
     raw_steps = data.get("steps")
     steps = [item.strip() for item in raw_steps if isinstance(item, str) and item.strip()] if isinstance(raw_steps, list) else []
+    complexity = estimate_complexity(steps, ingredients)
+    if data.get("difficulty") in COMPLEXITIES and complexity["level"] != "unrated":
+        complexity = {"level": data["difficulty"], "reason": "Difficulty supplied by UniTools."}
     return {
         "steps": steps,
-        "complexity": estimate_complexity(steps, ingredients),
+        "complexity": complexity,
         "id": data["id"],
         "name": data["name"].strip(),
         "summary": data.get("summary") or "",
@@ -104,6 +112,10 @@ def normalize_recipe(data: dict[str, Any]) -> dict[str, Any]:
             "credit": photo.get("credit") or photo.get("author") or "",
             "license": photo.get("license") or "",
             "illustration": photo.get("ai_generated") is True,
+            **{
+                key: url for key in ("source_url", "license_url")
+                if (url := _https_url(photo.get(key)))
+            },
         },
         "attribution": {
             "credit": credit.get("credit") or credit.get("title") or "Open Recipe Corpus",
@@ -125,38 +137,51 @@ def _matches_goal(recipe: dict[str, Any], goal: str) -> bool:
     return not goal or goal in recipe["tags"]
 
 
+def _fold(text: str) -> str:
+    return "".join(char for char in unicodedata.normalize("NFKD", text.casefold()) if not unicodedata.combining(char))
+
+
+@lru_cache(maxsize=1)
+def _read_catalogue() -> dict[str, dict]:
+    with gzip.open(CATALOGUE_PATH, "rt", encoding="utf-8") as stream:
+        return {row["id"]: normalize_recipe(row) for row in json.load(stream)}
+
+
 def _top_suggestions(
-    recipes: list[dict[str, Any]], produce: SeasonalProduce | None = None, limit: int = SUGGESTION_LIMIT,
+    recipes: list[dict[str, Any]], produce: SeasonalProduce | None, limit: int,
 ) -> list[dict[str, Any]]:
-    """Prioritise meals and spread the picks across different cuisines."""
+    """Feature photographed mains with seasonal ingredients and vary cuisines."""
     if produce:
         recipes = [
-            {**recipe, "seasonal_matches": produce.matches(recipe.get("ingredient_names", []))}
+            {**recipe, "seasonal_matches": produce.matches(recipe["ingredient_names"])}
             for recipe in recipes
         ]
-    ranked = sorted(
-        recipes,
-        key=lambda recipe: (
+
+    def quality(recipe):
+        return (
             recipe["category"] not in ("dinner", "lunch"),
-            -len(recipe.get("seasonal_matches", [])),
-            not bool(recipe["photo"]["url"]),
-            recipe["minutes"] is None,
-            (recipe["minutes"] or 0) > 60,
-        ),
-    )
-    first_by_cuisine = {}
+            recipe["dish_type"] != "main",
+            not recipe["photo"]["url"] or recipe["photo"]["illustration"],
+            not recipe.get("seasonal_matches"),
+            recipe["minutes"] is None or recipe["minutes"] > 60,
+        )
+
+    ranked = sorted(recipes, key=lambda recipe: (
+        quality(recipe), -len(recipe.get("seasonal_matches", [])), recipe["name"].casefold(),
+    ))
+    cuisine_count = Counter()
+    featured = []
+    names = set()
     for recipe in ranked:
-        first_by_cuisine.setdefault(recipe["cuisine"], recipe)
-    featured = {recipe["id"] for recipe in first_by_cuisine.values()}
-    picks = [*first_by_cuisine.values(), *(recipe for recipe in ranked if recipe["id"] not in featured)]
-    if produce:
-        # Preserve variety among matched (and unmatched) meals without
-        # giving a marginal cuisine pick more weight than seasonal matches.
-        picks.sort(key=lambda recipe: (
-            recipe["category"] not in ("dinner", "lunch"),
-            not recipe["seasonal_matches"],
-        ))
-    return picks[:limit]
+        title = _fold(recipe["name"])
+        if title in names:
+            continue
+        names.add(title)
+        group = (quality(recipe), recipe["cuisine"])
+        featured.append((group[0], cuisine_count[group], recipe))
+        cuisine_count[group] += 1
+    featured.sort(key=lambda result: result[:2])
+    return [row for _, _, row in featured[:limit]]
 
 
 class RecipeLibrary:
@@ -171,8 +196,8 @@ class RecipeLibrary:
         self._detail_lock = asyncio.Lock()
         self._rate_lock = asyncio.Lock()
         self._starts: deque[float] = deque()
-        self._cuisine_lock = asyncio.Lock()
-        self._cuisine_cache: dict[tuple[str, str], tuple[float, list[dict[str, Any]]]] = {}
+        self._catalogue: dict[str, dict] | None = None
+        self._catalogue_lock = asyncio.Lock()
 
     async def _request(self, url: str, params: dict[str, str]) -> dict[str, Any]:
         async with self._rate_lock:
@@ -201,100 +226,47 @@ class RecipeLibrary:
         except (ClientError, TimeoutError, ValueError) as err:
             raise HomeAssistantError("Could not reach the open recipe catalog. Try again.") from err
 
-    async def _search_page(self, params: dict[str, str]) -> tuple[list[dict[str, Any]], str | None]:
-        payload = await self._request(BASE_URL, params)
-        results = payload.get("results")
-        if not isinstance(results, list):
-            raise HomeAssistantError("The open recipe catalog returned an unexpected response.")
-        recipes = [
-            normalize_recipe(item)
-            for item in results
-            if isinstance(item, dict) and isinstance(item.get("id"), str)
-            and isinstance(item.get("name"), str) and item["name"].strip()
-        ]
-        # The list endpoint omits the method. A missing method here tells us
-        # nothing about the difficulty of the full recipe.
-        for recipe in recipes:
-            recipe.pop("steps")
-            recipe.pop("complexity")
-        cursor = payload.get("next_cursor")
-        return recipes, cursor if isinstance(cursor, str) else None
-
-    async def _cuisine_results(self, cuisine: str, query: str) -> list[dict[str, Any]]:
-        key = (cuisine, query)
-        cached = self._cuisine_cache.get(key)
-        if cached and monotonic() < cached[0]:
-            return cached[1]
-        params = {"limit": "50", "cuisine": cuisine}
-        if query:
-            params["q"] = query
-        results, cursor = await self._search_page(params)
-        # Two pages cover the current catalogue's largest cuisine in either group.
-        if cursor:
-            extra, _ = await self._search_page({**params, "cursor": cursor})
-            results.extend(extra)
-        if key not in self._cuisine_cache and len(self._cuisine_cache) >= 32:
-            self._cuisine_cache.pop(next(iter(self._cuisine_cache)))
-        self._cuisine_cache[key] = (monotonic() + CUISINE_CACHE_SECONDS, results)
-        return results
+    async def _catalogue_records(self) -> dict[str, dict]:
+        async with self._catalogue_lock:
+            if self._catalogue is None:
+                try:
+                    self._catalogue = await self.hass.async_add_executor_job(_read_catalogue)
+                except (OSError, ValueError) as error:
+                    raise HomeAssistantError("Could not read Calee's local recipe catalogue.") from error
+            return self._catalogue
 
     async def search(
         self, query: str, *, cuisine: str = "", goal: str = "", complexity: str = "", suggestions: bool = False,
-        produce: SeasonalProduce | None = None, suggestion_limit: int = SUGGESTION_LIMIT,
+        produce: SeasonalProduce | None = None, suggestion_limit: int = SUGGESTION_LIMIT, result_limit: int = 12,
+        meal_plan: bool = False,
     ) -> list[dict[str, Any]]:
-        """Search the catalogue or choose a short set of dishes matching the preferences."""
-        query = query.strip()
+        """Search all bundled recipes before selecting visible results."""
+        catalogue = await self._catalogue_records()
+        query = _fold(query.strip())
+        words = query.split()
         cuisines = RECIPE_CUISINES.get(cuisine, ())
-
-        # The provider accepts one cuisine per request. Cache the individual lists
-        # so changing the cooking goal does not repeat the group requests.
-        if len(cuisines) > 1:
-            async with self._cuisine_lock:
-                results_by_cuisine = await asyncio.gather(
-                    *(self._cuisine_results(value, query) for value in cuisines)
-                )
-            results = {
-                recipe["id"]: recipe
-                for matches in results_by_cuisine
-                for recipe in matches
-                if _matches_goal(recipe, goal)
-            }
-            matches = await self._filter_complexity(list(results.values()), complexity, suggestions)
-            return _top_suggestions(matches, produce, suggestion_limit) if suggestions else matches[:12]
-
-        params = {"limit": ("50" if produce else "24") if suggestions else "12"}
-        if query:
-            params["q"] = query
-        elif not (cuisine or goal or complexity):
-            if not (suggestions and produce):
-                params["has_photo"] = "true"
-            if suggestions:
-                params["category"] = "dinner"
-        if cuisines:
-            params["cuisine"] = cuisines[0]
-        if goal == "quick":
-            params["max_total_minutes"] = str(QUICK_MINUTES)
-        elif goal:
-            params["tags"] = goal
-
-        if complexity and suggestions and not query and not cuisines:
-            params["category"] = "dinner"
-        results, _ = await self._search_page(params)
-        results = await self._filter_complexity(results, complexity, suggestions)
-        return _top_suggestions(results, produce, suggestion_limit) if suggestions else results
-
-    async def _filter_complexity(self, results: list[dict], complexity: str, suggestions: bool) -> list[dict]:
-        if not complexity:
-            # A compact result has no method. Only show grades from known details.
-            return [self._opened.get(row["id"], row) for row in results]
-        if suggestions:
-            results = sorted(results, key=lambda row: row["category"] not in ("lunch", "dinner"))
         matches = []
-        for row in results[:12]:
-            recipe = await self.get(row["id"])
-            if recipe.get("complexity", {}).get("level") == complexity:
-                matches.append(recipe)
-        return matches
+        for recipe in catalogue.values():
+            if (cuisines and recipe["cuisine"] not in cuisines) or not _matches_goal(recipe, goal):
+                continue
+            if complexity and recipe["complexity"]["level"] != complexity:
+                continue
+            if meal_plan and (recipe["category"] not in ("lunch", "dinner") or not recipe["servings"]
+                              or recipe["complexity"]["level"] == "unrated"):
+                continue
+            if words:
+                title = _fold(recipe["name"])
+                searchable = _fold(" ".join([recipe["name"], *recipe["ingredient_names"]]))
+                if not all(word in searchable for word in words):
+                    continue
+                priority = (title != query, query not in title, not bool(recipe["photo"]["url"]), title)
+            else:
+                priority = (recipe["name"].casefold(),)
+            matches.append((priority, recipe))
+        if suggestions:
+            return _top_suggestions([recipe for _, recipe in matches], produce, suggestion_limit)
+        matches.sort(key=lambda match: match[0])
+        return [recipe for _, recipe in matches[:result_limit]]
 
     async def cached_detail(self, recipe_id: str) -> dict | None:
         """Return a known detail without contacting the catalogue."""
@@ -302,7 +274,9 @@ class RecipeLibrary:
             return self._opened[recipe_id]
         async with self._lock:
             saved = (await self._load()).get(recipe_id)
-        return saved if saved and "steps" in saved else None
+        if saved and "steps" in saved:
+            return saved
+        return (await self._catalogue_records()).get(recipe_id)
 
     async def get(self, recipe_id: str) -> dict[str, Any]:
         if not re.fullmatch(r"[a-zA-Z0-9][a-zA-Z0-9:_-]{0,120}", recipe_id):
@@ -314,12 +288,14 @@ class RecipeLibrary:
                 return saved
             if recipe_id in self._opened:
                 return self._opened[recipe_id]
+            local = (await self._catalogue_records()).get(recipe_id)
+            if local is not None and saved is None:
+                return local
             try:
-                payload = await self._request(f"{BASE_URL}/{recipe_id}", {})
-                source = _object(payload.get("recipe"))
-                if source.get("id") != recipe_id:
-                    raise HomeAssistantError("The open recipe catalog returned an unexpected recipe.")
-                recipe = normalize_recipe(source)
+                if local is not None:
+                    recipe = local
+                else:
+                    recipe = await self._legacy_recipe(recipe_id)
             except HomeAssistantError:
                 if not saved:
                     raise
@@ -335,6 +311,15 @@ class RecipeLibrary:
                 self._opened.pop(next(iter(self._opened)))
             self._opened[recipe_id] = recipe
             return recipe
+
+    async def _legacy_recipe(self, recipe_id: str) -> dict:
+        if recipe_id.startswith("unitools:"):
+            raise HomeAssistantError("That recipe is no longer available.")
+        payload = await self._request(f"{BASE_URL}/{recipe_id}", {})
+        source = _object(payload.get("recipe"))
+        if source.get("id") != recipe_id:
+            raise HomeAssistantError("The legacy recipe service returned an unexpected recipe.")
+        return normalize_recipe(source)
 
     async def _load(self) -> dict[str, dict]:
         if self._favourites is None:

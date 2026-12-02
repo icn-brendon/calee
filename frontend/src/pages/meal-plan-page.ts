@@ -439,7 +439,7 @@ export class CaleeMealPlanPage extends LitElement {
                       ${row.seasonal_matches?.length ? html`<span class="seasonal">In season in Australia · ${row.seasonal_matches.join(", ")}</span>` : nothing}
                     </span>
                   </label>
-                  ${row.url ? html`<a href=${row.url} target="_blank" rel="noopener noreferrer" aria-label=${`Open original recipe for ${row.title}`}>↗</a>` : nothing}
+                  ${row.url ? html`<a href=${row.url} target="_blank" rel="noopener noreferrer" aria-label=${`Open recipe source for ${row.title}`}>↗</a>` : nothing}
                 </div>
                 ${!this._receipt ? html`
                   <div class="slot-actions">
