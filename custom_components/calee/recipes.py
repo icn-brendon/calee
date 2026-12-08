@@ -29,6 +29,7 @@ CHANGE_EVENT = "calee_changed"
 USER_AGENT = "Calee/2026.11 (https://github.com/icn-brendon/calee)"
 RECIPE_CUISINES = {
     "asian": ("chinese", "filipino", "indian", "indonesian", "japanese", "korean", "malaysian", "singaporean", "thai", "vietnamese"),
+    "japanese": ("japanese",),
     "italian": ("italian",),
     "mexican": ("mexican",),
     "mediterranean": ("greek", "italian", "middle_eastern", "portuguese", "spanish", "turkish"),

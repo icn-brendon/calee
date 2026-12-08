@@ -2,6 +2,12 @@
 
 All notable changes to Calee are documented here.
 
+## 2026.12.9
+
+### Added
+
+- Choose Japanese under Cuisine in Recipes and Plan my week. The filter combines with cooking time and difficulty.
+
 ## 2026.12.8
 
 ### Added
