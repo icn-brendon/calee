@@ -77,6 +77,9 @@ async def test_local_catalogue_ranks_photographed_mains_and_applies_filters(hass
     quick = await library.search("", cuisine="asian", goal="quick", complexity="easy", suggestions=True)
     assert {row["id"] for row in quick} >= {"unitools:pad-krapow-moo", "unitools:yangzhou-fried-rice"}
     assert all(row["minutes"] <= 30 for row in quick)
+    japanese = await library.search("", cuisine="japanese", goal="quick", suggestions=True)
+    assert {row["id"] for row in japanese} >= {"unitools:gyudon"}
+    assert all(row["cuisine"] == "japanese" and row["minutes"] <= 30 for row in japanese)
     assert (await library.search("gyūdon"))[0]["id"] == "unitools:gyudon"
     recipe = await library.get("unitools:pad-krapow-moo")
     assert recipe["servings"] == 2

@@ -16394,6 +16394,7 @@ const STORAGE_KEY = "calee-recipe-preferences";
 const CUISINES = [
   { value: "", label: "Any cuisine" },
   { value: "asian", label: "Asian-inspired" },
+  { value: "japanese", label: "Japanese" },
   { value: "italian", label: "Italian" },
   { value: "mexican", label: "Mexican" },
   { value: "mediterranean", label: "Mediterranean" }
