@@ -13,6 +13,8 @@ export interface Recipe {
   id: string;
   name: string;
   summary: string;
+  region?: string;
+  reference?: boolean;
   servings: number | null;
   minutes: number | null;
   ingredients: Ingredient[];

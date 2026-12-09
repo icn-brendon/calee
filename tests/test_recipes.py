@@ -139,3 +139,35 @@ async def test_legacy_favourite_survives_outage_then_persists_recovered_method(m
     assert await library.get(old["id"]) == old
     assert (await library.get(old["id"]))["steps"] == steps
     assert storage.async_save.await_args.args[0][old["id"]]["complexity"]["level"] == "easy"
+
+
+@pytest.mark.asyncio
+async def test_japanese_expansion_keeps_source_links_out_of_the_planner(hass):
+    from custom_components.calee.meal_schedule import can_prep
+
+    library = RecipeLibrary(hass, "test")
+    browse = await library.search("", cuisine="japanese", suggestions=True, suggestion_limit=200)
+    assert len(browse) == 150
+    assert all(row["cuisine"] == "japanese" for row in browse)
+    assert len({row["region"] for row in browse if row["region"]}) == 46
+    assert {"unitools:gyudon", "jp:tonkatsu", "maff:3951"} <= {row["id"] for row in browse}
+
+    for query in ("tonkatsu", "Japanese pork cutlet", "とんかつ"):
+        top, *_ = await library.search(query, cuisine="japanese")
+        assert top["id"] == "jp:tonkatsu"
+
+    tonkatsu = await library.get("jp:tonkatsu")
+    assert tonkatsu["servings"] == 2
+    assert tonkatsu["steps"] and tonkatsu["ingredients"]
+    assert tonkatsu["photo"]["license"] == "CC0 1.0"
+    assert not can_prep(tonkatsu)
+
+    regional = await library.search("Okinawa", cuisine="japanese")
+    assert regional and all(row["region"] == "Okinawa" for row in regional)
+    await library.set_favourite("maff:3951", True)
+    (favourite,) = await library.favourites()
+    assert favourite["reference"] and favourite["attribution"]["url"].endswith("/3951/index.html")
+
+    picks = await library.search("", cuisine="japanese", meal_plan=True, suggestions=True, suggestion_limit=200)
+    assert "jp:tonkatsu" in {row["id"] for row in picks}
+    assert all(row["servings"] and row["steps"] and not row["reference"] for row in picks)

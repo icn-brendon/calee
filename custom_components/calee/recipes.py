@@ -38,6 +38,7 @@ RECIPE_GOALS = ("high_protein", "quick", "vegetarian", "budget")
 QUICK_MINUTES = 30
 SUGGESTION_LIMIT = 8
 CATALOGUE_PATH = Path(__file__).with_name("recipe_data") / "catalogue.json.gz"
+MAFF_CREDIT = "Japan Ministry of Agriculture, Forestry and Fisheries"
 
 
 class RecipeRateLimited(HomeAssistantError):
@@ -72,6 +73,8 @@ def normalize_recipe(data: dict[str, Any]) -> dict[str, Any]:
     minutes = _object(data.get("time_min")).get("total")
     tags = data.get("tags")
     names = data.get("ingredient_names")
+    aliases = data.get("aliases")
+    reference = data.get("reference") is True
     ingredients = []
     source_ingredients = data.get("ingredients")
     for item in source_ingredients if isinstance(source_ingredients, list) else []:
@@ -102,6 +105,9 @@ def normalize_recipe(data: dict[str, Any]) -> dict[str, Any]:
         "category": data.get("category") or "",
         "dish_type": data.get("dish_type") or "",
         "cuisine": data.get("cuisine") or "",
+        "aliases": [item for item in aliases if isinstance(item, str)] if isinstance(aliases, list) else [],
+        "region": data.get("region") or "",
+        "reference": reference,
         "tags": [tag for tag in tags if isinstance(tag, str)] if isinstance(tags, list) else [],
         "servings": data.get("servings") if _positive_number(data.get("servings")) else None,
         "minutes": minutes if _positive_number(minutes) else None,
@@ -123,8 +129,10 @@ def normalize_recipe(data: dict[str, Any]) -> dict[str, Any]:
             "url": _https_url(credit.get("url")),
             "revision_url": _https_url(credit.get("revision_url")),
             "history_url": _https_url(credit.get("history_url")),
-            "license": credit.get("license") or "CC BY-SA 4.0",
-            "license_url": _https_url(credit.get("license_url")) or "https://creativecommons.org/licenses/by-sa/4.0/",
+            "license": credit.get("license") or ("" if reference else "CC BY-SA 4.0"),
+            "license_url": _https_url(credit.get("license_url")) or (
+                "" if reference else "https://creativecommons.org/licenses/by-sa/4.0/"
+            ),
             "changes": credit.get("changes") or "",
             "translated": bool(credit.get("machine_translated") or data.get("machine_translated")),
         },
@@ -145,7 +153,17 @@ def _fold(text: str) -> str:
 @lru_cache(maxsize=1)
 def _read_catalogue() -> dict[str, dict]:
     with gzip.open(CATALOGUE_PATH, "rt", encoding="utf-8") as stream:
-        return {row["id"]: normalize_recipe(row) for row in json.load(stream)}
+        rows = json.load(stream)
+    rows.extend(json.loads(CATALOGUE_PATH.with_name("japanese-recipes.json").read_text(encoding="utf-8")))
+    references = json.loads(CATALOGUE_PATH.with_name("japanese-references.json").read_text(encoding="utf-8"))
+    rows.extend({
+        **row, "reference": True, "cuisine": "japanese",
+        "attribution": {"credit": row.get("credit", MAFF_CREDIT), "url": row["url"]},
+    } for row in references)
+    catalogue = {row["id"]: normalize_recipe(row) for row in rows}
+    if len(catalogue) != len(rows):
+        raise ValueError("Duplicate recipe IDs in the local catalogue")
+    return catalogue
 
 
 def _top_suggestions(
@@ -250,6 +268,8 @@ class RecipeLibrary:
         for recipe in catalogue.values():
             if (cuisines and recipe["cuisine"] not in cuisines) or not _matches_goal(recipe, goal):
                 continue
+            if recipe["reference"] and (meal_plan or complexity or (suggestions and cuisine != "japanese")):
+                continue
             if complexity and recipe["complexity"]["level"] != complexity:
                 continue
             if meal_plan and (recipe["category"] not in ("lunch", "dinner") or not recipe["servings"]
@@ -257,10 +277,15 @@ class RecipeLibrary:
                 continue
             if words:
                 title = _fold(recipe["name"])
-                searchable = _fold(" ".join([recipe["name"], *recipe["ingredient_names"]]))
+                aliases = [_fold(alias) for alias in recipe["aliases"]]
+                searchable = " ".join((title, *aliases, _fold(recipe["region"]),
+                                       *(_fold(name) for name in recipe["ingredient_names"])))
                 if not all(word in searchable for word in words):
                     continue
-                priority = (title != query, query not in title, not bool(recipe["photo"]["url"]), title)
+                priority = (
+                    query not in (title, *aliases), query not in title,
+                    recipe["reference"], not bool(recipe["photo"]["url"]), title,
+                )
             else:
                 priority = (recipe["name"].casefold(),)
             matches.append((priority, recipe))
@@ -314,7 +339,7 @@ class RecipeLibrary:
             return recipe
 
     async def _legacy_recipe(self, recipe_id: str) -> dict:
-        if recipe_id.startswith("unitools:"):
+        if recipe_id.startswith(("unitools:", "jp:", "jp-reference:", "maff:")):
             raise HomeAssistantError("That recipe is no longer available.")
         payload = await self._request(f"{BASE_URL}/{recipe_id}", {})
         source = _object(payload.get("recipe"))

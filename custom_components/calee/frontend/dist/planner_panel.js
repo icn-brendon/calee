@@ -16645,7 +16645,9 @@ function message(error, fallback) {
 function recipeMeta(recipe) {
   return [
     recipe.minutes && `${recipe.minutes} min`,
-    recipe.servings && `Serves ${recipe.servings}`
+    recipe.servings && `Serves ${recipe.servings}`,
+    recipe.region,
+    recipe.reference && "External recipe"
   ].filter(Boolean).join(" · ");
 }
 let CaleeRecipesPage = class extends i$3 {
@@ -16724,7 +16726,7 @@ let CaleeRecipesPage = class extends i$3 {
     try {
       const results = await this.hass.callWS({
         type: "calee/recipes/search",
-        limit: 48,
+        limit: cuisine === "japanese" ? 200 : 48,
         ...query ? { query } : { suggestions: true },
         ...cuisine ? { cuisine } : {},
         ...goal ? { goal } : {},
@@ -16865,7 +16867,7 @@ let CaleeRecipesPage = class extends i$3 {
           <div class="detail-intro">
             <h1 class="detail-title" tabindex="-1">${recipe.name}</h1>
             ${recipeMeta(recipe) ? b`<p class="meta detail-meta">${recipeMeta(recipe)}</p>` : A}
-            ${recipe.complexity ? b`<p class="meta complexity">
+            ${recipe.complexity && !recipe.reference ? b`<p class="meta complexity">
               <strong>${COMPLEXITY_LABELS[recipe.complexity.level]}</strong> · ${recipe.complexity.reason}
             </p>` : A}
             ${recipe.steps?.length ? b`<p class="source-method"><button @click=${() => {
@@ -16890,7 +16892,7 @@ let CaleeRecipesPage = class extends i$3 {
               <p class="source-method"><a href=${attribution.url} target="_blank" rel="noopener noreferrer">${attribution.credit === "UniTools" ? "View the UniTools dataset" : "Read the original recipe and method"}</a></p>
             ` : A}
           </div>
-          <div class="ingredients-section">
+          ${!recipe.reference ? b`<div class="ingredients-section">
             <h2>Ingredients</h2>
             ${recipe.ingredients.length ? b`
               <ul class="ingredients">
@@ -16923,19 +16925,19 @@ let CaleeRecipesPage = class extends i$3 {
               </div>
             ` : A}
             ${this._detailError ? b`<p class="error" role="alert">${this._detailError}</p>` : A}
-          </div>
+          </div>` : A}
         </div>
-        <section class="method-guide" aria-labelledby="recipe-guide">
+        ${!recipe.reference ? b`<section class="method-guide" aria-labelledby="recipe-guide">
           <h2 id="recipe-guide" tabindex="-1">Cooking guide</h2>
           <calee-recipe-method .recipe=${recipe}></calee-recipe-method>
-        </section>
+        </section>` : A}
         <footer class="attribution">
           <p>${attribution.credit}${attribution.translated ? " · Machine translated" : ""}</p>
-          <p>
+          ${attribution.license_url ? b`<p>
             ${attribution.revision_url ? b`<a href=${attribution.revision_url} target="_blank" rel="noopener noreferrer">Revision</a> · ` : A}
             ${attribution.history_url ? b`<a href=${attribution.history_url} target="_blank" rel="noopener noreferrer">History</a> · ` : A}
             <a href=${attribution.license_url} target="_blank" rel="noopener noreferrer">${attribution.license}</a>
-          </p>
+          </p>` : A}
           ${attribution.changes ? b`<p>${attribution.changes}</p>` : A}
         </footer>
       </section>
@@ -16947,7 +16949,7 @@ let CaleeRecipesPage = class extends i$3 {
     const list = showingFavourites ? this._favourites : this._results;
     const visible = showingFavourites ? list : list.slice(0, this._visibleRecipes);
     const error = showingFavourites ? this._libraryError : this._searchError;
-    const resultsHeading = showingFavourites ? "Saved recipes" : this._showSuggestions ? "Top suggestions" : "Search results";
+    const resultsHeading = showingFavourites ? "Saved recipes" : !this._showSuggestions ? "Search results" : this._preferences?.cuisine === "japanese" ? "Japanese recipes" : "Top suggestions";
     return b`
       <main class="shell">
         <header>
@@ -16997,7 +16999,7 @@ let CaleeRecipesPage = class extends i$3 {
                     ${this._renderThumbnail(recipe)}
                     <span class="tile-text">${recipe.name}
                       ${recipeMeta(recipe) ? b`<span class="meta">${recipeMeta(recipe)}</span>` : A}
-                      ${recipe.complexity ? b`<span class="meta">${COMPLEXITY_LABELS[recipe.complexity.level]}</span>` : A}
+                      ${recipe.complexity && !recipe.reference ? b`<span class="meta">${COMPLEXITY_LABELS[recipe.complexity.level]}</span>` : A}
                       ${recipe.seasonal_matches?.length ? b`<span class="seasonal">In season in Australia · ${recipe.seasonal_matches.join(", ")}</span>` : A}
                       ${recipe.photo.url ? b`<span class="meta">${recipe.photo.illustration ? "AI illustration" : "Dish photo"}</span>` : A}
                     </span>

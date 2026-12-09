@@ -2,6 +2,13 @@
 
 All notable changes to Calee are documented here.
 
+## 2026.12.10
+
+### Added
+
+- Browse 150 Japanese dishes, including 136 links to original recipes and four new recipes with measured ingredients and cooking steps for meal planning.
+- Find tonkatsu by its Japanese or English name. Tonkatsu and karaage cook fresh in the weekly planner.
+
 ## 2026.12.9
 
 ### Added

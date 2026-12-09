@@ -1,0 +1,340 @@
+[
+  {
+    "id": "jp:tonkatsu",
+    "name": "Tonkatsu (Japanese pork cutlet)",
+    "aliases": [
+      "tonkatsu",
+      "Japanese pork cutlet",
+      "豚カツ",
+      "とんかつ",
+      "トンカツ"
+    ],
+    "summary": "Crisp panko-coated pork with shredded cabbage, rice and tonkatsu sauce.",
+    "category": "dinner",
+    "dish_type": "main",
+    "cuisine": "japanese",
+    "region": "",
+    "servings": 2,
+    "time_min": {
+      "total": 35
+    },
+    "tags": [
+      "fresh_only"
+    ],
+    "ingredients": [
+      {
+        "name": "Boneless pork loin cutlets",
+        "qty": 2,
+        "unit": "pcs"
+      },
+      {
+        "name": "Salt",
+        "qty": 0.5,
+        "unit": "tsp"
+      },
+      {
+        "name": "Black pepper",
+        "qty": 0.125,
+        "unit": "tsp"
+      },
+      {
+        "name": "Plain flour",
+        "qty": 20,
+        "unit": "g"
+      },
+      {
+        "name": "Egg",
+        "qty": 1,
+        "unit": "pcs"
+      },
+      {
+        "name": "Panko breadcrumbs",
+        "qty": 30,
+        "unit": "g"
+      },
+      {
+        "name": "Vegetable oil",
+        "qty": null,
+        "unit": ""
+      },
+      {
+        "name": "Japanese short-grain rice",
+        "qty": 150,
+        "unit": "g"
+      },
+      {
+        "name": "Green cabbage",
+        "qty": 120,
+        "unit": "g"
+      },
+      {
+        "name": "Tonkatsu sauce",
+        "qty": 40,
+        "unit": "mL"
+      }
+    ],
+    "steps": [
+      "Cook the rice according to the packet instructions. Finely shred the cabbage.",
+      "Pat the pork dry and flatten the cutlets to an even thickness of about 1 cm. Season both sides with the salt and pepper.",
+      "Set out separate plates for the flour, beaten egg and panko. Coat the pork in that order and gently press on the crumbs.",
+      "Heat about 1 cm of oil in a deep, heavy frying pan to 170°C. Fry the cutlets in batches, turning once, until the crumbs are golden and the centre reaches 70°C.",
+      "Drain the cutlets on a rack and rest for 3 minutes. Slice and serve with the cabbage, rice and tonkatsu sauce."
+    ],
+    "photo": {
+      "url": "https://upload.wikimedia.org/wikipedia/commons/thumb/6/66/Tonkatsu_001.jpg/960px-Tonkatsu_001.jpg",
+      "source_url": "https://commons.wikimedia.org/wiki/File:Tonkatsu_001.jpg",
+      "author": "Ocdp",
+      "license": "CC0 1.0",
+      "license_url": "https://creativecommons.org/publicdomain/zero/1.0/"
+    },
+    "attribution": {
+      "credit": "Wikibooks contributors",
+      "url": "https://en.wikibooks.org/wiki/Cookbook:Tonkatsu",
+      "revision_url": "https://en.wikibooks.org/w/index.php?title=Cookbook:Tonkatsu&oldid=4633386",
+      "history_url": "https://en.wikibooks.org/w/index.php?title=Cookbook:Tonkatsu&action=history",
+      "license": "CC BY-SA 4.0",
+      "license_url": "https://creativecommons.org/licenses/by-sa/4.0/",
+      "changes": "Adapted for two servings with a rewritten method, metric measures and ready-made sauce."
+    }
+  },
+  {
+    "id": "jp:karaage",
+    "name": "Karaage (Japanese fried chicken)",
+    "aliases": [
+      "tori karaage",
+      "から揚げ",
+      "唐揚げ"
+    ],
+    "summary": "Ginger and soy-marinated chicken thighs in a crisp potato-starch crust.",
+    "category": "dinner",
+    "dish_type": "main",
+    "cuisine": "japanese",
+    "region": "",
+    "servings": 2,
+    "time_min": {
+      "total": 30
+    },
+    "tags": [
+      "fresh_only"
+    ],
+    "ingredients": [
+      {
+        "name": "Boneless chicken thighs",
+        "qty": 300,
+        "unit": "g"
+      },
+      {
+        "name": "Fresh ginger",
+        "qty": 10,
+        "unit": "g"
+      },
+      {
+        "name": "Garlic",
+        "qty": 10,
+        "unit": "g"
+      },
+      {
+        "name": "Soy sauce",
+        "qty": 30,
+        "unit": "mL"
+      },
+      {
+        "name": "Sesame oil",
+        "qty": 10,
+        "unit": "mL"
+      },
+      {
+        "name": "Black pepper",
+        "qty": 0.25,
+        "unit": "tsp"
+      },
+      {
+        "name": "Plain flour",
+        "qty": 20,
+        "unit": "g"
+      },
+      {
+        "name": "Potato starch",
+        "qty": 20,
+        "unit": "g"
+      },
+      {
+        "name": "Egg",
+        "qty": 1,
+        "unit": "pcs"
+      },
+      {
+        "name": "Vegetable oil",
+        "qty": null,
+        "unit": ""
+      }
+    ],
+    "steps": [
+      "Cut the chicken into bite-sized pieces. Toss it with grated ginger and garlic, soy sauce, sesame oil and pepper. Chill for 10 minutes.",
+      "Heat oil to 170°C in a deep, heavy frying pan. Beat the egg in a bowl and mix the two flours in a separate dish.",
+      "Lift the chicken from the marinade and coat each piece with egg, then the flour mixture. Discard the remaining marinade.",
+      "Fry in batches until crisp and the thickest piece reaches 75°C. Drain on a rack and serve hot."
+    ],
+    "photo": null,
+    "attribution": {
+      "credit": "Japan Ministry of Agriculture, Forestry and Fisheries",
+      "url": "https://www.maff.go.jp/e/policies/market/japan-cuisine/japan/3/index.html",
+      "license": "Public Data License 1.0",
+      "license_url": "https://www.digital.go.jp/en/resources/open_data/public_data_license_v1.0",
+      "changes": "Adapted for Calee with metric quantities and a rewritten home cooking method."
+    }
+  },
+  {
+    "id": "jp:oyakodon",
+    "name": "Oyakodon (chicken and egg rice bowl)",
+    "aliases": [
+      "oyako don",
+      "oyako-don",
+      "親子丼"
+    ],
+    "summary": "Chicken, onions and egg simmered in seasoned dashi and served over rice.",
+    "category": "dinner",
+    "dish_type": "main",
+    "cuisine": "japanese",
+    "region": "Tokyo",
+    "servings": 2,
+    "time_min": {
+      "total": 30
+    },
+    "tags": [
+      "fresh_only"
+    ],
+    "ingredients": [
+      {
+        "name": "Boneless chicken thighs",
+        "qty": 150,
+        "unit": "g"
+      },
+      {
+        "name": "Soy sauce",
+        "qty": 17.5,
+        "unit": "mL"
+      },
+      {
+        "name": "Cooking sake",
+        "qty": 2.5,
+        "unit": "mL"
+      },
+      {
+        "name": "Brown onion",
+        "qty": 100,
+        "unit": "g"
+      },
+      {
+        "name": "Eggs",
+        "qty": 2,
+        "unit": "pcs"
+      },
+      {
+        "name": "Mitsuba or spring onion",
+        "qty": 5,
+        "unit": "g"
+      },
+      {
+        "name": "Dashi",
+        "qty": 100,
+        "unit": "mL"
+      },
+      {
+        "name": "Japanese short-grain rice",
+        "qty": 150,
+        "unit": "g"
+      },
+      {
+        "name": "Sugar",
+        "qty": 6,
+        "unit": "g"
+      },
+      {
+        "name": "Mirin",
+        "qty": 7.5,
+        "unit": "mL"
+      }
+    ],
+    "steps": [
+      "Prepare the rice according to the packet instructions. Cut the chicken into small pieces and toss it with the sake and a little of the soy sauce.",
+      "Bring the dashi, remaining soy sauce, sugar and mirin to a simmer in a shallow pan. Add the thinly sliced onion and cook until it softens.",
+      "Add the chicken and simmer gently until the thickest piece reaches 75°C.",
+      "Pour in the lightly beaten eggs, cover and cook over low heat until the eggs are set.",
+      "Divide the rice between bowls and spoon the chicken, eggs and broth over it. Finish with chopped mitsuba or spring onion."
+    ],
+    "photo": null,
+    "attribution": {
+      "credit": "Japan Ministry of Agriculture, Forestry and Fisheries",
+      "url": "https://www.maff.go.jp/e/policies/market/k_ryouri/search_menu/3539/index.html",
+      "license": "Public Data License 1.0",
+      "license_url": "https://www.digital.go.jp/en/resources/open_data/public_data_license_v1.0",
+      "changes": "Adapted for Calee with metric quantities and a rewritten home cooking method."
+    }
+  },
+  {
+    "id": "jp:vegetable-yakisoba",
+    "name": "Vegetable yakisoba",
+    "aliases": [
+      "yakisoba",
+      "Japanese stir-fried noodles",
+      "焼きそば"
+    ],
+    "summary": "Quick stir-fried noodles with carrot, cabbage, leek and yakisoba sauce.",
+    "category": "dinner",
+    "dish_type": "main",
+    "cuisine": "japanese",
+    "region": "",
+    "servings": 2,
+    "time_min": {
+      "total": 15
+    },
+    "tags": [],
+    "ingredients": [
+      {
+        "name": "Yakisoba noodles",
+        "qty": 200,
+        "unit": "g"
+      },
+      {
+        "name": "Carrots",
+        "qty": 30,
+        "unit": "g"
+      },
+      {
+        "name": "Green cabbage",
+        "qty": 30,
+        "unit": "g"
+      },
+      {
+        "name": "Leek",
+        "qty": 50,
+        "unit": "g"
+      },
+      {
+        "name": "Yakisoba sauce",
+        "qty": 50,
+        "unit": "g"
+      },
+      {
+        "name": "Vegetable oil",
+        "qty": 25,
+        "unit": "mL"
+      }
+    ],
+    "steps": [
+      "Cut the carrot, cabbage and leek into thin strips. Loosen the noodles according to the packet instructions.",
+      "Heat the oil in a wide frying pan or wok. Stir-fry the vegetables for a few minutes until hot and still a little crisp.",
+      "Add the noodles and toss over high heat to warm them through. Add the yakisoba sauce and toss again until it coats the noodles.",
+      "Divide between bowls and serve hot."
+    ],
+    "photo": null,
+    "attribution": {
+      "credit": "Japan Ministry of Agriculture, Forestry and Fisheries",
+      "url": "https://www.maff.go.jp/e/policies/market/japan-cuisine/japan/10/index.html",
+      "license": "Public Data License 1.0",
+      "license_url": "https://www.digital.go.jp/en/resources/open_data/public_data_license_v1.0",
+      "changes": "Adapted for Calee with metric quantities and a rewritten home cooking method."
+    }
+  }
+]
