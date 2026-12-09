@@ -17,7 +17,8 @@ PROTEINS = {
 
 
 def can_prep(recipe: dict) -> bool:
-    if FRESH_ONLY.search(recipe["name"]) or recipe.get("dish_type") == "salad":
+    if ("fresh_only" in recipe.get("tags", ()) or FRESH_ONLY.search(recipe["name"])
+            or recipe.get("dish_type") == "salad"):
         return False
     return recipe.get("dish_type") in ("main", "soup") or (
         not recipe.get("dish_type") and recipe.get("category") in ("lunch", "dinner")

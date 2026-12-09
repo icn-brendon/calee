@@ -24,6 +24,8 @@ function recipeMeta(recipe: Recipe): string {
   return [
     recipe.minutes && `${recipe.minutes} min`,
     recipe.servings && `Serves ${recipe.servings}`,
+    recipe.region,
+    recipe.reference && "External recipe",
   ].filter(Boolean).join(" · ");
 }
 
@@ -319,7 +321,7 @@ export class CaleeRecipesPage extends LitElement {
     this._searchError = "";
     try {
       const results = await this.hass.callWS<Recipe[]>({
-        type: "calee/recipes/search", limit: 48,
+        type: "calee/recipes/search", limit: cuisine === "japanese" ? 200 : 48,
         ...(query ? { query } : { suggestions: true }),
         ...(cuisine ? { cuisine } : {}),
         ...(goal ? { goal } : {}),
@@ -465,7 +467,7 @@ export class CaleeRecipesPage extends LitElement {
           <div class="detail-intro">
             <h1 class="detail-title" tabindex="-1">${recipe.name}</h1>
             ${recipeMeta(recipe) ? html`<p class="meta detail-meta">${recipeMeta(recipe)}</p>` : nothing}
-            ${recipe.complexity ? html`<p class="meta complexity">
+            ${recipe.complexity && !recipe.reference ? html`<p class="meta complexity">
               <strong>${COMPLEXITY_LABELS[recipe.complexity.level]}</strong> · ${recipe.complexity.reason}
             </p>` : nothing}
             ${recipe.steps?.length ? html`<p class="source-method"><button @click=${() => {
@@ -492,7 +494,7 @@ export class CaleeRecipesPage extends LitElement {
               <p class="source-method"><a href=${attribution.url} target="_blank" rel="noopener noreferrer">${attribution.credit === "UniTools" ? "View the UniTools dataset" : "Read the original recipe and method"}</a></p>
             ` : nothing}
           </div>
-          <div class="ingredients-section">
+          ${!recipe.reference ? html`<div class="ingredients-section">
             <h2>Ingredients</h2>
             ${recipe.ingredients.length ? html`
               <ul class="ingredients">
@@ -523,19 +525,19 @@ export class CaleeRecipesPage extends LitElement {
               </div>
             ` : nothing}
             ${this._detailError ? html`<p class="error" role="alert">${this._detailError}</p>` : nothing}
-          </div>
+          </div>` : nothing}
         </div>
-        <section class="method-guide" aria-labelledby="recipe-guide">
+        ${!recipe.reference ? html`<section class="method-guide" aria-labelledby="recipe-guide">
           <h2 id="recipe-guide" tabindex="-1">Cooking guide</h2>
           <calee-recipe-method .recipe=${recipe}></calee-recipe-method>
-        </section>
+        </section>` : nothing}
         <footer class="attribution">
           <p>${attribution.credit}${attribution.translated ? " · Machine translated" : ""}</p>
-          <p>
+          ${attribution.license_url ? html`<p>
             ${attribution.revision_url ? html`<a href=${attribution.revision_url} target="_blank" rel="noopener noreferrer">Revision</a> · ` : nothing}
             ${attribution.history_url ? html`<a href=${attribution.history_url} target="_blank" rel="noopener noreferrer">History</a> · ` : nothing}
             <a href=${attribution.license_url} target="_blank" rel="noopener noreferrer">${attribution.license}</a>
-          </p>
+          </p>` : nothing}
           ${attribution.changes ? html`<p>${attribution.changes}</p>` : nothing}
         </footer>
       </section>
@@ -549,7 +551,8 @@ export class CaleeRecipesPage extends LitElement {
     const list = showingFavourites ? this._favourites : this._results;
     const visible = showingFavourites ? list : list.slice(0, this._visibleRecipes);
     const error = showingFavourites ? this._libraryError : this._searchError;
-    const resultsHeading = showingFavourites ? "Saved recipes" : this._showSuggestions ? "Top suggestions" : "Search results";
+    const resultsHeading = showingFavourites ? "Saved recipes" : !this._showSuggestions ? "Search results"
+      : this._preferences?.cuisine === "japanese" ? "Japanese recipes" : "Top suggestions";
     return html`
       <main class="shell">
         <header>
@@ -598,7 +601,7 @@ export class CaleeRecipesPage extends LitElement {
                     ${this._renderThumbnail(recipe)}
                     <span class="tile-text">${recipe.name}
                       ${recipeMeta(recipe) ? html`<span class="meta">${recipeMeta(recipe)}</span>` : nothing}
-                      ${recipe.complexity ? html`<span class="meta">${COMPLEXITY_LABELS[recipe.complexity.level]}</span>` : nothing}
+                      ${recipe.complexity && !recipe.reference ? html`<span class="meta">${COMPLEXITY_LABELS[recipe.complexity.level]}</span>` : nothing}
                       ${recipe.seasonal_matches?.length ? html`<span class="seasonal">In season in Australia · ${recipe.seasonal_matches.join(", ")}</span>` : nothing}
                       ${recipe.photo.url ? html`<span class="meta">${recipe.photo.illustration ? "AI illustration" : "Dish photo"}</span>` : nothing}
                     </span>

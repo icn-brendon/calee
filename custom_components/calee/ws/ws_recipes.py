@@ -36,7 +36,7 @@ def _library(hass: HomeAssistant) -> RecipeLibrary:
     vol.Optional("complexity", default=""): vol.In(("", *COMPLEXITIES)),
     vol.Optional("goal", default=""): vol.In(("", *RECIPE_GOALS)),
     vol.Optional("suggestions", default=False): bool,
-    vol.Optional("limit"): vol.All(int, vol.Range(min=1, max=48)),
+    vol.Optional("limit"): vol.All(int, vol.Range(min=1, max=200)),
 })
 @websocket_api.async_response
 async def search(hass: HomeAssistant, connection, msg) -> None:
