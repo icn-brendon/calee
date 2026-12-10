@@ -155,11 +155,14 @@ def _read_catalogue() -> dict[str, dict]:
     with gzip.open(CATALOGUE_PATH, "rt", encoding="utf-8") as stream:
         rows = json.load(stream)
     rows.extend(json.loads(CATALOGUE_PATH.with_name("japanese-recipes.json").read_text(encoding="utf-8")))
+    weeknight = json.loads(CATALOGUE_PATH.with_name("japanese-weeknight.json").read_text(encoding="utf-8"))
+    rows.extend(weeknight)
+    upgraded = {row["id"] for row in weeknight}
     references = json.loads(CATALOGUE_PATH.with_name("japanese-references.json").read_text(encoding="utf-8"))
     rows.extend({
         **row, "reference": True, "cuisine": "japanese",
         "attribution": {"credit": row.get("credit", MAFF_CREDIT), "url": row["url"]},
-    } for row in references)
+    } for row in references if row["id"] not in upgraded)
     catalogue = {row["id"]: normalize_recipe(row) for row in rows}
     if len(catalogue) != len(rows):
         raise ValueError("Duplicate recipe IDs in the local catalogue")
@@ -168,6 +171,7 @@ def _read_catalogue() -> dict[str, dict]:
 
 def _top_suggestions(
     recipes: list[dict[str, Any]], produce: SeasonalProduce | None, limit: int,
+    *, prefer_weeknight: bool = False,
 ) -> list[dict[str, Any]]:
     """Feature photographed mains with seasonal ingredients and vary cuisines."""
     if produce:
@@ -180,6 +184,7 @@ def _top_suggestions(
         return (
             recipe["category"] not in ("dinner", "lunch"),
             recipe["dish_type"] != "main",
+            prefer_weeknight and "modern_japanese" not in recipe["tags"],
             not recipe["photo"]["url"] or recipe["photo"]["illustration"],
             not recipe.get("seasonal_matches"),
             recipe["minutes"] is None or recipe["minutes"] > 60,
@@ -257,7 +262,7 @@ class RecipeLibrary:
     async def search(
         self, query: str, *, cuisine: str = "", goal: str = "", complexity: str = "", suggestions: bool = False,
         produce: SeasonalProduce | None = None, suggestion_limit: int = SUGGESTION_LIMIT, result_limit: int = 12,
-        meal_plan: bool = False,
+        meal_plan: bool = False, collection: str = "all",
     ) -> list[dict[str, Any]]:
         """Search all bundled recipes before selecting visible results."""
         catalogue = await self._catalogue_records()
@@ -267,6 +272,10 @@ class RecipeLibrary:
         matches = []
         for recipe in catalogue.values():
             if (cuisines and recipe["cuisine"] not in cuisines) or not _matches_goal(recipe, goal):
+                continue
+            if collection == "cook" and (recipe["reference"] or not recipe["steps"] or not recipe["ingredients"]):
+                continue
+            if collection == "external" and not recipe["reference"]:
                 continue
             if recipe["reference"] and (meal_plan or complexity or (suggestions and cuisine != "japanese")):
                 continue
@@ -290,7 +299,10 @@ class RecipeLibrary:
                 priority = (recipe["name"].casefold(),)
             matches.append((priority, recipe))
         if suggestions:
-            return _top_suggestions([recipe for _, recipe in matches], produce, suggestion_limit)
+            return _top_suggestions(
+                [recipe for _, recipe in matches], produce, suggestion_limit,
+                prefer_weeknight=cuisine == "japanese" and collection == "cook",
+            )
         matches.sort(key=lambda match: match[0])
         return [recipe for _, recipe in matches[:result_limit]]
 
@@ -310,14 +322,14 @@ class RecipeLibrary:
         async with self._detail_lock:
             async with self._lock:
                 saved = (await self._load()).get(recipe_id)
-            if saved and "steps" in saved and "complexity" in saved:
+            if saved and not saved.get("reference") and "steps" in saved and "complexity" in saved:
                 return saved
             if recipe_id in self._opened:
                 return self._opened[recipe_id]
-            local = (await self._catalogue_records()).get(recipe_id)
-            if local is not None and saved is None:
-                return local
             try:
+                local = (await self._catalogue_records()).get(recipe_id)
+                if local is not None and (saved is None or local.get("reference")):
+                    return local
                 if local is not None:
                     recipe = local
                 else:
@@ -354,7 +366,17 @@ class RecipeLibrary:
 
     async def favourites(self) -> list[dict[str, Any]]:
         async with self._lock:
-            return sorted((await self._load()).values(), key=lambda recipe: recipe["name"].casefold())
+            favourites = list((await self._load()).values())
+        if any(recipe.get("reference") for recipe in favourites):
+            try:
+                catalogue = await self._catalogue_records()
+                favourites = [
+                    catalogue.get(recipe["id"], recipe) if recipe.get("reference") else recipe
+                    for recipe in favourites
+                ]
+            except HomeAssistantError:
+                pass
+        return sorted(favourites, key=lambda recipe: recipe["name"].casefold())
 
     async def set_favourite(self, recipe_id: str, selected: bool) -> None:
         recipe = await self.get(recipe_id) if selected else None

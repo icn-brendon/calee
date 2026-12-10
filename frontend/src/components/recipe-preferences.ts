@@ -35,6 +35,7 @@ const DEFAULT_PREFERENCES = { cuisine: "", goal: "", complexity: "" };
 export class CaleeRecipePreferences extends LitElement {
   @property({ attribute: false }) selection?: RecipePreferences;
   @property({ type: Boolean }) disabled = false;
+  @property({ type: Boolean }) showCookingFilters = true;
 
   @state() private _preferences: RecipePreferences = DEFAULT_PREFERENCES;
 
@@ -164,8 +165,10 @@ export class CaleeRecipePreferences extends LitElement {
         </div>
         <div class="groups">
           ${this._renderGroup("cuisine", "Cuisine")}
-          ${this._renderGroup("goal", "Goal")}
-          ${this._renderGroup("complexity", "Complexity")}
+          ${this.showCookingFilters ? html`
+            ${this._renderGroup("goal", "Goal")}
+            ${this._renderGroup("complexity", "Complexity")}
+          ` : nothing}
         </div>
       </section>
     `;

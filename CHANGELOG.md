@@ -2,6 +2,13 @@
 
 All notable changes to Calee are documented here.
 
+## 2026.12.11
+
+### Added
+
+- Japanese Browse opens on Cook in Calee, with 41 complete recipes and modern weeknight dishes first. Regional and external recipes have their own view.
+- Add or upgrade 27 in-app recipes with servings, measured ingredients and cooking steps, including air-fryer chicken katsu, miso butter mushroom udon, chicken omurice and teriyaki salmon bowls. Saved entries that gained instructions keep their favourites.
+
 ## 2026.12.10
 
 ### Added

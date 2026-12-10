@@ -39,6 +39,7 @@ export class CaleeRecipesPage extends LitElement {
   @state() private _query = "";
   @state() private _showSuggestions = true;
   @state() private _results: Recipe[] = [];
+  @state() private _japaneseCollection: "cook" | "external" = "cook";
   @state() private _visibleRecipes = RECIPES_PER_PAGE;
   @state() private _favourites: Recipe[] = [];
   @state() private _recipe?: Recipe;
@@ -315,17 +316,20 @@ export class CaleeRecipesPage extends LitElement {
     this._preferenceTimer = undefined;
     const request = ++this._searchRequest;
     const { cuisine, goal, complexity } = this._preferences ?? {};
+    const japanese = cuisine === "japanese";
+    const applyCookingFilters = !japanese || this._japaneseCollection === "cook";
     this._showSuggestions = !query;
     this._visibleRecipes = RECIPES_PER_PAGE;
     this._searching = true;
     this._searchError = "";
     try {
       const results = await this.hass.callWS<Recipe[]>({
-        type: "calee/recipes/search", limit: cuisine === "japanese" ? 200 : 48,
+        type: "calee/recipes/search", limit: japanese ? 200 : 48,
+        ...(japanese ? { collection: this._japaneseCollection } : {}),
         ...(query ? { query } : { suggestions: true }),
         ...(cuisine ? { cuisine } : {}),
-        ...(goal ? { goal } : {}),
-        ...(complexity ? { complexity } : {}),
+        ...(applyCookingFilters && goal ? { goal } : {}),
+        ...(applyCookingFilters && complexity ? { complexity } : {}),
       });
       if (request === this._searchRequest) this._results = results;
     } catch (error) {
@@ -334,6 +338,13 @@ export class CaleeRecipesPage extends LitElement {
       this._results = [];
     } finally {
       if (request === this._searchRequest) this._searching = false;
+    }
+  }
+
+  private _selectJapaneseCollection(value: "cook" | "external"): void {
+    if (this._japaneseCollection !== value) {
+      this._japaneseCollection = value;
+      void this._search();
     }
   }
 
@@ -491,7 +502,8 @@ export class CaleeRecipesPage extends LitElement {
                 </figcaption>
               </figure>` : nothing}
             ${attribution.url ? html`
-              <p class="source-method"><a href=${attribution.url} target="_blank" rel="noopener noreferrer">${attribution.credit === "UniTools" ? "View the UniTools dataset" : "Read the original recipe and method"}</a></p>
+              <p class="source-method"><a href=${attribution.url} target="_blank" rel="noopener noreferrer">${attribution.credit === "UniTools" ? "View the UniTools dataset"
+                : attribution.credit === "Calee contributors" ? "View another version" : "Read the original recipe and method"}</a></p>
             ` : nothing}
           </div>
           ${!recipe.reference ? html`<div class="ingredients-section">
@@ -551,8 +563,9 @@ export class CaleeRecipesPage extends LitElement {
     const list = showingFavourites ? this._favourites : this._results;
     const visible = showingFavourites ? list : list.slice(0, this._visibleRecipes);
     const error = showingFavourites ? this._libraryError : this._searchError;
+    const japanese = this._preferences?.cuisine === "japanese";
     const resultsHeading = showingFavourites ? "Saved recipes" : !this._showSuggestions ? "Search results"
-      : this._preferences?.cuisine === "japanese" ? "Japanese recipes" : "Top suggestions";
+      : japanese ? "Japanese recipes" : "Top suggestions";
     return html`
       <main class="shell">
         <header>
@@ -579,8 +592,15 @@ export class CaleeRecipesPage extends LitElement {
             <div class="preferences">
               <calee-recipe-preferences
                 .selection=${this._preferences}
+                .showCookingFilters=${!japanese || this._japaneseCollection === "cook"}
                 @recipe-preferences-change=${this._onPreferencesChange}
               ></calee-recipe-preferences>
+            </div>
+          ` : nothing}
+          ${!showingFavourites && japanese ? html`
+            <div class="switcher" role="group" aria-label="Japanese recipe collection">
+              <button aria-pressed=${this._japaneseCollection === "cook"} @click=${() => this._selectJapaneseCollection("cook")}>Cook in Calee</button>
+              <button aria-pressed=${this._japaneseCollection === "external"} @click=${() => this._selectJapaneseCollection("external")}>Regional and external recipes</button>
             </div>
           ` : nothing}
           <div class="result-header">
