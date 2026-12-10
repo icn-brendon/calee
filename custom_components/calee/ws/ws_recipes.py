@@ -36,6 +36,7 @@ def _library(hass: HomeAssistant) -> RecipeLibrary:
     vol.Optional("complexity", default=""): vol.In(("", *COMPLEXITIES)),
     vol.Optional("goal", default=""): vol.In(("", *RECIPE_GOALS)),
     vol.Optional("suggestions", default=False): bool,
+    vol.Optional("collection", default="all"): vol.In(("all", "cook", "external")),
     vol.Optional("limit"): vol.All(int, vol.Range(min=1, max=200)),
 })
 @websocket_api.async_response
@@ -43,6 +44,7 @@ async def search(hass: HomeAssistant, connection, msg) -> None:
     try:
         recipes = await _library(hass).search(
             msg["query"], cuisine=msg["cuisine"], goal=msg["goal"], complexity=msg["complexity"], suggestions=msg["suggestions"],
+            collection=msg["collection"],
             produce=_seasonal_produce(hass, dt_util.now().date()) if msg["suggestions"] else None,
             **({"suggestion_limit": msg["limit"], "result_limit": msg["limit"]} if "limit" in msg else {}),
         )

@@ -16416,6 +16416,7 @@ let CaleeRecipePreferences = class extends i$3 {
   constructor() {
     super(...arguments);
     this.disabled = false;
+    this.showCookingFilters = true;
     this._preferences = DEFAULT_PREFERENCES;
   }
   firstUpdated() {
@@ -16476,8 +16477,10 @@ let CaleeRecipePreferences = class extends i$3 {
         </div>
         <div class="groups">
           ${this._renderGroup("cuisine", "Cuisine")}
-          ${this._renderGroup("goal", "Goal")}
-          ${this._renderGroup("complexity", "Complexity")}
+          ${this.showCookingFilters ? b`
+            ${this._renderGroup("goal", "Goal")}
+            ${this._renderGroup("complexity", "Complexity")}
+          ` : A}
         </div>
       </section>
     `;
@@ -16551,6 +16554,9 @@ __decorateClass$8([
 __decorateClass$8([
   n2({ type: Boolean })
 ], CaleeRecipePreferences.prototype, "disabled", 2);
+__decorateClass$8([
+  n2({ type: Boolean })
+], CaleeRecipePreferences.prototype, "showCookingFilters", 2);
 __decorateClass$8([
   r()
 ], CaleeRecipePreferences.prototype, "_preferences", 2);
@@ -16659,6 +16665,7 @@ let CaleeRecipesPage = class extends i$3 {
     this._query = "";
     this._showSuggestions = true;
     this._results = [];
+    this._japaneseCollection = "cook";
     this._visibleRecipes = RECIPES_PER_PAGE;
     this._favourites = [];
     this._selected = /* @__PURE__ */ new Set();
@@ -16719,6 +16726,8 @@ let CaleeRecipesPage = class extends i$3 {
     this._preferenceTimer = void 0;
     const request = ++this._searchRequest;
     const { cuisine, goal, complexity } = this._preferences ?? {};
+    const japanese = cuisine === "japanese";
+    const applyCookingFilters = !japanese || this._japaneseCollection === "cook";
     this._showSuggestions = !query;
     this._visibleRecipes = RECIPES_PER_PAGE;
     this._searching = true;
@@ -16726,11 +16735,12 @@ let CaleeRecipesPage = class extends i$3 {
     try {
       const results = await this.hass.callWS({
         type: "calee/recipes/search",
-        limit: cuisine === "japanese" ? 200 : 48,
+        limit: japanese ? 200 : 48,
+        ...japanese ? { collection: this._japaneseCollection } : {},
         ...query ? { query } : { suggestions: true },
         ...cuisine ? { cuisine } : {},
-        ...goal ? { goal } : {},
-        ...complexity ? { complexity } : {}
+        ...applyCookingFilters && goal ? { goal } : {},
+        ...applyCookingFilters && complexity ? { complexity } : {}
       });
       if (request === this._searchRequest) this._results = results;
     } catch (error) {
@@ -16739,6 +16749,12 @@ let CaleeRecipesPage = class extends i$3 {
       this._results = [];
     } finally {
       if (request === this._searchRequest) this._searching = false;
+    }
+  }
+  _selectJapaneseCollection(value) {
+    if (this._japaneseCollection !== value) {
+      this._japaneseCollection = value;
+      void this._search();
     }
   }
   async _loadFavourites() {
@@ -16889,7 +16905,7 @@ let CaleeRecipesPage = class extends i$3 {
                 </figcaption>
               </figure>` : A}
             ${attribution.url ? b`
-              <p class="source-method"><a href=${attribution.url} target="_blank" rel="noopener noreferrer">${attribution.credit === "UniTools" ? "View the UniTools dataset" : "Read the original recipe and method"}</a></p>
+              <p class="source-method"><a href=${attribution.url} target="_blank" rel="noopener noreferrer">${attribution.credit === "UniTools" ? "View the UniTools dataset" : attribution.credit === "Calee contributors" ? "View another version" : "Read the original recipe and method"}</a></p>
             ` : A}
           </div>
           ${!recipe.reference ? b`<div class="ingredients-section">
@@ -16949,7 +16965,8 @@ let CaleeRecipesPage = class extends i$3 {
     const list = showingFavourites ? this._favourites : this._results;
     const visible = showingFavourites ? list : list.slice(0, this._visibleRecipes);
     const error = showingFavourites ? this._libraryError : this._searchError;
-    const resultsHeading = showingFavourites ? "Saved recipes" : !this._showSuggestions ? "Search results" : this._preferences?.cuisine === "japanese" ? "Japanese recipes" : "Top suggestions";
+    const japanese = this._preferences?.cuisine === "japanese";
+    const resultsHeading = showingFavourites ? "Saved recipes" : !this._showSuggestions ? "Search results" : japanese ? "Japanese recipes" : "Top suggestions";
     return b`
       <main class="shell">
         <header>
@@ -16978,8 +16995,15 @@ let CaleeRecipesPage = class extends i$3 {
             <div class="preferences">
               <calee-recipe-preferences
                 .selection=${this._preferences}
+                .showCookingFilters=${!japanese || this._japaneseCollection === "cook"}
                 @recipe-preferences-change=${this._onPreferencesChange}
               ></calee-recipe-preferences>
+            </div>
+          ` : A}
+          ${!showingFavourites && japanese ? b`
+            <div class="switcher" role="group" aria-label="Japanese recipe collection">
+              <button aria-pressed=${this._japaneseCollection === "cook"} @click=${() => this._selectJapaneseCollection("cook")}>Cook in Calee</button>
+              <button aria-pressed=${this._japaneseCollection === "external"} @click=${() => this._selectJapaneseCollection("external")}>Regional and external recipes</button>
             </div>
           ` : A}
           <div class="result-header">
@@ -17242,6 +17266,9 @@ __decorateClass$6([
 __decorateClass$6([
   r()
 ], CaleeRecipesPage.prototype, "_results", 2);
+__decorateClass$6([
+  r()
+], CaleeRecipesPage.prototype, "_japaneseCollection", 2);
 __decorateClass$6([
   r()
 ], CaleeRecipesPage.prototype, "_visibleRecipes", 2);

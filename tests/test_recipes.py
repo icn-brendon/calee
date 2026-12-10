@@ -147,7 +147,7 @@ async def test_japanese_expansion_keeps_source_links_out_of_the_planner(hass):
 
     library = RecipeLibrary(hass, "test")
     browse = await library.search("", cuisine="japanese", suggestions=True, suggestion_limit=200)
-    assert len(browse) == 150
+    assert len(browse) == 165
     assert all(row["cuisine"] == "japanese" for row in browse)
     assert len({row["region"] for row in browse if row["region"]}) == 46
     assert {"unitools:gyudon", "jp:tonkatsu", "maff:3951"} <= {row["id"] for row in browse}
@@ -164,10 +164,41 @@ async def test_japanese_expansion_keeps_source_links_out_of_the_planner(hass):
 
     regional = await library.search("Okinawa", cuisine="japanese")
     assert regional and all(row["region"] == "Okinawa" for row in regional)
-    await library.set_favourite("maff:3951", True)
+    await library.set_favourite("maff:565", True)
     (favourite,) = await library.favourites()
-    assert favourite["reference"] and favourite["attribution"]["url"].endswith("/3951/index.html")
+    assert favourite["reference"] and favourite["attribution"]["url"].endswith("/565/index.html")
 
     picks = await library.search("", cuisine="japanese", meal_plan=True, suggestions=True, suggestion_limit=200)
     assert "jp:tonkatsu" in {row["id"] for row in picks}
     assert all(row["servings"] and row["steps"] and not row["reference"] for row in picks)
+
+
+@pytest.mark.asyncio
+async def test_japanese_cook_collection_has_modern_recipes_and_upgrades_saved_links(hass, monkeypatch):
+    old = normalize_recipe({
+        "id": "jp-reference:salmon-teriyaki", "name": "Salmon teriyaki", "cuisine": "japanese",
+        "reference": True, "attribution": {"url": "https://example.com/teriyaki"},
+    })
+    storage = AsyncMock()
+    storage.async_load.return_value = {old["id"]: old}
+    monkeypatch.setattr("custom_components.calee.recipes.Store", Mock(return_value=storage))
+    library = RecipeLibrary(hass, "test")
+
+    recipes = await library.search("", cuisine="japanese", suggestions=True, suggestion_limit=200, collection="cook")
+    assert len(recipes) == 41
+    assert all(recipe["steps"] and recipe["ingredients"] and not recipe["reference"] for recipe in recipes)
+    assert all("modern_japanese" in recipe["tags"] for recipe in recipes[:12])
+    assert {"jp:air-fryer-chicken-katsu", "jp:miso-butter-mushroom-udon", old["id"]} <= {
+        recipe["id"] for recipe in recipes
+    }
+    quick = await library.search("", cuisine="japanese", goal="quick", collection="cook", result_limit=200)
+    assert "jp:miso-butter-mushroom-udon" in {recipe["id"] for recipe in quick}
+    assert all(recipe["minutes"] <= 30 for recipe in quick)
+
+    references = await library.search("", cuisine="japanese", suggestions=True, suggestion_limit=200, collection="external")
+    assert len(references) == 124
+    assert all(recipe["reference"] for recipe in references)
+    (saved,) = await library.favourites()
+    assert saved["id"] == old["id"] and saved["steps"] and not saved["reference"]
+    assert await library.get(old["id"]) == saved
+    storage.async_save.assert_awaited_once_with({old["id"]: saved})

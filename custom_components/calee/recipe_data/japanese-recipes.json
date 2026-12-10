@@ -19,7 +19,8 @@
       "total": 35
     },
     "tags": [
-      "fresh_only"
+      "fresh_only",
+      "modern_japanese"
     ],
     "ingredients": [
       {
@@ -115,7 +116,8 @@
       "total": 30
     },
     "tags": [
-      "fresh_only"
+      "fresh_only",
+      "modern_japanese"
     ],
     "ingredients": [
       {
@@ -202,7 +204,8 @@
       "total": 30
     },
     "tags": [
-      "fresh_only"
+      "fresh_only",
+      "modern_japanese"
     ],
     "ingredients": [
       {
@@ -289,7 +292,9 @@
     "time_min": {
       "total": 15
     },
-    "tags": [],
+    "tags": [
+      "modern_japanese"
+    ],
     "ingredients": [
       {
         "name": "Yakisoba noodles",
